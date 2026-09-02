@@ -13,13 +13,20 @@ import {
   AlignLeft, PieChart as PieIcon, Grid, List, Filter, SlidersHorizontal,
   WifiOff, AlertTriangle, Heart, Bookmark, MoreVertical, ArrowUpRight,
   CheckCheck, Paperclip, Image as ImageIcon, Video, Mic,
-  Play, RotateCcw, Sliders
+  Play, RotateCcw, Sliders, Globe
 } from "lucide-react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line,
   RadarChart, Radar, PolarGrid, PolarAngleAxis, AreaChart, Area
 } from "recharts";
+import {
+  LanguageProvider,
+  useLanguage,
+  LanguageToggle,
+  LanguageModal,
+  type Language
+} from "./translations";
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 function getIslamicDate(): string {
@@ -625,81 +632,89 @@ function Avatar({ initials, size = "md", bg = "primary" }: { initials: string; s
 }
 
 function Chip({ label, active, onClick }: { label: string; active?: boolean; onClick?: () => void }) {
+  const { t } = useLanguage();
   return (
     <button onClick={onClick} className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap flex-shrink-0 transition-all ${active ? "bg-primary text-white shadow-sm" : "bg-card border border-border text-muted-foreground"}`}>
-      {label}
+      {t(label)}
     </button>
   );
 }
 
 function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+  const { t } = useLanguage();
   return (
     <div className="flex items-center justify-between mb-3">
-      <h3 className="text-sm font-semibold text-foreground">{title}</h3>
-      {action && <button onClick={onAction} className="text-xs text-primary font-semibold">{action}</button>}
+      <h3 className="text-sm font-semibold text-foreground">{t(title)}</h3>
+      {action && <button onClick={onAction} className="text-xs text-primary font-semibold">{t(action)}</button>}
     </div>
   );
 }
 
 function StatCard({ label, value, sub, icon: Icon, iconBg, trend }: { label: string; value: string; sub?: string; icon: React.ElementType; iconBg: string; trend?: string }) {
+  const { t } = useLanguage();
   return (
     <div className="bg-card rounded-2xl p-4 shadow-sm border border-border">
       <div className={`w-10 h-10 ${iconBg} rounded-2xl flex items-center justify-center mb-3`}>
         <Icon size={18} className="text-white" />
       </div>
       <p className="text-2xl font-bold text-foreground">{value}</p>
-      <p className="text-xs text-muted-foreground mt-0.5">{label}</p>
-      {sub && <p className="text-[10px] text-primary font-semibold mt-1">{sub}</p>}
+      <p className="text-xs text-muted-foreground mt-0.5">{t(label)}</p>
+      {sub && <p className="text-[10px] text-primary font-semibold mt-1">{t(sub)}</p>}
       {trend && <p className="text-[10px] text-emerald-600 font-semibold mt-1">{trend}</p>}
     </div>
   );
 }
 
 function AppBar({ title, onBack, onMenu, right }: { title: string; onBack?: () => void; onMenu?: () => void; right?: React.ReactNode }) {
+  const { t } = useLanguage();
   return (
     <div className="flex items-center gap-3 px-4 py-3 bg-card border-b border-border flex-shrink-0">
       {onBack && <button onClick={onBack} className="p-2 -ml-1 rounded-full hover:bg-muted transition-colors active:scale-90"><ChevronLeft size={22} /></button>}
       {onMenu && <button onClick={onMenu} className="p-2 -ml-1 rounded-full hover:bg-muted transition-colors active:scale-90"><Menu size={22} /></button>}
-      <span className="font-semibold text-base text-foreground flex-1 truncate">{title}</span>
+      <span className="font-semibold text-base text-foreground flex-1 truncate">{t(title)}</span>
       {right}
     </div>
   );
 }
 
 function SearchBar({ placeholder, value, onChange }: { placeholder: string; value: string; onChange: (v: string) => void }) {
+  const { t } = useLanguage();
   return (
     <div className="bg-input-background rounded-2xl px-4 py-3 flex items-center gap-3">
       <Search size={16} className="text-muted-foreground flex-shrink-0" />
-      <input value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} className="flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground" />
+      <input value={value} onChange={e => onChange(e.target.value)} placeholder={t(placeholder)} className="flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground" />
       {value && <button onClick={() => onChange("")}><X size={14} className="text-muted-foreground" /></button>}
     </div>
   );
 }
 
 function PrimaryBtn({ label, onClick, icon: Icon, loading, fullWidth = true }: { label: string; onClick?: () => void; icon?: React.ElementType; loading?: boolean; fullWidth?: boolean }) {
+  const { t } = useLanguage();
   return (
     <button onClick={onClick} className={`${fullWidth ? "w-full" : ""} bg-primary text-white rounded-2xl py-4 font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-transform shadow-lg shadow-primary/20`}>
-      {loading ? <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }} className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full" /> : <>{Icon && <Icon size={18} />}{label}</>}
+      {loading ? <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }} className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full" /> : <>{Icon && <Icon size={18} />}{t(label)}</>}
     </button>
   );
 }
 
 function OutlineBtn({ label, onClick, icon: Icon }: { label: string; onClick?: () => void; icon?: React.ElementType }) {
+  const { t } = useLanguage();
   return (
     <button onClick={onClick} className="flex-1 border border-border bg-card rounded-2xl py-3.5 text-sm font-semibold text-foreground flex items-center justify-center gap-2 active:scale-[0.98] transition-transform">
-      {Icon && <Icon size={16} />}{label}
+      {Icon && <Icon size={16} />}{t(label)}
     </button>
   );
 }
 
 type NavTarget = Screen;
 function AdminBottomNav({ active, onNav }: { active: string; onNav: (s: NavTarget) => void }) {
+  const { t } = useLanguage();
   const items = [
-    { icon: Home, label: "Home", s: "admin_dashboard" as NavTarget },
-    { icon: Users, label: "Students", s: "student_list" as NavTarget },
-    { icon: CheckSquare, label: "Attend.", s: "attendance_dashboard" as NavTarget },
-    { icon: Bell, label: "Notices", s: "announcements" as NavTarget },
-    { icon: MoreHorizontal, label: "More", s: "settings" as NavTarget },
+    { icon: Home, label: t("navHome"), s: "admin_dashboard" as NavTarget },
+    { icon: Users, label: t("navStudents"), s: "student_list" as NavTarget },
+    { icon: CheckSquare, label: t("navAttendance"), s: "attendance_dashboard" as NavTarget },
+    { icon: Bell, label: t("navNotices"), s: "announcements" as NavTarget },
+    { icon: MoreHorizontal, label: t("navMore"), s: "settings" as NavTarget },
   ];
   return (
     <div className="absolute bottom-0 left-0 right-0 bg-card border-t border-border px-1 pb-4 pt-2 z-20 flex-shrink-0">
@@ -719,12 +734,13 @@ function AdminBottomNav({ active, onNav }: { active: string; onNav: (s: NavTarge
 }
 
 function TeacherBottomNav({ active, onNav }: { active: string; onNav: (s: NavTarget) => void }) {
+  const { t } = useLanguage();
   const items = [
-    { icon: Home, label: "Home", s: "teacher_dashboard" as NavTarget },
-    { icon: CheckSquare, label: "Attend.", s: "teacher_attendance" as NavTarget },
-    { icon: BookOpen, label: "HW", s: "teacher_homework" as NavTarget },
-    { icon: Award, label: "Exams", s: "exam_dashboard" as NavTarget },
-    { icon: Bell, label: "Notices", s: "announcements" as NavTarget },
+    { icon: Home, label: t("navHome"), s: "teacher_dashboard" as NavTarget },
+    { icon: CheckSquare, label: t("navAttendance"), s: "teacher_attendance" as NavTarget },
+    { icon: BookOpen, label: t("navHW"), s: "teacher_homework" as NavTarget },
+    { icon: Award, label: t("navExams"), s: "exam_dashboard" as NavTarget },
+    { icon: Bell, label: t("navNotices"), s: "announcements" as NavTarget },
   ];
   return (
     <div className="absolute bottom-0 left-0 right-0 bg-card border-t border-border px-1 pb-4 pt-2 z-20">
@@ -744,12 +760,13 @@ function TeacherBottomNav({ active, onNav }: { active: string; onNav: (s: NavTar
 }
 
 function ParentBottomNav({ active, onNav }: { active: string; onNav: (s: NavTarget) => void }) {
+  const { t } = useLanguage();
   const items = [
-    { icon: Home, label: "Home", s: "parent_dashboard" as NavTarget },
-    { icon: CheckSquare, label: "Attend.", s: "parent_attendance" as NavTarget },
-    { icon: BookOpen, label: "HW", s: "homework" as NavTarget },
-    { icon: Award, label: "Results", s: "marksheet" as NavTarget },
-    { icon: Bell, label: "Notices", s: "announcements" as NavTarget },
+    { icon: Home, label: t("navHome"), s: "parent_dashboard" as NavTarget },
+    { icon: CheckSquare, label: t("navAttendance"), s: "parent_attendance" as NavTarget },
+    { icon: BookOpen, label: t("navHW"), s: "homework" as NavTarget },
+    { icon: Award, label: t("navExams"), s: "marksheet" as NavTarget },
+    { icon: Bell, label: t("navNotices"), s: "announcements" as NavTarget },
   ];
   return (
     <div className="absolute bottom-0 left-0 right-0 bg-card border-t border-border px-1 pb-4 pt-2 z-20">
@@ -768,14 +785,16 @@ function ParentBottomNav({ active, onNav }: { active: string; onNav: (s: NavTarg
   );
 }
 
+
 function NavDrawer({ open, onClose, onNav, role }: { open: boolean; onClose: () => void; onNav: (s: Screen) => void; role: Role }) {
+  const { t, language } = useLanguage();
   const groups = [
-    { label: "Main", items: [{ icon: Home, label: "Dashboard", s: "admin_dashboard" as Screen }, { icon: Bell, label: "Announcements", s: "announcements" as Screen }, { icon: Bell, label: "Notifications", s: "notifications" as Screen }] },
-    { label: "Management", items: [{ icon: Users, label: "Students", s: "student_list" as Screen }, { icon: GraduationCap, label: "Teachers", s: "teacher_list" as Screen }, { icon: FileText, label: "Fee Management", s: "fee_dashboard" as Screen }, { icon: Grid, label: "Classes", s: "class_management" as Screen }, { icon: Layers, label: "Batches", s: "batch_management" as Screen }] },
-    { label: "Attendance", items: [{ icon: CheckSquare, label: "Dashboard", s: "attendance_dashboard" as Screen }, { icon: QrCode, label: "QR Attendance", s: "qr_generator" as Screen }, { icon: Users, label: "Student Attend.", s: "student_attendance" as Screen }] },
-    { label: "Academics", items: [{ icon: BookOpen, label: "Quran & Sabak", s: "quran_sabak_entry" as Screen }, { icon: Award, label: "Exams", s: "exam_dashboard" as Screen }, { icon: FileText, label: "Marksheets", s: "marksheet" as Screen }, { icon: BookOpen, label: "Subjects", s: "subject_management" as Screen }, { icon: BookMarked, label: "Library Management", s: "library_dashboard" as Screen }] },
-    { label: "Insights", items: [{ icon: BarChart2, label: "Reports", s: "reports" as Screen }, { icon: Activity, label: "Analytics", s: "analytics" as Screen }] },
-    { label: "System", items: [{ icon: Settings, label: "School Settings", s: "school_settings" as Screen }, { icon: User, label: "My Profile", s: "profile" as Screen }] },
+    { label: language === "gu" ? "મુખ્ય" : "Main", items: [{ icon: Home, label: t("navHome"), s: "admin_dashboard" as Screen }, { icon: Bell, label: t("recentAnnouncements"), s: "announcements" as Screen }, { icon: Bell, label: t("pushNotifications"), s: "notifications" as Screen }] },
+    { label: language === "gu" ? "સંચાલન" : "Management", items: [{ icon: Users, label: t("navStudents"), s: "student_list" as Screen }, { icon: GraduationCap, label: language === "gu" ? "શિક્ષકો" : "Teachers", s: "teacher_list" as Screen }, { icon: FileText, label: t("navFees"), s: "fee_dashboard" as Screen }, { icon: Grid, label: language === "gu" ? "વર્ગો" : "Classes", s: "class_management" as Screen }, { icon: Layers, label: language === "gu" ? "બેચ" : "Batches", s: "batch_management" as Screen }] },
+    { label: language === "gu" ? "હાજરી" : "Attendance", items: [{ icon: CheckSquare, label: t("navAttendance"), s: "attendance_dashboard" as Screen }, { icon: QrCode, label: t("generateQR"), s: "qr_generator" as Screen }, { icon: Users, label: language === "gu" ? "વિદ્યાર્થી હાજરી" : "Student Attend.", s: "student_attendance" as Screen }] },
+    { label: language === "gu" ? "અભ્યાસ" : "Academics", items: [{ icon: BookOpen, label: t("navQuran"), s: "quran_sabak_entry" as Screen }, { icon: Award, label: t("navExams"), s: "exam_dashboard" as Screen }, { icon: FileText, label: language === "gu" ? "માર્કશીટ" : "Marksheets", s: "marksheet" as Screen }, { icon: BookOpen, label: language === "gu" ? "વિષયો" : "Subjects", s: "subject_management" as Screen }, { icon: BookMarked, label: t("navLibrary"), s: "library_dashboard" as Screen }] },
+    { label: language === "gu" ? "વિશ્લેષણ" : "Insights", items: [{ icon: BarChart2, label: language === "gu" ? "અહેવાલો" : "Reports", s: "reports" as Screen }, { icon: Activity, label: language === "gu" ? "એનાલિટિક્સ" : "Analytics", s: "analytics" as Screen }] },
+    { label: language === "gu" ? "સિસ્ટમ" : "System", items: [{ icon: Settings, label: t("schoolSettings" as any) || (language === "gu" ? "શાળા સેટિંગ્સ" : "School Settings"), s: "school_settings" as Screen }, { icon: User, label: t("editProfile"), s: "profile" as Screen }] },
   ];
   return (
     <AnimatePresence>
@@ -785,7 +804,7 @@ function NavDrawer({ open, onClose, onNav, role }: { open: boolean; onClose: () 
           <div className="px-5 pt-8 pb-5 border-b border-sidebar-border">
             <div className="flex items-center gap-3 mb-5">
               <div className="w-10 h-10 bg-white/10 rounded-2xl flex items-center justify-center border border-white/20"><span className="text-2xl font-black text-accent" style={{ fontFamily: "Amiri, serif" }}>م</span></div>
-              <div className="flex-1"><p className="text-white font-bold text-sm">Markaz Digital</p><p className="text-white/40 text-[10px]">v2.0 · Supabase</p></div>
+              <div className="flex-1"><p className="text-white font-bold text-sm">{t("appName")}</p><p className="text-white/40 text-[10px]">v2.0 · Supabase</p></div>
               <button onClick={onClose} className="p-1.5 rounded-xl bg-white/10 active:scale-90"><X size={16} className="text-white/70" /></button>
             </div>
             <div className="flex items-center gap-3 bg-white/8 rounded-2xl p-3">
@@ -793,7 +812,7 @@ function NavDrawer({ open, onClose, onNav, role }: { open: boolean; onClose: () 
               <div className="flex-1 min-w-0">
                 <p className="text-white text-sm font-semibold">Mufti Salman</p>
                 <div className="flex items-center gap-1.5 mt-0.5">
-                  <p className="text-white/40 text-xs capitalize">{role || "Administrator"}</p>
+                  <p className="text-white/40 text-xs capitalize">{role === "admin" ? t("adminRole") : role === "principal" ? t("principalRole") : role || "Administrator"}</p>
                   <span className="text-white/30 text-xs">•</span>
                   <span className="text-amber-300 text-[10px] font-medium flex items-center gap-0.5"><Moon size={9} className="fill-amber-300" /> {getIslamicDate()}</span>
                 </div>
@@ -812,9 +831,16 @@ function NavDrawer({ open, onClose, onNav, role }: { open: boolean; onClose: () 
               </div>
             ))}
           </div>
-          <div className="px-3 pb-8 border-t border-sidebar-border pt-3">
-            <button className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-red-400 hover:bg-white/5 text-sm font-medium">
-              <LogOut size={17} />Sign Out
+          <div className="px-3 pb-8 border-t border-sidebar-border pt-3 space-y-2">
+            <div className="flex items-center justify-between px-3 py-2 bg-white/5 rounded-xl">
+              <div className="flex items-center gap-2 text-white/80 text-xs font-semibold">
+                <Globe size={15} className="text-accent" />
+                <span>{t("language")}</span>
+              </div>
+              <LanguageToggle compact variant="glass" />
+            </div>
+            <button onClick={onClose} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-red-400 hover:bg-white/5 text-sm font-medium">
+              <LogOut size={17} />{t("signOut")}
             </button>
           </div>
         </motion.div>
@@ -826,9 +852,14 @@ function NavDrawer({ open, onClose, onNav, role }: { open: boolean; onClose: () 
 // ─── SCREENS ─────────────────────────────────────────────────────────────────
 
 function SplashScreen({ onDone }: { onDone: () => void }) {
-  useEffect(() => { const t = setTimeout(onDone, 2800); return () => clearTimeout(t); }, [onDone]);
+  const { t } = useLanguage();
+  useEffect(() => { const timer = setTimeout(onDone, 2800); return () => clearTimeout(timer); }, [onDone]);
   return (
     <div className="absolute inset-0 bg-primary flex flex-col items-center justify-center overflow-hidden">
+      {/* Language Toggle on First Page (Splash) */}
+      <div className="absolute top-10 right-4 z-30">
+        <LanguageToggle compact variant="glass" />
+      </div>
       <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 20% 20%, rgba(201,162,39,0.12) 0%, transparent 55%), radial-gradient(ellipse at 80% 80%, rgba(255,255,255,0.04) 0%, transparent 55%)" }} />
       <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")" }} />
       <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }} className="flex flex-col items-center gap-5">
@@ -838,8 +869,8 @@ function SplashScreen({ onDone }: { onDone: () => void }) {
           </div>
         </div>
         <div className="text-center">
-          <motion.h1 initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3, duration: 0.6 }} className="text-4xl font-bold text-white tracking-tight">Markaz Digital</motion.h1>
-          <motion.p initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.5, duration: 0.6 }} className="text-white/50 text-sm mt-1.5 font-medium">Madrasa Management System</motion.p>
+          <motion.h1 initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3, duration: 0.6 }} className="text-4xl font-bold text-white tracking-tight">{t("appName")}</motion.h1>
+          <motion.p initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.5, duration: 0.6 }} className="text-white/50 text-sm mt-1.5 font-medium">{t("appSubtitle")}</motion.p>
         </div>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }} className="flex gap-1.5 mt-4">
           {[0, 0.25, 0.5].map((d, i) => (
@@ -847,23 +878,25 @@ function SplashScreen({ onDone }: { onDone: () => void }) {
           ))}
         </motion.div>
       </motion.div>
-      <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }} className="absolute bottom-10 text-white/25 text-[11px] font-medium tracking-widest uppercase">Powered by Supabase</motion.p>
+      <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }} className="absolute bottom-10 text-white/25 text-[11px] font-medium tracking-widest uppercase">{t("poweredBy")}</motion.p>
     </div>
   );
 }
 
 function OnboardingScreen({ onDone }: { onDone: () => void }) {
+  const { t } = useLanguage();
   const [step, setStep] = useState(0);
   const slides = [
-    { icon: "🕌", title: "Islamic Education\nManagement", desc: "A complete digital system designed for modern madrasas with traditional Islamic values at its core.", color: "from-primary/5 to-primary/0" },
-    { icon: "📱", title: "QR Attendance\nfor Teachers", desc: "Scan the wall-mounted QR code to mark attendance instantly. Location-verified and time-stamped.", color: "from-amber-50 to-amber-50/0" },
-    { icon: "📊", title: "Complete Analytics\n& Reports", desc: "Track student progress, attendance trends, exam results and generate beautiful digital marksheets.", color: "from-blue-50 to-blue-50/0" },
+    { icon: "🕌", title: t("slide1Title"), desc: t("slide1Desc"), color: "from-primary/5 to-primary/0" },
+    { icon: "📱", title: t("slide2Title"), desc: t("slide2Desc"), color: "from-amber-50 to-amber-50/0" },
+    { icon: "📊", title: t("slide3Title"), desc: t("slide3Desc"), color: "from-blue-50 to-blue-50/0" },
   ];
   const slide = slides[step];
   return (
     <div className="absolute inset-0 flex flex-col bg-background">
-      <div className="flex justify-end px-5 pt-4">
-        <button onClick={onDone} className="text-xs font-semibold text-muted-foreground px-3 py-1.5 rounded-full bg-muted">Skip</button>
+      <div className="flex items-center justify-between px-5 pt-4 z-20">
+        <LanguageToggle compact variant="pill" />
+        <button onClick={onDone} className="text-xs font-semibold text-muted-foreground px-3 py-1.5 rounded-full bg-muted">{t("skip")}</button>
       </div>
       <AnimatePresence mode="wait">
         <motion.div key={step} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.35 }} className="flex-1 flex flex-col items-center justify-center px-8 text-center">
@@ -879,9 +912,9 @@ function OnboardingScreen({ onDone }: { onDone: () => void }) {
           {slides.map((_, i) => <div key={i} className={`h-1.5 rounded-full transition-all ${i === step ? "w-8 bg-primary" : "w-2 bg-muted"}`} />)}
         </div>
         {step < slides.length - 1 ? (
-          <PrimaryBtn label="Continue" onClick={() => setStep(s => s + 1)} icon={ArrowRight} />
+          <PrimaryBtn label={t("continue")} onClick={() => setStep(s => s + 1)} icon={ArrowRight} />
         ) : (
-          <PrimaryBtn label="Get Started" onClick={onDone} icon={ArrowRight} />
+          <PrimaryBtn label={t("getStarted")} onClick={onDone} icon={ArrowRight} />
         )}
       </div>
     </div>
@@ -889,85 +922,104 @@ function OnboardingScreen({ onDone }: { onDone: () => void }) {
 }
 
 function WelcomeScreen({ onLogin, onRole }: { onLogin: () => void; onRole: (r: Role) => void }) {
+  const { t, language } = useLanguage();
   return (
     <div className="absolute inset-0 flex flex-col overflow-hidden bg-background">
+      {/* Top right language toggle on First Page */}
+      <div className="absolute top-10 right-4 z-30">
+        <LanguageToggle compact variant="glass" />
+      </div>
       <div className="bg-primary flex-[1.1] flex flex-col items-center justify-center relative overflow-hidden">
         <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 30% 40%, rgba(201,162,39,0.15) 0%, transparent 60%)" }} />
         <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.7 }} className="text-center px-8 z-10">
           <div className="w-20 h-20 bg-white/10 rounded-3xl flex items-center justify-center mx-auto mb-5 border border-white/20">
             <span className="text-4xl font-black text-accent" style={{ fontFamily: "Amiri, serif" }}>م</span>
           </div>
-          <h1 className="text-3xl font-bold text-white mb-2">Markaz Digital</h1>
-          <p className="text-white/60 text-sm leading-relaxed max-w-[260px] mx-auto">Premium Islamic Madrasa Management for modern education</p>
+          <h1 className="text-3xl font-bold text-white mb-2">{t("appName")}</h1>
+          <p className="text-white/60 text-sm leading-relaxed max-w-[260px] mx-auto">
+            {language === "gu" ? "આધુનિક શિક્ષણ માટે પ્રીમિયમ ઇસ્લામિક મદરેસા મેનેજમેન્ટ" : "Premium Islamic Madrasa Management for modern education"}
+          </p>
         </motion.div>
         <div className="absolute bottom-0 left-0 right-0 h-16 bg-background rounded-t-[2.5rem]" />
       </div>
       <div className="bg-background px-5 pt-3 pb-8 space-y-3">
-        <p className="text-center text-[10px] text-muted-foreground font-bold uppercase tracking-widest mb-4">Choose Your Role to Continue</p>
+        {/* Prominent Language Switcher Bar on First Page */}
+        <div className="flex items-center justify-between px-1 mb-2">
+          <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">{t("chooseRole")}</p>
+          <LanguageToggle compact variant="pill" />
+        </div>
         <div className="grid grid-cols-2 gap-2.5">
           {[
-            { role: "admin" as Role, label: "Administrator", icon: Shield, bg: "bg-primary", fg: "text-white" },
-            { role: "principal" as Role, label: "Principal", icon: Star, bg: "bg-accent", fg: "text-foreground" },
-            { role: "teacher" as Role, label: "Teacher", icon: GraduationCap, bg: "bg-secondary", fg: "text-primary" },
-            { role: "parent" as Role, label: "Parent / Student", icon: User, bg: "bg-muted", fg: "text-foreground" },
+            { role: "admin" as Role, label: t("adminRole"), icon: Shield, bg: "bg-primary", fg: "text-white" },
+            { role: "principal" as Role, label: t("principalRole"), icon: Star, bg: "bg-accent", fg: "text-foreground" },
+            { role: "teacher" as Role, label: t("teacherRole"), icon: GraduationCap, bg: "bg-secondary", fg: "text-primary" },
+            { role: "parent" as Role, label: t("parentRole"), icon: User, bg: "bg-muted", fg: "text-foreground" },
           ].map(({ role, label, icon: Icon, bg, fg }) => (
             <motion.button key={role} whileTap={{ scale: 0.95 }} onClick={() => { onRole(role); onLogin(); }} className={`${bg} ${fg} rounded-2xl p-4 flex flex-col items-center gap-2 font-semibold text-sm shadow-sm`}>
               <Icon size={24} />{label}
             </motion.button>
           ))}
         </div>
-        <p className="text-center text-[10px] text-muted-foreground/60 mt-4">By continuing you agree to our Terms & Privacy Policy</p>
+        <p className="text-center text-[10px] text-muted-foreground/60 mt-4">{t("termsNotice")}</p>
       </div>
     </div>
   );
 }
 
 function LoginScreen({ role, onSuccess, onBack, onForgot }: { role: Role; onSuccess: () => void; onBack: () => void; onForgot: () => void }) {
+  const { t, language } = useLanguage();
   const [phone, setPhone] = useState("");
   const [pass, setPass] = useState("");
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
-  const rl: Record<string, string> = { admin: "Administrator", principal: "Principal", teacher: "Teacher", parent: "Parent / Student" };
+  const rl: Record<string, string> = {
+    admin: t("adminRole"),
+    principal: t("principalRole"),
+    teacher: t("teacherRole"),
+    parent: t("parentRole")
+  };
   return (
     <div className="absolute inset-0 flex flex-col bg-background overflow-y-auto">
-      <div className="bg-primary pt-16 pb-14 px-6 relative overflow-hidden flex-shrink-0">
+      <div className="bg-primary pt-14 pb-12 px-6 relative overflow-hidden flex-shrink-0">
         <div className="absolute inset-0 opacity-10" style={{ backgroundImage: "radial-gradient(circle at 80% 30%, white 0%, transparent 50%)" }} />
-        <button onClick={onBack} className="mb-5 p-1 -ml-1 active:scale-90 transition-transform"><ChevronLeft size={22} className="text-white/70" /></button>
-        <p className="text-white/50 text-xs font-semibold uppercase tracking-widest mb-1">{rl[role || "admin"]} Portal</p>
-        <h2 className="text-3xl font-bold text-white">Welcome Back</h2>
-        <p className="text-white/40 text-sm mt-1">Sign in to Markaz Digital</p>
+        <div className="flex items-center justify-between mb-4">
+          <button onClick={onBack} className="p-1 -ml-1 active:scale-90 transition-transform"><ChevronLeft size={22} className="text-white/70" /></button>
+          <LanguageToggle compact variant="glass" />
+        </div>
+        <p className="text-white/50 text-xs font-semibold uppercase tracking-widest mb-1">{rl[role || "admin"]} {language === "gu" ? "પોર્ટલ" : "Portal"}</p>
+        <h2 className="text-3xl font-bold text-white">{t("welcomeBack")}</h2>
+        <p className="text-white/40 text-sm mt-1">{t("signInToMarkaz")}</p>
       </div>
       <div className="flex-1 px-5 pt-8 pb-6 space-y-4">
         <div>
-          <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">Phone Number</label>
+          <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">{t("phoneNumber")}</label>
           <div className="bg-input-background rounded-2xl px-4 py-3.5 flex items-center gap-3 border border-transparent focus-within:border-primary/30 transition-colors">
             <Phone size={17} className="text-muted-foreground flex-shrink-0" />
             <input value={phone} onChange={e => setPhone(e.target.value)} placeholder="+91 98765 00000" className="flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground" />
           </div>
         </div>
         <div>
-          <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">Password</label>
+          <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">{t("password")}</label>
           <div className="bg-input-background rounded-2xl px-4 py-3.5 flex items-center gap-3 border border-transparent focus-within:border-primary/30 transition-colors">
             <Lock size={17} className="text-muted-foreground flex-shrink-0" />
-            <input type={showPass ? "text" : "password"} value={pass} onChange={e => setPass(e.target.value)} placeholder="Enter your password" className="flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground" />
+            <input type={showPass ? "text" : "password"} value={pass} onChange={e => setPass(e.target.value)} placeholder={language === "gu" ? "તમારો પાસવર્ડ દાખલ કરો" : "Enter your password"} className="flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground" />
             <button onClick={() => setShowPass(s => !s)}><Eye size={16} className="text-muted-foreground" /></button>
           </div>
         </div>
-        <div className="flex justify-end"><button onClick={onForgot} className="text-xs text-primary font-semibold py-1">Forgot Password?</button></div>
-        <PrimaryBtn label="Sign In" onClick={() => { setLoading(true); setTimeout(() => { setLoading(false); onSuccess(); }, 1200); }} loading={loading} icon={ArrowRight} />
-        <div className="flex items-center gap-3 py-1"><div className="flex-1 h-px bg-border" /><span className="text-xs text-muted-foreground">or</span><div className="flex-1 h-px bg-border" /></div>
+        <div className="flex justify-end"><button onClick={onForgot} className="text-xs text-primary font-semibold py-1">{t("forgotPassword")}</button></div>
+        <PrimaryBtn label={loading ? t("signingIn") : t("signIn")} onClick={() => { setLoading(true); setTimeout(() => { setLoading(false); onSuccess(); }, 1200); }} loading={loading} icon={ArrowRight} />
+        <div className="flex items-center gap-3 py-1"><div className="flex-1 h-px bg-border" /><span className="text-xs text-muted-foreground">{language === "gu" ? "અથવા" : "or"}</span><div className="flex-1 h-px bg-border" /></div>
         <button className="w-full border border-border bg-card rounded-2xl py-3.5 text-sm font-semibold text-foreground flex items-center justify-center gap-2">
-          <Scan size={17} className="text-primary" />Scan QR to Login
+          <Scan size={17} className="text-primary" />{language === "gu" ? "લૉગિન કરવા માટે QR સ્કેન કરો" : "Scan QR to Login"}
         </button>
         <div className="bg-secondary rounded-2xl p-3 flex items-center gap-3 mt-2">
           <Shield size={15} className="text-primary flex-shrink-0" />
-          <p className="text-xs text-primary font-medium">Your data is encrypted & secured with Supabase Auth</p>
+          <p className="text-xs text-primary font-medium">{language === "gu" ? "તમારો ડેટા Supabase Auth સાથે એન્ક્રિપ્ટેડ અને સુરક્ષિત છે" : "Your data is encrypted & secured with Supabase Auth"}</p>
         </div>
       </div>
     </div>
   );
 }
-
 function ForgotPasswordScreen({ onBack, onNext }: { onBack: () => void; onNext: () => void }) {
   const [phone, setPhone] = useState("");
   const [sent, setSent] = useState(false);
@@ -1054,15 +1106,16 @@ function ResetSuccessScreen({ onDone }: { onDone: () => void }) {
 // ─── ADMIN SCREENS ──────────────────────────────────────────────────────────
 
 function AdminDashboard({ onNav, onDrawer }: { onNav: (s: Screen) => void; onDrawer: () => void }) {
+  const { t, language } = useLanguage();
   const quickActions = [
-    { label: "QR Attend.", icon: QrCode, s: "qr_generator" as Screen, c: "bg-primary/10 text-primary" },
-    { label: "Add Student", icon: UserPlus, s: "add_student" as Screen, c: "bg-amber-50 text-amber-700" },
-    { label: "Fees", icon: FileText, s: "fee_dashboard" as Screen, c: "bg-emerald-50 text-emerald-700" },
-    { label: "Quran Sabak", icon: BookOpen, s: "quran_sabak_entry" as Screen, c: "bg-blue-50 text-blue-700" },
-    { label: "Library", icon: BookMarked, s: "library_dashboard" as Screen, c: "bg-teal-50 text-teal-700" },
-    { label: "Exams", icon: Award, s: "exam_dashboard" as Screen, c: "bg-purple-50 text-purple-700" },
-    { label: "Reports", icon: BarChart2, s: "reports" as Screen, c: "bg-rose-50 text-rose-600" },
-    { label: "Classes", icon: Grid, s: "class_management" as Screen, c: "bg-indigo-50 text-indigo-700" },
+    { label: language === "gu" ? "QR હાજરી" : "QR Attend.", icon: QrCode, s: "qr_generator" as Screen, c: "bg-primary/10 text-primary" },
+    { label: t("addStudent"), icon: UserPlus, s: "add_student" as Screen, c: "bg-amber-50 text-amber-700" },
+    { label: t("navFees"), icon: FileText, s: "fee_dashboard" as Screen, c: "bg-emerald-50 text-emerald-700" },
+    { label: language === "gu" ? "કુરાન સબક" : "Quran Sabak", icon: BookOpen, s: "quran_sabak_entry" as Screen, c: "bg-blue-50 text-blue-700" },
+    { label: t("navLibrary"), icon: BookMarked, s: "library_dashboard" as Screen, c: "bg-teal-50 text-teal-700" },
+    { label: t("navExams"), icon: Award, s: "exam_dashboard" as Screen, c: "bg-purple-50 text-purple-700" },
+    { label: language === "gu" ? "અહેવાલો" : "Reports", icon: BarChart2, s: "reports" as Screen, c: "bg-rose-50 text-rose-600" },
+    { label: language === "gu" ? "વર્ગો" : "Classes", icon: Grid, s: "class_management" as Screen, c: "bg-indigo-50 text-indigo-700" },
   ];
   return (
     <div className="absolute inset-0 flex flex-col bg-background">
@@ -1070,8 +1123,9 @@ function AdminDashboard({ onNav, onDrawer }: { onNav: (s: Screen) => void; onDra
       <div className="bg-primary px-4 pt-2 pb-7 flex-shrink-0">
         <div className="flex items-center justify-between mb-4">
           <button onClick={onDrawer} className="p-2 rounded-full bg-white/10 active:scale-90"><Menu size={20} className="text-white" /></button>
-          <span className="text-white font-bold text-sm">Markaz Digital</span>
-          <div className="flex gap-2">
+          <span className="text-white font-bold text-sm">{t("appName")}</span>
+          <div className="flex items-center gap-1.5">
+            <LanguageToggle compact variant="glass" />
             <button onClick={() => onNav("notifications")} className="p-2 rounded-full bg-white/10 relative"><Bell size={18} className="text-white" /><span className="absolute top-1.5 right-1.5 w-2 h-2 bg-accent rounded-full border border-primary" /></button>
             <button onClick={() => onNav("profile")} className="w-9 h-9 rounded-full bg-accent flex items-center justify-center"><span className="text-[11px] font-bold text-foreground">MS</span></button>
           </div>
@@ -1084,10 +1138,10 @@ function AdminDashboard({ onNav, onDrawer }: { onNav: (s: Screen) => void; onDra
             </span>
           </div>
           <h2 className="text-white text-xl font-bold">Mufti Salman</h2>
-          <p className="text-white/40 text-xs mt-0.5">Monday, 4 August 2026 · Morning Shift Active</p>
+          <p className="text-white/40 text-xs mt-0.5">{language === "gu" ? "સોમવાર, 4 ઓગસ્ટ 2026 · સવારની શિફ્ટ સક્રિય" : "Monday, 4 August 2026 · Morning Shift Active"}</p>
         </div>
         <div className="grid grid-cols-3 gap-2">
-          {[["348", "Students", Users], ["10", "Teachers", GraduationCap], ["89.7%", "Attend.", CheckSquare]].map(([v, l, Icon]) => (
+          {[["348", t("navStudents"), Users], ["10", language === "gu" ? "શિક્ષકો" : "Teachers", GraduationCap], ["89.7%", t("navAttendance"), CheckSquare]].map(([v, l, Icon]) => (
             <div key={l as string} className="bg-white/10 rounded-2xl p-3 text-center border border-white/10">
               <p className="text-white text-xl font-bold">{v as string}</p>
               <p className="text-white/50 text-[10px]">{l as string}</p>
@@ -1098,7 +1152,7 @@ function AdminDashboard({ onNav, onDrawer }: { onNav: (s: Screen) => void; onDra
       <div className="flex-1 overflow-y-auto pb-24 px-4 pt-4 space-y-5">
         {/* Quick Actions */}
         <div>
-          <SectionHeader title="Quick Actions" />
+          <SectionHeader title={t("quickActions")} />
           <div className="grid grid-cols-4 gap-3">
             {quickActions.map(a => (
               <button key={a.label} onClick={() => onNav(a.s)} className="flex flex-col items-center gap-1.5 active:scale-90 transition-transform">
@@ -2218,6 +2272,7 @@ function AnalyticsDashboard({ onBack }: { onBack: () => void }) {
 // ─── TEACHER SCREENS ──────────────────────────────────────────────────────
 
 function TeacherDashboard({ onNav }: { onNav: (s: Screen) => void }) {
+  const { t, language } = useLanguage();
   const todayClasses = [
     { time: "7:00–9:00 AM", class: "Quran Para 4–10", students: 42, shift: "Morning", room: "Hall B" },
     { time: "2:30–4:30 PM", class: "Amma", students: 38, shift: "Afternoon", room: "Hall A" },
@@ -2226,8 +2281,9 @@ function TeacherDashboard({ onNav }: { onNav: (s: Screen) => void }) {
     <div className="absolute inset-0 flex flex-col bg-background">
       <div className="bg-primary px-4 pt-2 pb-7 flex-shrink-0">
         <div className="flex items-center justify-between mb-4">
-          <span className="text-white font-bold text-sm">Teacher Portal</span>
-          <div className="flex gap-2">
+          <span className="text-white font-bold text-sm">{language === "gu" ? "શિક્ષક પોર્ટલ" : "Teacher Portal"}</span>
+          <div className="flex items-center gap-2">
+            <LanguageToggle compact variant="glass" />
             <button onClick={() => onNav("notifications")} className="p-2 rounded-full bg-white/10"><Bell size={18} className="text-white" /></button>
             <button onClick={() => onNav("teacher_profile_screen")} className="w-9 h-9 bg-white/20 rounded-full flex items-center justify-center"><span className="text-xs font-bold text-white">QS</span></button>
           </div>
@@ -2251,8 +2307,8 @@ function TeacherDashboard({ onNav }: { onNav: (s: Screen) => void }) {
         <motion.button whileTap={{ scale: 0.98 }} onClick={() => onNav("quran_sabak_entry")} className="w-full bg-emerald-700 rounded-2xl p-4 flex items-center gap-4 shadow-lg shadow-emerald-900/20 text-white">
           <div className="w-12 h-12 bg-white/15 rounded-2xl flex items-center justify-center flex-shrink-0"><BookOpen size={24} className="text-white" /></div>
           <div className="text-left flex-1">
-            <p className="text-white font-bold text-sm">Update Quran Sabak & Lines</p>
-            <p className="text-white/70 text-xs mt-0.5">Record daily Sabak, Sabki & Manzil for students</p>
+            <p className="text-white font-bold text-sm">{t("Update Quran Sabak & Lines")}</p>
+            <p className="text-white/70 text-xs mt-0.5">{t("Record daily Sabak, Sabki & Manzil for students")}</p>
           </div>
           <ChevronRight size={18} className="text-white/70" />
         </motion.button>
@@ -2261,8 +2317,8 @@ function TeacherDashboard({ onNav }: { onNav: (s: Screen) => void }) {
         <motion.button whileTap={{ scale: 0.98 }} onClick={() => onNav("qr_scan")} className="w-full bg-primary rounded-2xl p-4 flex items-center gap-4 shadow-lg shadow-primary/25">
           <div className="w-12 h-12 bg-white/15 rounded-2xl flex items-center justify-center flex-shrink-0"><Scan size={24} className="text-white" /></div>
           <div className="text-left flex-1">
-            <p className="text-white font-bold text-sm">Mark My Attendance</p>
-            <p className="text-white/60 text-xs mt-0.5">Scan QR at madrasa entrance</p>
+            <p className="text-white font-bold text-sm">{t("Mark My Attendance")}</p>
+            <p className="text-white/60 text-xs mt-0.5">{t("Scan QR at madrasa entrance")}</p>
           </div>
           <ArrowRight size={18} className="text-white/50" />
         </motion.button>
@@ -2270,9 +2326,9 @@ function TeacherDashboard({ onNav }: { onNav: (s: Screen) => void }) {
         <div className="grid grid-cols-3 gap-3">
           {[["Today", "2 Classes", "Scheduled"], ["Students", "80", "Assigned"], ["Attend.", "96%", "This month"]].map(([k, v, s]) => (
             <div key={k} className="bg-card rounded-2xl p-3 text-center shadow-sm border border-border">
-              <p className="text-lg font-bold text-primary">{v}</p>
-              <p className="text-[10px] text-foreground font-semibold">{k}</p>
-              <p className="text-[10px] text-muted-foreground">{s}</p>
+              <p className="text-lg font-bold text-primary">{t(v)}</p>
+              <p className="text-[10px] text-foreground font-semibold">{t(k)}</p>
+              <p className="text-[10px] text-muted-foreground">{t(s)}</p>
             </div>
           ))}
         </div>
@@ -2284,18 +2340,18 @@ function TeacherDashboard({ onNav }: { onNav: (s: Screen) => void }) {
               <div className="flex items-start justify-between mb-3">
                 <div>
                   <p className="font-bold text-foreground">{c.class}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{c.time} · {c.room}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{c.time} · {t(c.room)}</p>
                 </div>
-                <span className={`text-[10px] font-bold px-2 py-1 rounded-full ${c.shift === "Morning" ? "bg-amber-50 text-amber-700" : "bg-blue-50 text-blue-700"}`}>{c.shift}</span>
+                <span className={`text-[10px] font-bold px-2 py-1 rounded-full ${c.shift === "Morning" ? "bg-amber-50 text-amber-700" : "bg-blue-50 text-blue-700"}`}>{t(c.shift)}</span>
               </div>
               <div className="flex items-center gap-2 mb-3">
                 <Users size={13} className="text-muted-foreground" />
-                <span className="text-xs text-muted-foreground">{c.students} students enrolled</span>
+                <span className="text-xs text-muted-foreground">{t(`${c.students} students enrolled`)}</span>
               </div>
               <div className="flex gap-2">
-                <button onClick={() => onNav("teacher_attendance")} className="flex-1 bg-primary text-white rounded-xl py-2.5 text-xs font-bold">Mark Attendance</button>
-                <button className="flex-1 border border-border rounded-xl py-2.5 text-xs font-semibold text-foreground">View Students</button>
-                <button onClick={() => onNav("teacher_homework")} className="flex-1 bg-secondary text-primary rounded-xl py-2.5 text-xs font-semibold">Assign HW</button>
+                <button onClick={() => onNav("teacher_attendance")} className="flex-1 bg-primary text-white rounded-xl py-2.5 text-xs font-bold">{t("Mark Attendance")}</button>
+                <button className="flex-1 border border-border rounded-xl py-2.5 text-xs font-semibold text-foreground">{t("View Students")}</button>
+                <button onClick={() => onNav("teacher_homework")} className="flex-1 bg-secondary text-primary rounded-xl py-2.5 text-xs font-semibold">{t("Assign HW")}</button>
               </div>
             </div>
           ))}
@@ -2308,7 +2364,7 @@ function TeacherDashboard({ onNav }: { onNav: (s: Screen) => void }) {
               <div className="w-9 h-9 bg-secondary rounded-xl flex items-center justify-center flex-shrink-0"><BookOpen size={16} className="text-primary" /></div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-foreground truncate">{h.title}</p>
-                <p className="text-xs text-muted-foreground">{h.class} · Due: {h.due}</p>
+                <p className="text-xs text-muted-foreground">{h.class} · {t(`Due: ${h.due}`)}</p>
                 <div className="mt-1.5 flex items-center gap-2">
                   <div className="flex-1 h-1 bg-muted rounded-full overflow-hidden"><div className="h-full bg-primary rounded-full" style={{ width: `${Math.round((h.submitted / h.total) * 100)}%` }} /></div>
                   <span className="text-[10px] font-bold text-primary">{h.submitted}/{h.total}</span>
@@ -2319,7 +2375,7 @@ function TeacherDashboard({ onNav }: { onNav: (s: Screen) => void }) {
         </div>
         {/* Leave Request */}
         <button onClick={() => onNav("leave_request")} className="w-full bg-amber-50 border border-amber-200 rounded-2xl py-3.5 text-sm font-semibold text-amber-700 flex items-center justify-center gap-2">
-          <Calendar size={16} />Apply for Leave
+          <Calendar size={16} />{t("Apply for Leave")}
         </button>
       </div>
       <TeacherBottomNav active="teacher_dashboard" onNav={onNav} />
@@ -2504,17 +2560,15 @@ function LeaveRequestScreen({ onBack }: { onBack: () => void }) {
 // ─── PARENT/STUDENT SCREENS ──────────────────────────────────────────────────
 
 function ParentDashboard({ onNav }: { onNav: (s: Screen) => void }) {
+  const { t, language } = useLanguage();
   const s = students[0];
   return (
     <div className="absolute inset-0 flex flex-col bg-background">
       <div className="bg-primary px-4 pt-2 pb-8 flex-shrink-0">
         <div className="flex items-center justify-between mb-4">
-          <span className="text-white font-bold text-sm">My Child's Portal</span>
+          <span className="text-white font-bold text-sm">{language === "gu" ? "વાલી / વિદ્યાર્થી પોર્ટલ" : "My Child's Portal"}</span>
           <div className="flex items-center gap-2">
-            <span className="bg-white/15 text-amber-200 text-[10px] px-2 py-0.5 rounded-full font-semibold border border-white/15 flex items-center gap-1">
-              <Moon size={10} className="text-amber-300 fill-amber-300" />
-              {getIslamicDate()}
-            </span>
+            <LanguageToggle compact variant="glass" />
             <button onClick={() => onNav("notifications")} className="p-2 rounded-full bg-white/10 relative"><Bell size={18} className="text-white" /><span className="absolute top-1.5 right-1.5 w-2 h-2 bg-accent rounded-full border border-primary" /></button>
           </div>
         </div>
@@ -2526,8 +2580,8 @@ function ParentDashboard({ onNav }: { onNav: (s: Screen) => void }) {
             <h2 className="text-white font-bold text-lg">{s.name}</h2>
             <p className="text-white/60 text-xs">{s.roll} · {s.class}</p>
             <div className="flex items-center gap-2 mt-1.5">
-              <span className="bg-white/15 text-white/80 text-[10px] font-semibold px-2 py-0.5 rounded-full">{s.shift} Shift</span>
-              <span className="bg-emerald-500/30 text-emerald-200 text-[10px] font-semibold px-2 py-0.5 rounded-full">Active</span>
+              <span className="bg-white/15 text-white/80 text-[10px] font-semibold px-2 py-0.5 rounded-full">{t(s.shift)} {t("Shift")}</span>
+              <span className="bg-emerald-500/30 text-emerald-200 text-[10px] font-semibold px-2 py-0.5 rounded-full">{t("Active")}</span>
             </div>
           </div>
           <button onClick={() => onNav("student_profile_parent")} className="p-2 rounded-full bg-white/10"><Eye size={17} className="text-white" /></button>
@@ -2538,8 +2592,8 @@ function ParentDashboard({ onNav }: { onNav: (s: Screen) => void }) {
           {[[`${s.attendance}%`, "Attendance", "This month"], ["4/5", "Homework", "Submitted"], ["87%", "Last Exam", "July 2026"]].map(([v, k, sub]) => (
             <div key={k} className="bg-card rounded-2xl p-3 text-center border border-border shadow-sm">
               <p className="text-xl font-bold text-primary">{v}</p>
-              <p className="text-[10px] text-foreground font-semibold mt-0.5">{k}</p>
-              <p className="text-[10px] text-muted-foreground">{sub}</p>
+              <p className="text-[10px] text-foreground font-semibold mt-0.5">{t(k)}</p>
+              <p className="text-[10px] text-muted-foreground">{t(sub)}</p>
             </div>
           ))}
         </div>
@@ -2547,18 +2601,18 @@ function ParentDashboard({ onNav }: { onNav: (s: Screen) => void }) {
         <div className="bg-secondary border border-primary/20 rounded-2xl p-4 flex items-start gap-3">
           <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center flex-shrink-0"><CheckCircle size={17} className="text-white" /></div>
           <div>
-            <p className="font-semibold text-primary text-sm">Present Today ✓</p>
-            <p className="text-xs text-primary/70 mt-0.5">Marked present for Morning Shift at 7:05 AM</p>
+            <p className="font-semibold text-primary text-sm">{t("Present Today ✓")}</p>
+            <p className="text-xs text-primary/70 mt-0.5">{t("Marked present for Morning Shift at 7:05 AM")}</p>
           </div>
         </div>
         {/* Quran Sabak Progress Widget */}
         <div className="bg-card rounded-2xl p-4 border border-border shadow-sm space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
-              <BookOpen size={15} className="text-emerald-600" /> Daily Quran Sabak & Lines
+              <BookOpen size={15} className="text-emerald-600" /> {t("Daily Quran Sabak & Lines")}
             </span>
             <button onClick={() => onNav("quran_progress")} className="text-xs text-primary font-semibold flex items-center gap-0.5">
-              Details <ChevronRight size={14} />
+              {t("Details")} <ChevronRight size={14} />
             </button>
           </div>
           <div className="bg-emerald-50 dark:bg-emerald-950/30 rounded-xl p-3 border border-emerald-200/50 space-y-2">
@@ -2573,8 +2627,8 @@ function ParentDashboard({ onNav }: { onNav: (s: Screen) => void }) {
             </div>
             <div>
               <div className="flex justify-between text-[10px] font-semibold text-emerald-800 dark:text-emerald-300 mb-1">
-                <span>Completed Lines in Para 7</span>
-                <span>{quranSabakData[0].linesCompletedTotal} / {quranSabakData[0].totalLinesInPara} Lines ({Math.round(quranSabakData[0].linesCompletedTotal / quranSabakData[0].totalLinesInPara * 100)}%)</span>
+                <span>{t("Completed Lines in Para 7")}</span>
+                <span>{quranSabakData[0].linesCompletedTotal} / {quranSabakData[0].totalLinesInPara} {t("Lines")} ({Math.round(quranSabakData[0].linesCompletedTotal / quranSabakData[0].totalLinesInPara * 100)}%)</span>
               </div>
               <div className="w-full bg-emerald-200/60 dark:bg-emerald-900 rounded-full h-2 overflow-hidden">
                 <div className="bg-emerald-600 h-full rounded-full" style={{ width: `${quranSabakData[0].linesCompletedTotal / quranSabakData[0].totalLinesInPara * 100}%` }} />
@@ -2588,8 +2642,8 @@ function ParentDashboard({ onNav }: { onNav: (s: Screen) => void }) {
           {[{ label: "Quran Progress", icon: BookOpen, s: "quran_progress" as Screen, desc: "Sabak & Para lines" }, { label: "Fee Status", icon: FileText, s: "student_fees" as Screen, desc: "Invoices & Receipts" }, { label: "Attendance", icon: CheckSquare, s: "parent_attendance" as Screen, desc: "View full record" }, { label: "Results", icon: Award, s: "marksheet" as Screen, desc: "Digital marksheet" }, { label: "Homework", icon: BookOpen, s: "homework" as Screen, desc: "Pending tasks" }, { label: "Timetable", icon: Calendar, s: "timetable" as Screen, desc: "Class schedule" }].map(a => (
             <motion.button key={a.label} whileTap={{ scale: 0.96 }} onClick={() => onNav(a.s)} className="bg-card rounded-2xl p-4 text-left shadow-sm border border-border">
               <div className="w-10 h-10 bg-secondary rounded-xl flex items-center justify-center mb-2.5"><a.icon size={18} className="text-primary" /></div>
-              <p className="font-semibold text-foreground text-sm">{a.label}</p>
-              <p className="text-[10px] text-muted-foreground mt-0.5">{a.desc}</p>
+              <p className="font-semibold text-foreground text-sm">{t(a.label)}</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">{t(a.desc)}</p>
             </motion.button>
           ))}
         </div>
@@ -2763,12 +2817,13 @@ function TimetableScreen({ onBack }: { onBack: () => void }) {
 // ─── UTILITY SCREENS ──────────────────────────────────────────────────────────
 
 function EmptyState({ icon: Icon, title, desc, action, onAction }: { icon: React.ElementType; title: string; desc: string; action?: string; onAction?: () => void }) {
+  const { t } = useLanguage();
   return (
     <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
       <div className="w-20 h-20 bg-muted rounded-3xl flex items-center justify-center mb-4"><Icon size={36} className="text-muted-foreground/50" /></div>
-      <h3 className="font-bold text-foreground text-base mb-2">{title}</h3>
-      <p className="text-sm text-muted-foreground mb-6 leading-relaxed">{desc}</p>
-      {action && <button onClick={onAction} className="bg-primary text-white px-6 py-3 rounded-2xl text-sm font-semibold">{action}</button>}
+      <h3 className="font-bold text-foreground text-base mb-2">{t(title)}</h3>
+      <p className="text-sm text-muted-foreground mb-6 leading-relaxed">{t(desc)}</p>
+      {action && <button onClick={onAction} className="bg-primary text-white px-6 py-3 rounded-2xl text-sm font-semibold">{t(action)}</button>}
     </div>
   );
 }
@@ -2836,19 +2891,42 @@ function NotificationsScreen({ onBack }: { onBack: () => void }) {
 }
 
 function SettingsScreen({ onBack, onLogout, darkMode, setDarkMode }: { onBack: () => void; onLogout: () => void; darkMode: boolean; setDarkMode: (v: boolean) => void }) {
+  const { language, setLanguage, t } = useLanguage();
+  const [langModalOpen, setLangModalOpen] = useState(false);
+
   const groups = [
-    { label: "Account", items: [{ icon: User, label: "Edit Profile", right: <ChevronRight size={16} className="text-muted-foreground" /> }, { icon: Lock, label: "Change Password", right: <ChevronRight size={16} className="text-muted-foreground" /> }, { icon: Phone, label: "Update Phone", right: <ChevronRight size={16} className="text-muted-foreground" /> }] },
-    { label: "Preferences", items: [
-      { icon: darkMode ? Moon : Sun, label: "Dark Mode", right: <Toggle on={darkMode} onToggle={() => setDarkMode(!darkMode)} /> },
-      { icon: Bell, label: "Push Notifications", right: <Toggle on={true} onToggle={() => {}} /> },
-      { icon: MessageCircle, label: "SMS Alerts", right: <Toggle on={false} onToggle={() => {}} /> },
-      { icon: AlignLeft, label: "Language", right: <span className="text-xs text-muted-foreground">English</span> },
+    { label: t("account"), items: [
+      { icon: User, label: t("editProfile"), right: <ChevronRight size={16} className="text-muted-foreground" /> },
+      { icon: Lock, label: t("changePassword"), right: <ChevronRight size={16} className="text-muted-foreground" /> },
+      { icon: Phone, label: t("updatePhone"), right: <ChevronRight size={16} className="text-muted-foreground" /> }
     ]},
-    { label: "System", items: [{ icon: Shield, label: "Privacy & Security", right: <ChevronRight size={16} className="text-muted-foreground" /> }, { icon: Info, label: "About Markaz Digital", right: <span className="text-xs text-muted-foreground">v2.0</span> }, { icon: Star, label: "Rate the App", right: <ChevronRight size={16} className="text-muted-foreground" /> }] },
+    { label: t("preferences"), items: [
+      { icon: darkMode ? Moon : Sun, label: t("darkMode"), right: <Toggle on={darkMode} onToggle={() => setDarkMode(!darkMode)} /> },
+      { icon: Bell, label: t("pushNotifications"), right: <Toggle on={true} onToggle={() => {}} /> },
+      { icon: MessageCircle, label: t("smsAlerts"), right: <Toggle on={false} onToggle={() => {}} /> },
+      {
+        icon: Globe,
+        label: t("language"),
+        right: (
+          <button
+            onClick={() => setLangModalOpen(true)}
+            className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary text-primary text-xs font-semibold hover:bg-secondary/80 transition-all active:scale-95"
+          >
+            <span>{language === "gu" ? "ગુજરાતી" : "English"}</span>
+            <ChevronRight size={13} className="opacity-60" />
+          </button>
+        )
+      },
+    ]},
+    { label: t("system"), items: [
+      { icon: Shield, label: t("privacySecurity"), right: <ChevronRight size={16} className="text-muted-foreground" /> },
+      { icon: Info, label: t("aboutMarkaz"), right: <span className="text-xs text-muted-foreground">v2.0</span> },
+      { icon: Star, label: t("rateApp"), right: <ChevronRight size={16} className="text-muted-foreground" /> }
+    ]},
   ];
   return (
     <div className="absolute inset-0 flex flex-col bg-background">
-      <AppBar title="Settings" onBack={onBack} />
+      <AppBar title={t("settings")} onBack={onBack} />
       <div className="flex-1 overflow-y-auto pb-6">
         <div className="px-4 py-5">
           <div className="bg-card rounded-2xl p-4 border border-border flex items-center gap-4">
@@ -2876,13 +2954,15 @@ function SettingsScreen({ onBack, onLogout, darkMode, setDarkMode }: { onBack: (
           </div>
         ))}
         <div className="px-4">
-          <button onClick={onLogout} className="w-full border border-red-200 bg-red-50 rounded-2xl py-3.5 text-sm font-semibold text-red-600 flex items-center justify-center gap-2"><LogOut size={16} />Sign Out</button>
+          <button onClick={onLogout} className="w-full border border-red-200 bg-red-50 rounded-2xl py-3.5 text-sm font-semibold text-red-600 flex items-center justify-center gap-2"><LogOut size={16} />{t("signOut")}</button>
           <p className="text-center text-[10px] text-muted-foreground mt-4">Markaz Digital v2.0 · Made with ♡ for Islamic Education<br />Powered by Supabase · Flutter Material 3</p>
         </div>
       </div>
+      <LanguageModal open={langModalOpen} onClose={() => setLangModalOpen(false)} />
     </div>
   );
 }
+
 
 function Toggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   return (
@@ -2929,9 +3009,10 @@ function SchoolSettingsScreen({ onBack }: { onBack: () => void }) {
 // ─── LIBRARY SCREENS ────────────────────────────────────────────────────────
 
 function FormGroup({ label, children }: { label: string; children: React.ReactNode }) {
+  const { t } = useLanguage();
   return (
     <div>
-      <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">{label}</label>
+      <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">{t(label)}</label>
       {children}
     </div>
   );
@@ -4205,6 +4286,15 @@ function StudentFeesScreen({ onBack }: { onBack: () => void }) {
 
 // ─── Main App ─────────────────────────────────────────────────────────────────
 export default function App() {
+  return (
+    <LanguageProvider>
+      <AppContent />
+    </LanguageProvider>
+  );
+}
+
+function AppContent() {
+  const { language, t } = useLanguage();
   const [screen, setScreen] = useState<Screen>("splash");
   const [role, setRole] = useState<Role>(null);
   const [darkMode, setDarkMode] = useState(false);
@@ -4261,7 +4351,7 @@ export default function App() {
   ];
 
   return (
-    <div className="size-full flex items-start justify-center gap-6 bg-[#F0EDE8] dark:bg-gray-900 p-6 overflow-auto" style={{ fontFamily: "'Poppins', sans-serif" }}>
+    <div className="size-full flex items-start justify-center gap-6 bg-[#F0EDE8] dark:bg-gray-900 p-6 overflow-auto" style={{ fontFamily: language === "gu" ? "'Noto Sans Gujarati', 'Poppins', sans-serif" : "'Poppins', sans-serif" }}>
       {/* Phone */}
       <div className="relative w-[390px] h-[844px] bg-background rounded-[48px] shadow-2xl overflow-hidden border-[6px] border-gray-800 dark:border-gray-700 flex-shrink-0 my-auto">
         <StatusBar light={["splash", "welcome"].includes(screen) || screen.includes("qr_scan")} />
@@ -4371,7 +4461,10 @@ export default function App() {
 
       {/* Screen Navigator Panel */}
       <div className="hidden xl:flex flex-col gap-1 max-h-[calc(100vh-48px)] overflow-y-auto my-auto bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-3xl p-4 shadow-xl border border-white/50 dark:border-gray-700/50 w-52 flex-shrink-0">
-        <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2 px-1">All Screens</p>
+        <div className="flex items-center justify-between mb-2 px-1">
+          <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">{t("allScreens")}</p>
+          <LanguageToggle compact variant="pill" />
+        </div>
         {previewScreens.map(([label, s]) =>
           s ? (
             <button key={s} onClick={() => {
@@ -4381,13 +4474,14 @@ export default function App() {
               if (["parent_dashboard", "parent_attendance", "progress_analytics", "student_profile_parent", "homework_detail_parent", "quran_progress"].includes(s)) setRole("parent");
               setScreen(s);
             }} className={`text-left px-3 py-2 rounded-xl text-xs font-medium transition-all w-full ${screen === s ? "bg-[#0D6B4E] text-white shadow-sm" : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}`}>
-              {label}
+              {t(label)}
             </button>
           ) : (
-            <p key={label} className="text-[9px] text-gray-400 font-black uppercase tracking-widest mt-3 mb-1 px-1">{label?.replace(/—/g, "").trim()}</p>
+            <p key={label} className="text-[9px] text-gray-400 font-black uppercase tracking-widest mt-3 mb-1 px-1">{t(label)?.replace(/—/g, "").trim()}</p>
           )
         )}
       </div>
     </div>
   );
 }
+
