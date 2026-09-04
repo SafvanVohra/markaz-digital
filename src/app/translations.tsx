@@ -110,7 +110,6 @@ export const keyTranslations: Record<string, { en: string; gu: string }> = {
  * Universal Gujarati Dictionary covering all strings across every page
  */
 export const gujaratiDictionary: Record<string, string> = {
-  // App Branding
   "Markaz Digital": "મરકઝ ડિજિટલ",
   "Madrasa Management System": "મદરેસા સંચાલન પ્રણાલી",
   "Powered by Supabase": "સુપાબેઝ દ્વારા સંચાલિત",
@@ -124,8 +123,6 @@ export const gujaratiDictionary: Record<string, string> = {
   "— TEACHER —": "— શિક્ષક —",
   "— PARENT —": "— વાલી —",
   "— UTILITY —": "— સુવિધાઓ —",
-
-  // Screen Names & App Bar Titles
   "Splash": "સ્પ્લેશ",
   "Onboarding": "ઓનબોર્ડિંગ",
   "Welcome / Roles": "સ્વાગત / ભૂમિકાઓ",
@@ -221,16 +218,12 @@ export const gujaratiDictionary: Record<string, string> = {
   "Skeleton Loading": "લોડિંગ સ્ક્રીન",
   "Error State": "ભૂલ સ્થિતિ",
   "Loading...": "લોડ થઈ રહ્યું છે...",
-
-  // Roles
-  "Administrator": "સંચાલક (Admin)",
+  "Administrator": "સંચાલક",
   "Principal": "આચાર્ય (Principal)",
-  "Teacher": "ઉસ્તાદ / શિક્ષક",
+  "Teacher": "શિક્ષક",
   "Parent / Student": "વાલી / વિદ્યાર્થી",
   "Admin Portal": "સંચાલક પોર્ટલ",
   "Principal Portal": "આચાર્ય પોર્ટલ",
-
-  // Actions & Buttons
   "Save": "સાચવો",
   "Save Changes": "ફેરફારો સાચવો",
   "Save All Marks": "બધા ગુણ સાચવો",
@@ -283,8 +276,6 @@ export const gujaratiDictionary: Record<string, string> = {
   "Record Fee Payment": "ફી ચુકવણી નોંધણી",
   "Record Payment & Issue Receipt": "ચુકવણી નોંધો અને પહોંચ આપો",
   "Fee Payment Recorded!": "ફી ચુકવણી નોંધાઈ ગઈ!",
-
-  // Common Headers & Sections
   "Weekly Attendance": "સાપ્તાહિક હાજરી",
   "Monthly Attendance": "માસિક હાજરી",
   "Today's Schedule": "આજનું સમયપત્રક",
@@ -311,8 +302,6 @@ export const gujaratiDictionary: Record<string, string> = {
   "Class-wise Breakdown": "વર્ગવાર વિગતો",
   "Export": "નિકાસ",
   "Recent Transactions": "તાજેતરના વ્યવહારો",
-
-  // Status & Chips
   "All": "બધા",
   "Present": "હાજર",
   "Absent": "ગેરહાજર",
@@ -320,14 +309,12 @@ export const gujaratiDictionary: Record<string, string> = {
   "Leave": "રજા",
   "Paid": "ચુકવેલ",
   "Pending": "બાકી",
-  "Overdue": "મુદત વીતી ગયેલ",
+  "Overdue": "મુદત વીતેલ",
   "Available": "ઉપલબ્ધ",
   "Issued": "આપેલ",
   "Returned": "પરત મળેલ",
   "Completed": "પૂર્ણ થયેલ",
   "In Progress": "ચાલુ છે",
-
-  // Stats & Fields
   "Total Students": "કુલ વિદ્યાર્થીઓ",
   "Total Teachers": "કુલ શિક્ષકો",
   "Total Classes": "કુલ વર્ગો",
@@ -342,7 +329,7 @@ export const gujaratiDictionary: Record<string, string> = {
   "Collected": "એકત્રિત",
   "Attend.": "હાજરી",
   "Classes": "વર્ગો",
-  "Batches": "બેચ",
+  "Batches": "બેચો",
   "Phone": "ફોન",
   "Phone Number": "ફોન નંબર",
   "Password": "પાસવર્ડ",
@@ -373,7 +360,7 @@ export const gujaratiDictionary: Record<string, string> = {
   "Fee Amount (₹)": "ફી રકમ (₹)",
   "Payment Method": "ચુકવણી પદ્ધતિ",
   "Cash": "રોકડ",
-  "UPI / PhonePe": "UPI / PhonePe",
+  "UPI / PhonePe": "યુપીઆઈ / ફોનપે",
   "Bank Transfer": "બેંક ટ્રાન્સફર",
   "Overview": "ઝાંખી",
   "Results": "પરિણામ",
@@ -383,10 +370,8 @@ export const gujaratiDictionary: Record<string, string> = {
   "Father": "પિતા",
   "Address": "સરનામું",
   "Monthly Trend": "માસિક વલણ",
-
-  // Hifz & Quran Terms
   "Quran": "કુરાન",
-  "Quran Para 4–10": "કુરાન સિપારો 4–10",
+  "Quran Para 4–10": "કુરાન પારો ૪–૧૦",
   "Amma": "અમ્મા પારો (30)",
   "Takhti": "તખ્તી",
   "Qaida 1": "કાયદો 1",
@@ -400,8 +385,8 @@ export const gujaratiDictionary: Record<string, string> = {
   "End Ayah": "અંતિમ આયત",
   "Total Ayahs": "કુલ આયતો",
   "Sabak": "સબક",
-  "Sabki": "સબકી (દોર)",
-  "Manzil": "મંઝિલ (આમોખ)",
+  "Sabki": "સબકી",
+  "Manzil": "મંઝિલ",
   "Tajweed": "તજવીદ",
   "Recitation": "કિરાઅત",
   "Arabic": "અરબી",
@@ -418,11 +403,9 @@ export const gujaratiDictionary: Record<string, string> = {
   "Performance": "પ્રદર્શન ગુણવત્તા",
   "Mistakes / Sabak Quality": "ભૂલો / સબકની ગુણવત્તા",
   "Teacher Notes / Remarks": "શિક્ષકની નોંધ / અભિપ્રાય",
-  "Excellent": "ઉત્તમ (Excellent)",
-  "Good": "સારું (Good)",
+  "Excellent": "ઉત્કૃષ્ટ",
+  "Good": "સારું",
   "Needs Practice": "પ્રેક્ટિસ જરૂરી",
-
-  // Settings & Preferences
   "Account": "ખાતું",
   "Preferences": "પસંદગીઓ",
   "System": "સિસ્ટમ",
@@ -439,14 +422,10 @@ export const gujaratiDictionary: Record<string, string> = {
   "QR Validity": "QR માન્યતા",
   "GPS Radius": "GPS ત્રિજ્યા",
   "Late Mark After": "મોડા નોંધવાનો સમય",
-
-  // Navigation Items
   "Home": "હોમ",
   "Notices": "સૂચનાઓ",
   "More": "વધુ",
   "Exams": "પરીક્ષા",
-
-  // Placeholders
   "Search by name or roll no...": "નામ અથવા રોલ નંબર દ્વારા શોધો...",
   "Search by name, roll, or class...": "નામ, રોલ નંબર અથવા વર્ગ દ્વારા શોધો...",
   "Search books by title, author, or ISBN...": "પુસ્તક શીર્ષક, લેખક અથવા ISBN દ્વારા શોધો...",
@@ -455,8 +434,6 @@ export const gujaratiDictionary: Record<string, string> = {
   "Enter your password": "તમારો પાસવર્ડ દાખલ કરો",
   "Enter your phone number": "તમારો ફોન નંબર દાખલ કરો",
   "+91 98765 00000": "+91 98765 00000",
-
-  // Teacher Dashboard & Screens
   "Update Quran Sabak & Lines": "કુરાન સબક અને લીટીઓ અપડેટ કરો",
   "Record daily Sabak, Sabki & Manzil for students": "વિદ્યાર્થીઓ માટે દૈનિક સબક, સબકી અને મંઝિલ નોંધો",
   "Mark My Attendance": "મારી હાજરી નોંધો",
@@ -472,7 +449,7 @@ export const gujaratiDictionary: Record<string, string> = {
   "Hall B": "હોલ B",
   "Pending Homework": "બાકી હોમવર્ક",
   "Assign New": "નવું આપો",
-  "Due": "અંતિમ તારીખ",
+  "Due": "અંતિમ મુદત",
   "Due:": "અંતિમ તારીખ:",
   "Submissions": "જમા થયેલ",
   "Apply for Leave": "રજા માટે અરજી કરો",
@@ -489,14 +466,12 @@ export const gujaratiDictionary: Record<string, string> = {
   "Upload PDF or Image": "PDF અથવા ફોટો અપલોડ કરો",
   "Assign Homework": "હોમવર્ક સોંપો",
   "View Submissions": "જમા થયેલ જુઓ",
-  "Grade": "ગુણ આપો",
+  "Grade": "ગ્રેડ",
   "Sick Leave": "બીમારીની રજા",
   "Casual Leave": "સામાન્ય રજા",
   "Request Submitted": "અરજી સબમિટ થઈ ગઈ",
-
-  // Student / Parent Dashboard & Screens
   "Present Today ✓": "આજે હાજર ✓",
-  "Marked present for Morning Shift at 7:05 AM": "સવારે 7:05 વાગ્યે સવારની શિફ્ટ માટે હાજર નોંધાયા",
+  "Marked present for Morning Shift at 7:05 AM": "સવારે ૭:૦૫ વાગ્યે સવારની શિફ્ટ માટે હાજર નોંધાયા",
   "Daily Quran Sabak & Lines": "દૈનિક કુરાન સબક અને લીટીઓ",
   "Details": "વિગતો",
   "Completed Lines in Para 7": "પારા 7 માં પૂર્ણ થયેલ લીટીઓ",
@@ -537,8 +512,6 @@ export const gujaratiDictionary: Record<string, string> = {
   "present": "હાજર",
   "absent": "ગેરહાજર",
   "late": "મોડા",
-
-  // Question-Wise Progress & Evaluation (Admin & Principal)
   "Question-Wise Progress": "પ્રશ્નવાર પ્રગતિ",
   "Question Progress": "પ્રશ્નવાર પ્રગતિ",
   "Question-Wise Progress & Evaluation": "પ્રશ્નવાર પ્રગતિ અને મૂલ્યાંકન",
@@ -570,8 +543,6 @@ export const gujaratiDictionary: Record<string, string> = {
   "Question Details": "પ્રશ્ન વિગતો",
   "Evaluation Criteria": "મૂલ્યાંકન માપદંડ",
   "Class Mastery": "વર્ગ નિપુણતા",
-
-  // Academic Calendar
   "Academic Calendar": "શૈક્ષણિક કેલેન્ડર",
   "Madrasa Academic Calendar": "મદરેસા શૈક્ષણિક કેલેન્ડર",
   "Add New Event": "નવો કાર્યક્રમ ઉમેરો",
@@ -589,8 +560,6 @@ export const gujaratiDictionary: Record<string, string> = {
   "All Events": "બધા કાર્યક્રમો",
   "Monthly View": "માસિક દૃશ્ય",
   "Annual Timeline": "વાર્ષિક સમયરેખા",
-
-  // Hifz 3-Term Kaifiyat & Rating System (Sabak, Sabak Para, Daur)
   "Hifz 3-Term Kaifiyat": "હિફ્ઝ 3-સત્ર કૈફિયત",
   "Hifz Kaifiyat": "હિફ્ઝ કૈફિયત",
   "Hifz Progress Report": "હિફ્ઝ પ્રગતિ અહેવાલ",
@@ -625,8 +594,6 @@ export const gujaratiDictionary: Record<string, string> = {
   "Portion / Surah": "ભાગ / સુરહ",
   "Lines Recited": "પઠન કરેલ લીટીઓ",
   "Memory & Retention": "યાદશક્તિ અને પુનરાવર્તન",
-
-  // Hifz Progress Diary & Student Dossier
   "Hifz Progress Diary": "હિફ્ઝ પ્રગતિ ડાયરી",
   "Day-by-Day Register": "દિવસવાર રજિસ્ટર",
   "Date of Joining": "જોડાવાની તારીખ",
@@ -644,8 +611,6 @@ export const gujaratiDictionary: Record<string, string> = {
   "Add Day Entry": "નવો દિવસ ઉમેરો",
   "Print Diary": "ડાયરી પ્રિન્ટ કરો",
   "Daily Progress Diary": "દૈનિક પ્રગતિ ડાયરી",
-
-  // Madrasa Annual Result & Grading Card
   "Annual Result": "વાર્ષિક રીઝલ્ટ",
   "Grading System": "ગ્રેડિંગ સિસ્ટમ",
   "Marks Range": "ટકા રેન્જ",
@@ -668,8 +633,6 @@ export const gujaratiDictionary: Record<string, string> = {
   "Digital Marksheet": "વાર્ષિક રીઝલ્ટ પત્રક",
   "Enter Marks": "ગુણ દાખલ કરો",
   "Save Marks": "ગુણ સાચવો",
-
-  // Messages & Dialogs
   "Welcome Back": "પુનઃ સ્વાગત છે",
   "Sign in to Markaz Digital": "મરકઝ ડિજિટલમાં સાઇન ઇન કરો",
   "Choose Your Role to Continue": "ચાલુ રાખવા માટે તમારી ભૂમિકા પસંદ કરો",
@@ -681,7 +644,720 @@ export const gujaratiDictionary: Record<string, string> = {
   "All caught up!": "બધું અદ્યતન છે!",
   "You have no notifications at this time.": "આ સમયે તમારી પાસે કોઈ સૂચના નથી.",
   "Connection Error": "કનેક્શન ભૂલ",
-  "Unable to connect to the server. Please check your internet connection and try again.": "સર્વર સાથે કનેક્ટ થઈ શક્યું નથી. કૃપા કરીને ઇન્ટરનેટ કનેક્શન તપાસો."
+  "Unable to connect to the server. Please check your internet connection and try again.": "સર્વર સાથે કનેક્ટ થઈ શક્યું નથી. કૃપા કરીને ઇન્ટરનેટ કનેક્શન તપાસો.",
+  "Ahmed Bilal": "અહેમદ બિલાલ",
+  "Fatimah Siddiqui": "ફાતિમા સિદ્દીકી",
+  "Umar Farooq": "ઉમર ફારૂક",
+  "Zainab Khalid": "ઝૈનબ ખાલિદ",
+  "Hassan Raza": "હસન રઝા",
+  "Maryam Anwar": "મરિયમ અનવર",
+  "Ibrahim Yusuf": "ઇબ્રાહીમ યુસુફ",
+  "Khadijah Omar": "ખદીજા ઓમર",
+  "Muhammad Bilal": "મુહમ્મદ બિલાલ",
+  "Abdul Siddiqui": "અબ્દુલ સિદ્દીકી",
+  "Farooq Ahmed": "ફારૂક અહેમદ",
+  "Khalid Mahmood": "ખાલિદ મહેમૂદ",
+  "Raza Ali": "રઝા અલી",
+  "Anwar Hussain": "અનવર હુસૈન",
+  "Yusuf Ali": "યુસુફ અલી",
+  "Omar Farhan": "ઓમર ફરહાન",
+  "Qari Saeed Ahmed": "કારી સઈદ અહેમદ",
+  "Qari Saeed": "કારી સઈદ",
+  "Hafiz Tariq Mehmood": "હાફિઝ તારિક મહેમૂદ",
+  "Hafiz Tariq": "હાફિઝ તારિક",
+  "Maulana Zubair Hussain": "મૌલાના ઝુબૈર હુસૈન",
+  "Maulana Zubair": "મૌલાના ઝુબૈર",
+  "Ustad Bilal Khan": "ઉસ્તાદ બિલાલ ખાન",
+  "Ustad Bilal": "ઉસ્તાદ બિલાલ",
+  "Qari Noman Farooqi": "કારી નોમાન ફારૂકી",
+  "Qari Noman": "કારી નોમાન",
+  "Mufti Salman": "મુફ્તી સલમાન",
+  "Principal Maulana Zubair": "આચાર્ય મૌલાના ઝુબૈર",
+  "Mufti Salman (Administrator)": "મુફ્તી સલમાન (સંચાલક)",
+  "Supervised by Maulana Zubair": "મૌલાના ઝુબૈરની દેખરેખ હેઠળ",
+  "Supervised by Qari Saeed": "કારી સઈદની દેખરેખ હેઠળ",
+  "Assigned by Mufti Salman": "મુફ્તી સલમાન દ્વારા સોંપાયેલ",
+  "Approved by Principal": "આચાર્ય દ્વારા મંજૂર",
+  "Eid-ul-Adha Holiday Notice": "ઈદ-ઉલ-અઝહા રજાની સૂચના",
+  "Madrasa will remain closed from 15th to 20th June on account of Eid-ul-Adha. All classes resume on 21st June InshaAllah.": "ઈદ-ઉલ-અઝહા નિમિત્તે ૧૫ થી ૨૦ જૂન સુધી મદરેસા બંધ રહેશે. ૨૧ જૂને તમામ વર્ગો ફરી શરૂ થશે ઇન્શાઅલ્લાહ.",
+  "Annual Quran Recitation Competition": "વાર્ષિક કુરાન કિરાઅત સ્પર્ધા",
+  "Annual competition will be held on 30th June. All students are encouraged to participate. Registration closes on 25th June.": "વાર્ષિક સ્પર્ધા ૩૦ જૂને યોજાશે. તમામ વિદ્યાર્થીઓને ભાગ લેવા પ્રોત્સાહિત કરવામાં આવે છે. રજિસ્ટ્રેશન ૨૫ જૂને બંધ થશે.",
+  "Parent-Teacher Meeting": "વાલી-શિક્ષક બેઠક",
+  "Monthly PTM scheduled for this Saturday at 10:00 AM. Parents are requested to bring ward's progress card.": "આ શનિવારે સવારે ૧૦:૦૦ વાગ્યે માસિક વાલી-શિક્ષક બેઠક નક્કી કરવામાં આવી છે. વાલીઓને બાળકની પ્રગતિ પત્રિકા લાવવા વિનંતી છે.",
+  "New Shift Timings": "નવા શિફ્ટ સમય",
+  "Evening extra classes timing updated to 7:30 PM – 9:30 PM effective immediately.": "સાંજના વધારાના વર્ગોનો સમય તાત્કાલિક અસરથી સાંજે ૭:૩૦ થી ૯:૩૦ કરવામાં આવ્યો છે.",
+  "Fee Collection Reminder": "ફી વસૂલાત સ્મૃતિપત્ર",
+  "Monthly fees for August are now due. Please submit by 10th August to avoid late charges.": "ઓગસ્ટ મહિનાની માસિક ફી બાકી છે. વધારાના ચાર્જથી બચવા ૧૦ ઓગસ્ટ સુધીમાં જમા કરાવો.",
+  "2 hours ago": "૨ કલાક પહેલા",
+  "3 days ago": "૩ દિવસ પહેલા",
+  "1 week ago": "૧ અઠવાડિયા પહેલા",
+  "2 weeks ago": "૨ અઠવાડિયા પહેલા",
+  "10 min ago": "૧૦ મિનિટ પહેલા",
+  "event": "કાર્યક્રમ",
+  "meeting": "બેઠક",
+  "info": "માહિતી",
+  "Surah Al-Baqarah – Verses 1–10": "સુરહ અલ-બકરહ – આયતો ૧–૧૦",
+  "Read and memorize verses 1 to 10 with proper tajweed. Practice at least 3 times before submission.": "યોગ્ય તજવીદ સાથે ૧ થી ૧૦ આયતો વાંચો અને યાદ કરો. સબમિટ કરતા પહેલા ઓછામાં ઓછી ૩ વખત પ્રેક્ટિસ કરો.",
+  "Tajweed Rules – Ikhfa & Idgham": "તજવીદ નિયમો – ઇખ્ફા અને ઇદગામ",
+  "Complete the worksheet on Ikhfa rules. Write 5 examples for each rule.": "ઇખ્ફા નિયમો પર વર્કશીટ પૂર્ણ કરો. દરેક નિયમ માટે ૫ ઉદાહરણો લખો.",
+  "Arabic Vocabulary – Chapter 5": "અરબી શબ્દભંડોળ – પ્રકરણ ૫",
+  "Learn all 30 words from Chapter 5. Write each word 5 times.": "પ્રકરણ ૫ માંથી તમામ ૩૦ શબ્દો શીખો. દરેક શબ્દ ૫ વખત લખો.",
+  "Qaida Practice Sheet": "કાયદો પ્રેક્ટિસ શીટ",
+  "Complete all exercises on pages 12–15 of the Qaida book.": "કાયદા પુસ્તકના પાના ૧૨–૧૫ પરના તમામ સ્વાધ્યાય પૂર્ણ કરો.",
+  "Tomorrow": "આવતીકાલે",
+  "3 Aug": "૩ ઓગસ્ટ",
+  "5 Aug": "૫ ઓગસ્ટ",
+  "Arabic Single & Compound Letters Recognition (Huroof-e-Mufradat & Murakkabat)": "અરબી એકલા અને સંયુક્ત અક્ષરોની ઓળખ (હુરુફે મુફ્રદાત અને મુરક્કબાત)",
+  "Makharij of Throat Letters (Halqi: ء ه ع ح غ خ) with Vocal Practice": "ગળાના અક્ષરોના મખારિજ (હલકી: ء ه ع ح غ خ) અવાજની પ્રેક્ટિસ સાથે",
+  "Rules of Noon Sakin & Tanween – Izhar & Idgham with Practical Verses": "નૂને સાકિન અને તન્વીનના નિયમો – ઇઝહાર અને ઇદગામ વ્યવહારુ આયતો સાથે",
+  "Rules of Iqlab & Ikhfa with Sound Nasalization (Ghunnah)": "ઇકલાબ અને ઇખ્ફાના નિયમો ગુન્નાહ (નાકના અવાજ) સાથે",
+  "Surah Al-Fatiha Memorization & Word-by-Word Tajweed Verification": "સુરહ અલ-ફાતિહા હિફ્ઝ અને શબ્દવાર તજવીદ ચકાસણી",
+  "Surah An-Nas to Al-Fil (Last 10 Surahs) Fluent Memorization": "સુરહ અન્-નાસ થી અલ-ફીલ (છેલ્લી ૧૦ સુરતો) અસ્ખલિત હિફ્ઝ",
+  "Essential Daily Sunnah Duas (Meals, Sleep, Awakening, Masjid Entry)": "રોજિંદી જરૂરી સુન્નત દુઆઓ (જમતી વખતે, સૂતી વખતે, જાગતી વખતે, મસ્જિદ પ્રવેશ)",
+  "Step-by-Step Practical Demonstration of Wudu (Faraidh & Sunan)": "વુઝુનું તબક્કાવાર પ્રાયોગિક નિદર્શન (ફરાયઝ અને સુન્નત)",
+  "Demonstration of 5 Daily Prayers (Salah Movements & Rakat Count)": "૫ દૈનિક નમાઝનું પ્રાયોગિક નિદર્શન (નમાઝના અરકાન અને રકાત ગણતરી)",
+  "Rules of Waqf (Stopping Signs) & Madd in Para 4–10 Recitation": "પારા ૪–૧૦ તિલાવતમાં વક્ફ (અટકવાના ચિહ્નો) અને મદના નિયમો",
+  "Basic Arabic Pronouns & Gender Vocabulary (Haza, Hazihi, Huwa, Hiya)": "મૂળભૂત અરબી સર્વનામો અને લિંગ શબ્દભંડોળ (હાઝા, હાઝિહી, હુવા, હિયા)",
+  "Ayat-ul-Kursi Memorization with Meaning & Virtues Overview": "આયતુલ કુર્સી હિફ્ઝ અર્થ અને ફઝીલતની ઝાંખી સાથે",
+  "Scheduled for Term 2": "સત્ર ૨ માટે નિર્ધારિત",
+  "Term 1 Final Written & Oral Examinations": "સત્ર ૧ અંતિમ લેખિત અને મૌખિક પરીક્ષાઓ",
+  "Comprehensive mid-year testing covering Quran, Tajweed, Fiqh, and Arabic grammar.": "કુરાન, તજવીદ, ફિકહ અને અરબી વ્યાકરણને આવરી લેતી વ્યાપક છમાસિક પરીક્ષા.",
+  "Milad-un-Nabi (PBUH) Celebration & Seerah Jalsa": "મિલાદ-ઉન-નબી (સ.અ.વ.) ઉજવણી અને સીરત જલસો",
+  "Annual Seerah seminar with guest scholars, student speeches, and prize distributions.": "મહેમાન વિદ્વાનો, વિદ્યાર્થીઓના ભાષણો અને ઇનામ વિતરણ સાથે વાર્ષિક સીરત પરિસંવાદ.",
+  "Madrasa Mid-Term Term Break & Holidays": "મદરેસા મિડ-ટર્મ વેકેશન અને રજાઓ",
+  "Term vacation for students and staff. Hostels remain open with limited kitchen staff.": "વિદ્યાર્થીઓ અને સ્ટાફ માટે સત્રની રજાઓ. છાત્રાલય મર્યાદિત સુવિધા સાથે ખુલ્લું રહેશે.",
+  "Annual Inter-Madrasa Quran Hifz Competition": "વાર્ષિક આંતર-મદરેસા કુરાન હિફ્ઝ સ્પર્ધા",
+  "Students from 12 partner institutions participate across Hifz, Nazira, and Qira'at categories.": "૧૨ સંલગ્ન સંસ્થાઓના વિદ્યાર્થીઓ હિફ્ઝ, નાઝિરા અને કિરાઅત શ્રેણીઓમાં ભાગ લે છે.",
+  "Quarterly Parent-Teacher Conference (PTM)": "ત્રિમાસિક વાલી-શિક્ષક બેઠક (PTM)",
+  "Discussion of Term 1 results, Kaifiyat diary inspection, and student behavioral assessment.": "સત્ર ૧ ના પરિણામોની ચર્ચા, કૈફિયત ડાયરી નિરીક્ષણ અને વિદ્યાર્થીના વર્તનનું મૂલ્યાંકન.",
+  "Ramadan Mubarak Special Schedule Begins": "રમઝાન મુબારક વિશેષ સમયપત્રક શરૂ",
+  "Adjusted class timings for Taraweeh, Tahajjud, and intensive revision sessions.": "તરાવીહ, તહજ્જુદ અને સઘન રિવિઝન સત્રો માટે વર્ગ સમયમાં ફેરફાર.",
+  "Shab-e-Barat Special Night Prayers & Dars": "શબે બારાત વિશેષ રાત્રિ ઇબાદત અને દર્શ",
+  "Commemoration of Laylatul Bara'ah with collective du'a, Quran recitation, and morning fast.": "સામૂહિક દુઆ, કુરાન તિલાવત અને સવારના રોઝા સાથે લયલાતુલ બરાઅતની ઇબાદત.",
+  "Eid-ul-Fitr Madrasa Annual Holidays": "ઈદ-ઉલ-ફિત્ર મદરેસા વાર્ષિક રજાઓ",
+  "Annual post-Ramadan holiday recess. Classes will resume after Shawwal 6 fasts.": "રમઝાન પછીનું વાર્ષિક વેકેશન. શવ્વાલના ૬ રોઝા પછી વર્ગો ફરી શરૂ થશે.",
+  "Main Assembly Hall": "મુખ્ય પ્રાર્થના હોલ",
+  "Madrasa Auditorium": "મદરેસા ઓડિટોરિયમ",
+  "All Campus": "સમગ્ર કેમ્પસ",
+  "Exam Halls A & B": "પરીક્ષા હોલ A અને B",
+  "Classrooms & Library": "વર્ગખંડો અને પુસ્તકાલય",
+  "Central Masjid": "સેન્ટ્રલ મસ્જિદ",
+  "Sahih al-Bukhari (Vol 2)": "સહીહ અલ-બુખારી (ભાગ ૨)",
+  "Al-Hidayah (Vol 1)": "અલ-હિદાયાહ (ભાગ ૧)",
+  "Seerat Ibn Hisham": "સીરત ઇબ્ને હિશામ",
+  "Tafsir Ibn Kathir (Vol 3)": "તફસીર ઇબ્ને કસીર (ભાગ ૩)",
+  "Riyad us-Saliheen": "રિયાઝુસ સાલિહીન",
+  "Sunan Abi Dawud": "સુનન અબી દાઉદ",
+  "Student (MD-001)": "વિદ્યાર્થી (MD-૦૦૧)",
+  "Student (MD-003)": "વિદ્યાર્થી (MD-૦૦૩)",
+  "Forgot your password?": "તમારો પાસવર્ડ ભૂલી ગયા છો?",
+  "Enter your registered phone number. We'll send a 6-digit OTP to reset your password.": "તમારો નોંધાયેલ ફોન નંબર દાખલ કરો. પાસવર્ડ રીસેટ કરવા માટે અમે ૬-અંકનો OTP મોકલીશું.",
+  "OTP sent to your registered number!": "તમારા નોંધાયેલ નંબર પર OTP મોકલવામાં આવ્યો છે!",
+  "We sent a 6-digit verification code to": "અમે ૬-અંકનો ચકાસણી કોડ આ નંબર પર મોકલ્યો છે",
+  "Your password has been successfully reset. You can now sign in with your new password.": "તમારો પાસવર્ડ સફળતાપૂર્વક બદલાઈ ગયો છે. હવે તમે તમારા નવા પાસવર્ડથી સાઇન ઇન કરી શકો છો.",
+  "Student Registered!": "વિદ્યાર્થી નોંધાઈ ગયા!",
+  "Ahmed Bilal has been successfully enrolled. Login credentials sent to guardian's phone.": "અહેમદ બિલાલ સફળતાપૂર્વક પ્રવેશ પામ્યા છે. લૉગિન વિગતો વાલીના ફોન પર મોકલવામાં આવી છે.",
+  "Personal Information": "વ્યક્તિગત માહિતી",
+  "Upload Student Photo": "વિદ્યાર્થીનો ફોટો અપલોડ કરો",
+  "Tap to choose from gallery": "ગેલેરીમાંથી પસંદ કરવા માટે ટેપ કરો",
+  "Academic Information": "શૈક્ષણિક માહિતી",
+  "Class / Level": "વર્ગ / સ્તર",
+  "Admission Date": "પ્રવેશ તારીખ",
+  "Review & Confirm": "સમીક્ષા કરો અને ખાતરી કરો",
+  "Login credentials & roll number will be sent via SMS to the guardian's registered phone number.": "વાલીના નોંધાયેલ ફોન નંબર પર SMS દ્વારા લૉગિન વિગતો અને રોલ નંબર મોકલવામાં આવશે.",
+  "How it works": "તે કેવી રીતે કાર્ય કરે છે",
+  "Generate a shift-specific QR code → Print & mount on madrasa wall → Teachers scan to mark attendance. Code is GPS + time verified.": "શિફ્ટ મુજબનો QR કોડ બનાવો → પ્રિન્ટ કરી મદરેસાની દીવાલ પર લગાવો → શિક્ષકો હાજરી નોંધવા સ્કેન કરે છે. કોડ GPS અને સમય ચકાસાયેલ છે.",
+  "Ahmed Bilal was marked absent today": "અહેમદ બિલાલ આજે ગેરહાજર નોંધાયા હતા",
+  "New homework assigned: Tajweed Rules": "નવું હોમવર્ક સોંપાયું: તજવીદ નિયમો",
+  "Exam results published for July assessment": "જુલાઈ મૂલ્યાંકન માટે પરીક્ષા પરિણામો જાહેર થયા",
+  "Fee payment reminder: August fees due": "ફી ચુકવણી સ્મૃતિપત્ર: ઓગસ્ટની ફી બાકી છે",
+  "New announcement: Eid Holiday Notice": "નવી સૂચના: ઈદ રજાની સૂચના",
+  "Room 1": "રૂમ ૧",
+  "Room 2": "રૂમ ૨",
+  "Room 3": "રૂમ ૩",
+  "Library": "પુસ્તકાલય",
+  "Morning & Afternoon": "સવાર અને બપોર",
+  "Morning & Evening": "સવાર અને સાંજ",
+  "High Class 1": "ઉચ્ચ વર્ગ ૧",
+  "High Class 2": "ઉચ્ચ વર્ગ ૨",
+  "High Class 1 & 2": "ઉચ્ચ વર્ગ ૧ અને ૨",
+  "High C 1": "ઉચ્ચ વર્ગ ૧",
+  "High C 2": "ઉચ્ચ વર્ગ ૨",
+  "Para 1-10": "પારો ૧-૧૦",
+  "Para 1-3": "પારો ૧-૩",
+  "Para 4-10": "પારો ૪-૧૦",
+  "Para 11-20": "પારો ૧૧-૨૦",
+  "Para 21-30": "પારો ૨૧-૩૦",
+  "Para 11–30": "પારો ૧૧–૩૦",
+  "Quran Para 1–3": "કુરાન પારો ૧–૩",
+  "Quran Para 11–20": "કુરાન પારો ૧૧–૨૦",
+  "Quran Para 21–30": "કુરાન પારો ૨૧–૩૦",
+  "Qaida 1 & 2, Takhti": "કાયદો ૧ અને ૨, તખ્તી",
+  "4 years": "૪ વર્ષ",
+  "6 years": "૬ વર્ષ",
+  "8 years": "૮ વર્ષ",
+  "9 years": "૯ વર્ષ",
+  "12 years": "૧૨ વર્ષ",
+  "Memorization": "યાદશક્તિ / હિફ્ઝ",
+  "Memoriz.": "હિફ્ઝ",
+  "Behavior": "વર્તણૂક",
+  "January": "જાન્યુઆરી",
+  "February": "ફેબ્રુઆરી",
+  "March": "માર્ચ",
+  "April": "એપ્રિલ",
+  "May": "મે",
+  "June": "જૂન",
+  "July": "જુલાઈ",
+  "August": "ઓગસ્ટ",
+  "September": "સપ્ટેમ્બર",
+  "October": "ઓક્ટોબર",
+  "November": "નવેમ્બર",
+  "December": "ડિસેમ્બર",
+  "Jan": "જાન્યુ",
+  "Feb": "ફેબ્રુ",
+  "Mar": "માર્ચ",
+  "Apr": "એપ્રિલ",
+  "Jun": "જૂન",
+  "Jul": "જુલાઈ",
+  "Aug": "ઓગસ્ટ",
+  "Sep": "સપ્ટે",
+  "Oct": "ઓક્ટો",
+  "Nov": "નવે",
+  "Dec": "ડિસે",
+  "₹1,200": "₹૧,૨૦૦",
+  "₹1,000": "₹૧,૦૦૦",
+  "₹1,500": "₹૧,૫૦૦",
+  "₹900": "₹૯૦૦",
+  "₹800": "₹૮૦૦",
+  "₹1,100": "₹૧,૧૦૦",
+  "₹700": "₹૭૦૦",
+  "₹850": "₹૮૫૦",
+  "₹25,000": "₹૨૫,૦૦૦",
+  "₹35,000": "₹૩૫,૦૦૦",
+  "₹20,000": "₹૨૦,૦૦૦",
+  "₹18,000": "₹૧૮,૦૦૦",
+  "₹28,000": "₹૨૮,૦૦૦",
+  "₹2,45,000": "₹૨,૪૫,૦૦૦",
+  "₹42,000": "₹૪૨,૦૦૦",
+  "MD-001": "MD-૦૦૧",
+  "MD-002": "MD-૦૦૨",
+  "MD-003": "MD-૦૦૩",
+  "MD-004": "MD-૦૦૪",
+  "MD-005": "MD-૦૦૫",
+  "MD-006": "MD-૦૦૬",
+  "MD-007": "MD-૦૦૭",
+  "MD-008": "MD-૦૦૮",
+  "Q-101": "Q-૧૦૧",
+  "Q-102": "Q-૧૦૨",
+  "Q-103": "Q-૧૦૩",
+  "Q-104": "Q-૧૦૪",
+  "Q-105": "Q-૧૦૫",
+  "Q-106": "Q-૧૦૬",
+  "Q-107": "Q-૧૦૭",
+  "Q-108": "Q-૧૦૮",
+  "Q-109": "Q-૧૦૯",
+  "Q-110": "Q-૧૧૦",
+  "Q-111": "Q-૧૧૧",
+  "Q-112": "Q-૧૧૨",
+  "Student": "વિદ્યાર્થી",
+  "Experience": "અનુભવ",
+  "Fees": "ફી",
+  "Total": "કુલ",
+  "Marks": "ગુણ",
+  "Result": "પરિણામ",
+  "Notice": "સૂચના",
+  "Book": "પુસ્તક",
+  "Books": "પુસ્તકો",
+  "Catalog": "કેટલોગ",
+  "Issue": "આપો",
+  "Return": "પરત",
+  "QR Code": "QR કોડ",
+  "Scan": "સ્કેન",
+  "Generate": "જનરેટ કરો",
+  "Verified": "ચકાસાયેલ",
+  "Success": "સફળ",
+  "Failed": "નિષ્ફળ",
+  "Error": "ભૂલ",
+  "Calendar": "કેલેન્ડર",
+  "Academic": "શૈક્ષણિક",
+  "Diary": "ડાયરી",
+  "Progress": "પ્રગતિ",
+  "Ayah": "આયત",
+  "Para": "પારો",
+  "Surah": "સુરહ",
+  "Juz": "પારો / જુઝ",
+  "Mistakes": "ભૂલો",
+  "Pauses": "અટકન",
+  "Quality": "ગુણવત્તા",
+  "Rating": "રેટિંગ",
+  "Done": "પૂર્ણ",
+  "Very Good": "ખૂબ સરસ",
+  "Fair": "સાધારણ",
+  "Repeat": "પુનરાવર્તન",
+  "Needs Repeat": "સુધારો જરૂરી",
+  "Confirm": "ખાતરી કરો",
+  "Next": "આગળ",
+  "View": "જુઓ",
+  "Close": "બંધ કરો",
+  "Al-Fatiha": "અલ-ફાતિહા",
+  "Surah Al-Fatiha": "સુરહ અલ-ફાતિહા",
+  "Al-Baqarah": "અલ-બકરહ",
+  "Surah Al-Baqarah": "સુરહ અલ-બકરહ",
+  "Ali 'Imran": "આલે ઇમરાન",
+  "Surah Ali 'Imran": "સુરહ આલે ઇમરાન",
+  "An-Nisa": "અન્-નિસા",
+  "Surah An-Nisa": "સુરહ અન્-નિસા",
+  "Al-Ma'idah": "અલ-માઇદાહ",
+  "Surah Al-Ma'idah": "સુરહ અલ-માઇદાહ",
+  "Al-An'am": "અલ-અનઆમ",
+  "Surah Al-An'am": "સુરહ અલ-અનઆમ",
+  "Al-A'raf": "અલ-અઅરાફ",
+  "Surah Al-A'raf": "સુરહ અલ-અઅરાફ",
+  "Al-Anfal": "અલ-અનફાલ",
+  "Surah Al-Anfal": "સુરહ અલ-અનફાલ",
+  "At-Tawbah": "અત્-તૌબહ",
+  "Surah At-Tawbah": "સુરહ અત્-તૌબહ",
+  "Yunus": "યૂનુસ",
+  "Surah Yunus": "સુરહ યૂનુસ",
+  "Hud": "હૂદ",
+  "Surah Hud": "સુરહ હૂદ",
+  "Yusuf": "યૂસુફ",
+  "Surah Yusuf": "સુરહ યૂસુફ",
+  "Ar-Ra'd": "અર્-રાદ",
+  "Surah Ar-Ra'd": "સુરહ અર્-રાદ",
+  "Ibrahim": "ઇબ્રાહીમ",
+  "Surah Ibrahim": "સુરહ ઇબ્રાહીમ",
+  "Al-Hijr": "અલ-હિજ્ર",
+  "Surah Al-Hijr": "સુરહ અલ-હિજ્ર",
+  "An-Nahl": "અન્-નહલ",
+  "Surah An-Nahl": "સુરહ અન્-નહલ",
+  "Al-Isra": "અલ-ઇસ્રા",
+  "Surah Al-Isra": "સુરહ અલ-ઇસ્રા",
+  "Al-Kahf": "અલ-કહ્ફ",
+  "Surah Al-Kahf": "સુરહ અલ-કહ્ફ",
+  "Maryam": "મરિયમ",
+  "Surah Maryam": "સુરહ મરિયમ",
+  "Ta-Ha": "તા-હા",
+  "Surah Ta-Ha": "સુરહ તા-હા",
+  "Al-Anbiya": "અલ-અંબિયા",
+  "Surah Al-Anbiya": "સુરહ અલ-અંબિયા",
+  "Al-Hajj": "અલ-હજ",
+  "Surah Al-Hajj": "સુરહ અલ-હજ",
+  "Al-Mu'minun": "અલ-મોમિનોન",
+  "Surah Al-Mu'minun": "સુરહ અલ-મોમિનોન",
+  "An-Nur": "અન્-નૂર",
+  "Surah An-Nur": "સુરહ અન્-નૂર",
+  "Al-Furqan": "અલ-ફુરકાન",
+  "Surah Al-Furqan": "સુરહ અલ-ફુરકાન",
+  "Ash-Shu'ara": "અશ્-શુઅરા",
+  "Surah Ash-Shu'ara": "સુરહ અશ્-શુઅરા",
+  "An-Naml": "અન્-નમ્લ",
+  "Surah An-Naml": "સુરહ અન્-નમ્લ",
+  "Al-Qasas": "અલ-કસસ",
+  "Surah Al-Qasas": "સુરહ અલ-કસસ",
+  "Al-Ankabut": "અલ-અંકબૂત",
+  "Surah Al-Ankabut": "સુરહ અલ-અંકબૂત",
+  "Ar-Rum": "અર્-રૂમ",
+  "Surah Ar-Rum": "સુરહ અર્-રૂમ",
+  "Luqman": "લુકમાન",
+  "Surah Luqman": "સુરહ લુકમાન",
+  "As-Sajdah": "અસ્-સજદાહ",
+  "Surah As-Sajdah": "સુરહ અસ્-સજદાહ",
+  "Al-Ahzab": "અલ-અહઝાબ",
+  "Surah Al-Ahzab": "સુરહ અલ-અહઝાબ",
+  "Saba": "સબા",
+  "Surah Saba": "સુરહ સબા",
+  "Fatir": "ફાતિર",
+  "Surah Fatir": "સુરહ ફાતિર",
+  "Ya-Sin": "યા-સીન",
+  "Surah Ya-Sin": "સુરહ યા-સીન",
+  "As-Saffat": "અસ્-સાફ્ફાત",
+  "Surah As-Saffat": "સુરહ અસ્-સાફ્ફાત",
+  "Sad": "સાદ",
+  "Surah Sad": "સુરહ સાદ",
+  "Az-Zumar": "અઝ-ઝુમર",
+  "Surah Az-Zumar": "સુરહ અઝ-ઝુમર",
+  "Ghafir": "ગાફિર",
+  "Surah Ghafir": "સુરહ ગાફિર",
+  "Fussilat": "ફુસ્સિલાત",
+  "Surah Fussilat": "સુરહ ફુસ્સિલાત",
+  "Ash-Shura": "અશ્-શૂરા",
+  "Surah Ash-Shura": "સુરહ અશ્-શૂરા",
+  "Az-Zukhruf": "અઝ-ઝુખરુફ",
+  "Surah Az-Zukhruf": "સુરહ અઝ-ઝુખરુફ",
+  "Ad-Dukhan": "અદ્-દુખાન",
+  "Surah Ad-Dukhan": "સુરહ અદ્-દુખાન",
+  "Al-Jathiyah": "અલ-જાસિયાહ",
+  "Surah Al-Jathiyah": "સુરહ અલ-જાસિયાહ",
+  "Al-Ahqaf": "અલ-અહકાફ",
+  "Surah Al-Ahqaf": "સુરહ અલ-અહકાફ",
+  "Muhammad": "મુહમ્મદ",
+  "Surah Muhammad": "સુરહ મુહમ્મદ",
+  "Al-Fath": "અલ-ફતહ",
+  "Surah Al-Fath": "સુરહ અલ-ફતહ",
+  "Al-Hujurat": "અલ-હુજુરાત",
+  "Surah Al-Hujurat": "સુરહ અલ-હુજુરાત",
+  "Qaf": "કાફ",
+  "Surah Qaf": "સુરહ કાફ",
+  "Adh-Dhariyat": "અદ્-દારિયાત",
+  "Surah Adh-Dhariyat": "સુરહ અદ્-દારિયાત",
+  "At-Tur": "અત્-તૂર",
+  "Surah At-Tur": "સુરહ અત્-તૂર",
+  "An-Najm": "અન્-નજ્મ",
+  "Surah An-Najm": "સુરહ અન્-નજ્મ",
+  "Al-Qamar": "અલ-કમર",
+  "Surah Al-Qamar": "સુરહ અલ-કમર",
+  "Ar-Rahman": "અર્-રહમાન",
+  "Surah Ar-Rahman": "સુરહ અર્-રહમાન",
+  "Al-Waqi'ah": "અલ-વાકિઅહ",
+  "Surah Al-Waqi'ah": "સુરહ અલ-વાકિઅહ",
+  "Al-Hadid": "અલ-હદીદ",
+  "Surah Al-Hadid": "સુરહ અલ-હદીદ",
+  "Al-Mujadila": "અલ-મુજાદિલાહ",
+  "Surah Al-Mujadila": "સુરહ અલ-મુજાદિલાહ",
+  "Al-Hashr": "અલ-હશ્ર",
+  "Surah Al-Hashr": "સુરહ અલ-હશ્ર",
+  "Al-Mumtahanah": "અલ-મુમ્તહનાહ",
+  "Surah Al-Mumtahanah": "સુરહ અલ-મુમ્તહનાહ",
+  "As-Saff": "અસ્-સફ",
+  "Surah As-Saff": "સુરહ અસ્-સફ",
+  "Al-Jumu'ah": "અલ-જુમુઅહ",
+  "Surah Al-Jumu'ah": "સુરહ અલ-જુમુઅહ",
+  "Al-Munafiqun": "અલ-મુનાફિકૂન",
+  "Surah Al-Munafiqun": "સુરહ અલ-મુનાફિકૂન",
+  "At-Taghabun": "અત્-તગાબુન",
+  "Surah At-Taghabun": "સુરહ અત્-તગાબુન",
+  "At-Talaq": "અત્-તલાક",
+  "Surah At-Talaq": "સુરહ અત્-તલાક",
+  "At-Tahrim": "અત્-તહરીમ",
+  "Surah At-Tahrim": "સુરહ અત્-તહરીમ",
+  "Al-Mulk": "અલ-મુલ્ક",
+  "Surah Al-Mulk": "સુરહ અલ-મુલ્ક",
+  "Al-Qalam": "અલ-કલમ",
+  "Surah Al-Qalam": "સુરહ અલ-કલમ",
+  "Al-Haqqah": "અલ-હાક્કાહ",
+  "Surah Al-Haqqah": "સુરહ અલ-હાક્કાહ",
+  "Al-Ma'arij": "અલ-મઆરિજ",
+  "Surah Al-Ma'arij": "સુરહ અલ-મઆરિજ",
+  "Nuh": "નૂહ",
+  "Surah Nuh": "સુરહ નૂહ",
+  "Al-Jinn": "અલ-જિન્ન",
+  "Surah Al-Jinn": "સુરહ અલ-જિન્ન",
+  "Al-Muzzammil": "અલ-મુઝ્ઝમ્મિલ",
+  "Surah Al-Muzzammil": "સુરહ અલ-મુઝ્ઝમ્મિલ",
+  "Al-Muddaththir": "અલ-મુદ્દસ્સિર",
+  "Surah Al-Muddaththir": "સુરહ અલ-મુદ્દસ્સિર",
+  "Al-Qiyamah": "અલ-કિયામહ",
+  "Surah Al-Qiyamah": "સુરહ અલ-કિયામહ",
+  "Al-Insan": "અલ-ઇન્સાન",
+  "Surah Al-Insan": "સુરહ અલ-ઇન્સાન",
+  "Al-Mursalat": "અલ-મુર્સલાત",
+  "Surah Al-Mursalat": "સુરહ અલ-મુર્સલાત",
+  "An-Naba": "અન્-નબા",
+  "Surah An-Naba": "સુરહ અન્-નબા",
+  "An-Nazi'at": "અન્-નાઝિઆત",
+  "Surah An-Nazi'at": "સુરહ અન્-નાઝિઆત",
+  "Abasa": "અબસા",
+  "Surah Abasa": "સુરહ અબસા",
+  "At-Takwir": "અત્-તકવીર",
+  "Surah At-Takwir": "સુરહ અત્-તકવીર",
+  "Al-Infitar": "અલ-ઇન્ફિતાર",
+  "Surah Al-Infitar": "સુરહ અલ-ઇન્ફિતાર",
+  "Al-Mutaffifin": "અલ-મુતફ્ફિફીન",
+  "Surah Al-Mutaffifin": "સુરહ અલ-મુતફ્ફિફીન",
+  "Al-Inshiqaq": "અલ-ઇન્શિકાક",
+  "Surah Al-Inshiqaq": "સુરહ અલ-ઇન્શિકાક",
+  "Al-Buruj": "અલ-બુરૂજ",
+  "Surah Al-Buruj": "સુરહ અલ-બુરૂજ",
+  "At-Tariq": "અત્-તારિક",
+  "Surah At-Tariq": "સુરહ અત્-તારિક",
+  "Al-A'la": "અલ-અઅલા",
+  "Surah Al-A'la": "સુરહ અલ-અઅલા",
+  "Al-Ghashiyah": "અલ-ગાશિયાહ",
+  "Surah Al-Ghashiyah": "સુરહ અલ-ગાશિયાહ",
+  "Al-Fajr": "અલ-ફજર",
+  "Surah Al-Fajr": "સુરહ અલ-ફજર",
+  "Al-Balad": "અલ-બલદ",
+  "Surah Al-Balad": "સુરહ અલ-બલદ",
+  "Ash-Shams": "અશ્-શમ્સ",
+  "Surah Ash-Shams": "સુરહ અશ્-શમ્સ",
+  "Al-Layl": "અલ-લય્લ",
+  "Surah Al-Layl": "સુરહ અલ-લય્લ",
+  "Ad-Duha": "અદ્-દુહા",
+  "Surah Ad-Duha": "સુરહ અદ્-દુહા",
+  "Ash-Sharh": "અશ્-શર્હ",
+  "Surah Ash-Sharh": "સુરહ અશ્-શર્હ",
+  "At-Tin": "અત્-તીન",
+  "Surah At-Tin": "સુરહ અત્-તીન",
+  "Al-Alaq": "અલ-અલક",
+  "Surah Al-Alaq": "સુરહ અલ-અલક",
+  "Al-Qadr": "અલ-કદર",
+  "Surah Al-Qadr": "સુરહ અલ-કદર",
+  "Al-Bayyinah": "અલ-બય્યિનાહ",
+  "Surah Al-Bayyinah": "સુરહ અલ-બય્યિનાહ",
+  "Az-Zalzalah": "અઝ-ઝલઝલાહ",
+  "Surah Az-Zalzalah": "સુરહ અઝ-ઝલઝલાહ",
+  "Al-Adiyat": "અલ-આદિયાત",
+  "Surah Al-Adiyat": "સુરહ અલ-આદિયાત",
+  "Al-Qari'ah": "અલ-કારિઅહ",
+  "Surah Al-Qari'ah": "સુરહ અલ-કારિઅહ",
+  "At-Takathur": "અત્-તકાસુર",
+  "Surah At-Takathur": "સુરહ અત્-તકાસુર",
+  "Al-Asr": "અલ-અસ્ર",
+  "Surah Al-Asr": "સુરહ અલ-અસ્ર",
+  "Al-Humazah": "અલ-હુમઝાહ",
+  "Surah Al-Humazah": "સુરહ અલ-હુમઝાહ",
+  "Al-Fil": "અલ-ફીલ",
+  "Surah Al-Fil": "સુરહ અલ-ફીલ",
+  "Quraysh": "કુરેશ",
+  "Surah Quraysh": "સુરહ કુરેશ",
+  "Al-Ma'un": "અલ-માઊન",
+  "Surah Al-Ma'un": "સુરહ અલ-માઊન",
+  "Al-Kawthar": "અલ-કૌસર",
+  "Surah Al-Kawthar": "સુરહ અલ-કૌસર",
+  "Al-Kafirun": "અલ-કાફિરૂન",
+  "Surah Al-Kafirun": "સુરહ અલ-કાફિરૂન",
+  "An-Nasr": "અન્-નસ્ર",
+  "Surah An-Nasr": "સુરહ અન્-નસ્ર",
+  "Al-Masad": "અલ-મસદ",
+  "Surah Al-Masad": "સુરહ અલ-મસદ",
+  "Al-Ikhlas": "અલ-ઇખ્લાસ",
+  "Surah Al-Ikhlas": "સુરહ અલ-ઇખ્લાસ",
+  "Al-Falaq": "અલ-ફલક",
+  "Surah Al-Falaq": "સુરહ અલ-ફલક",
+  "An-Nas": "અન્-નાસ",
+  "Surah An-Nas": "સુરહ અન્-નાસ",
+  "Madrasa Operations": "મદરેસા સંચાલન",
+  "Quick Navigation": "ઝડપી નેવિગેશન",
+  "Menu": "મેનુ",
+  "Back to Home": "હોમ પર પાછા જાઓ",
+  "Full Name": "પૂરું નામ",
+  "Guardian Name": "વાલીનું નામ",
+  "Emergency Contact": "ઇમરજન્સી સંપર્ક",
+  "Date of Birth": "જન્મ તારીખ",
+  "Blood Group": "બ્લડ ગ્રૂપ",
+  "Gender": "જાતિ",
+  "Male": "પુરુષ",
+  "Female": "સ્ત્રી",
+  "Select Class / Level": "વર્ગ / સ્તર પસંદ કરો",
+  "Select Shift": "શિફ્ટ પસંદ કરો",
+  "Enter phone number": "ફોન નંબર દાખલ કરો",
+  "Enter password": "પાસવર્ડ દાખલ કરો",
+  "Confirm password": "પાસવર્ડની ખાતરી કરો",
+  "Create Account": "ખાતું બનાવો",
+  "Remember Me": "મને યાદ રાખો",
+  "Late Today": "આજે મોડા",
+  "On Leave": "રજા પર",
+  "Active Student": "સક્રિય વિદ્યાર્થી",
+  "Inactive Student": "નિષ્ક્રિય વિદ્યાર્થી",
+  "Total Enrolled": "કુલ નોંધાયેલ",
+  "Attendance Rate": "હાજરી દર",
+  "Average Score": "સરેરાશ ગુણ",
+  "Rank in Class": "વર્ગમાં ક્રમાંક",
+  "Class Teacher": "વર્ગ શિક્ષક",
+  "Room No": "રૂમ નંબર",
+  "Kaifiyat Diary": "કૈફિયત ડાયરી",
+  "Term 1 Kaifiyat": "સત્ર ૧ કૈફિયત",
+  "Term 2 Kaifiyat": "સત્ર ૨ કૈફિયત",
+  "Term 3 Kaifiyat": "સત્ર ૩ કૈફિયત",
+  "Session 1": "સત્ર ૧",
+  "Session 2": "સત્ર ૨",
+  "Session 3": "સત્ર ૩",
+  "Fajr Session": "ફજર સત્ર",
+  "Zohr Session": "ઝોહર સત્ર",
+  "Asr Session": "અસર સત્ર",
+  "Maghrib Session": "મગરીબ સત્ર",
+  "Isha Session": "ઇશા સત્ર",
+  "Madrasa Annual Result": "મદરેસા વાર્ષિક રીઝલ્ટ",
+  "Annual Examination Result": "વાર્ષિક પરીક્ષા પરિણામ",
+  "Student Progress Card": "વિદ્યાર્થી પ્રગતિ પત્રક",
+  "Total Marks": "કુલ ગુણ",
+  "Percentage": "ટકાવારી",
+  "Grade Obtained": "મેળવેલ ગ્રેડ",
+  "Overall Performance": "એકંદર પ્રદર્શન",
+  "Teacher's Remarks": "શિક્ષકનો અભિપ્રાય",
+  "Principal's Signature": "આચાર્યની સહી",
+  "Passed with Distinction": "વિશેષ યોગ્યતા સાથે પાસ",
+  "Promoted to Next Class": "આગળના વર્ગમાં બઢતી",
+  "Scan QR Code": "QR કોડ સ્કેન કરો",
+  "Position QR inside the frame": "QR કોડને ફ્રેમની અંદર રાખો",
+  "Scanning...": "સ્કેન થઈ રહ્યું છે...",
+  "Attendance Recorded Successfully": "હાજરી સફળતાપૂર્વક નોંધાઈ ગઈ",
+  "Time In": "આવવાનો સમય",
+  "Time Out": "જવાનો સમય",
+  "GPS Location Verified": "GPS સ્થાન ચકાસાયેલ છે",
+  "Book Title": "પુસ્તકનું શીર્ષક",
+  "Author": "લેખક",
+  "ISBN / Code": "ISBN / કોડ",
+  "Available Copies": "ઉપલબ્ધ નકલો",
+  "Issued To": "કોને આપેલ છે",
+  "Issue Date": "આપ્યા તારીખ",
+  "Return Date": "પરત તારીખ",
+  "Days Overdue": "વીતી ગયેલા દિવસો",
+  "Fine Amount": "દંડની રકમ",
+  "Payment Details": "ચુકવણી વિગતો",
+  "Transaction ID": "ટ્રાન્ઝેક્શન આઈડી",
+  "Collected By": "ઉઘરાવનાર",
+  "Download PDF": "PDF ડાઉનલોડ કરો",
+  "Share Receipt": "પહોંચ શેર કરો",
+  "App Version": "એપ આવૃત્તિ",
+  "Clear Cache": "કેશ સાફ કરો",
+  "Terms of Service": "સેવાની શરતો",
+  "Privacy Policy": "ગોપનીયતા નીતિ",
+  "Help & Support": "મદદ અને સહાય",
+  "Contact Us": "અમારો સંપર્ક કરો",
+  "Log Out": "લૉગ આઉટ",
+  "Are you sure you want to log out?": "શું તમે ખરેખર લૉગ આઉટ કરવા માંગો છો?",
+  "Mohammed Zaid": "મોહમ્મદ ઝૈદ",
+  "Mohammed": "મોહમ્મદ",
+  "Zaid": "ઝૈદ",
+  "Zubair Khan": "ઝુબૈર ખાન",
+  "Zubair": "ઝુબૈર",
+  "Khan": "ખાન",
+  "Hamza Farooq": "હમઝા ફારૂક",
+  "Hamza": "હમઝા",
+  "Farooq": "ફારૂક",
+  "H-101": "H-૧૦૧",
+  "H-102": "H-૧૦૨",
+  "H-103": "H-૧૦૩",
+  "H-104": "H-૧૦૪",
+  "House 42, Pocket A, Jamia Nagar, New Delhi": "મકાન નં. ૪૨, પોકેટ A, જામિયા નગર, નવી દિલ્હી",
+  "Jamia Nagar": "જામિયા નગર",
+  "Jamia": "જામિયા",
+  "Nagar": "નગર",
+  "New Delhi": "નવી દિલ્હી",
+  "Delhi": "દિલ્હી",
+  "New": "નવી",
+  "Pocket A": "પોકેટ A",
+  "Pocket": "પોકેટ",
+  "House": "મકાન નં.",
+  "Hifz & Memorization": "હિફ્ઝ અને યાદશક્તિ",
+  "Qaida & Basics": "કાયદો અને પાયાનું શિક્ષણ",
+  "Basics": "મૂળભૂત / પાયાનું",
+  "Collection": "વસૂલાત",
+  "Monthly Collection": "માસિક વસૂલાત",
+  "August 2026 Collection": "ઓગસ્ટ ૨૦૨૬ વસૂલાત",
+  "Expected": "અપેક્ષિત",
+  "Defaulters": "બાકીદારો",
+  "Fee Records": "ફી રેકોર્ડ્સ",
+  "Records": "રેકોર્ડ્સ",
+  "REC-": "પહોંચ-",
+  "REC": "પહોંચ",
+  "Rank in class": "વર્ગમાં ક્રમાંક",
+  "Rank In class": "વર્ગમાં ક્રમાંક",
+  "Rank": "ક્રમાંક",
+  "class": "વર્ગ",
+  "Enrolled": "નોંધાયેલ",
+  "Compose": "લખો",
+  "PTM": "વાલી-શિક્ષક બેઠક",
+  "PASS": "પાસ",
+  "FAIL": "નાપાસ",
+  "Remark": "નોંધ",
+  "Remarks": "અભિપ્રાય / નોંધ",
+  "Rabi": "રબીઉલ અવ્વલ",
+  "Rabi' I": "રબીઉલ અવ્વલ",
+  "Rabiʻ I": "રબીઉલ અવ્વલ",
+  "Year": "વર્ષ",
+  "Main Ground": "મુખ્ય મેદાન",
+  "Main": "મુખ્ય",
+  "Ground": "મેદાન",
+  "Independence Day": "સ્વાતંત્ર્ય દિન",
+  "Independence": "સ્વાતંત્ર્ય",
+  "Madrasa Assembly": "મદરેસા સભા",
+  "Assembly": "સભા",
+  "National celebration": "રાષ્ટ્રીય ઉજવણી",
+  "National": "રાષ્ટ્રીય",
+  "celebration": "ઉજવણી",
+  "Batch A": "બેચ A",
+  "Batch B": "બેચ B",
+  "Batch": "બેચ",
+  "Shaban": "શાબાન",
+  "Day": "દિવસ",
+  "Days": "દિવસો",
+  "AM": "સવારે",
+  "PM": "સાંજે",
+  "out of": "માંથી",
+  "out": "માંથી",
+  "UPI": "યુપીઆઈ",
+  "PhonePe": "ફોનપે",
+  "Hifz": "હિફ્ઝ",
+  "Qaida": "કાયદો",
+  "Admin": "સંચાલક",
+  "Paras": "પારાઓ",
+  "Ayahs": "આયતો",
+  "Surahs": "સુરતો",
+  "found": "મળ્યા",
+  "In": "માં",
+  "in": "માં",
+  "flag": "ધ્વજ",
+  "hoisting": "વંદન",
+  "speech": "વક્તૃત્વ / ભાષણ",
+  "competition": "સ્પર્ધા",
+  "rooms": "રૂમ",
+  "room": "રૂમ",
+  "Assessment": "મૂલ્યાંકન",
+  "Monthly": "માસિક",
+  "thly": "માસિક",
+  "Oral": "મૌખિક",
+  "written": "લેખિત",
+  "and": "અને",
+  "Mumtaz": "મુમતાઝ (ઉત્કૃષ્ટ)",
+  "Law": "લૌહ",
+  "Annana": "અન્નાના",
+  "Half": "અડધો પારો",
+  "Full": "આખો પારો",
+  "Jayyid": "જય્યિદ",
+  "Jiddan": "જિદ્દન (ખૂબ સરસ)",
+  "Flawless": "ભૂલ રહિત",
+  "memory": "યાદશક્તિ",
+  "evaluation": "મૂલ્યાંકન",
+  "for": "માટે",
+  "Deeniyat": "દીનિયાત",
+  "pronunciation": "ઉચ્ચારણ",
+  "lesson": "સબક",
+  "Wal": "વલ",
+  "Muhsanat": "મુહસનાત",
+  "Wal-Muhsanat": "વલ-મુહસનાત",
+  "Revision": "પુનરાવર્તન / દૌર",
+  "Exceptional": "અસાધારણ",
+  "zero": "શૂન્ય",
+  "sessions": "સત્રો",
+  "session": "સત્ર",
+  "Tabarak": "તબારક",
+  "Minor": "સામાન્ય",
+  "hesitation": "અચકાટ",
+  "Waqf signs": "વક્ફના ચિહ્નો",
+  "Waqf": "વક્ફ",
+  "signs": "ચિહ્નો",
+  "Revised twice": "બે વાર પુનરાવર્તન કર્યું",
+  "Revised": "પુનરાવર્તિત",
+  "twice": "બે વાર",
+  "Lan Tanalu": "લન તનાલૂ (પારો ૪)",
+  "Lan": "લન",
+  "Tanalu": "તનાલૂ",
+  "Last Quarter": "છેલ્લો પા ભાગ",
+  "Quarter": "પા ભાગ",
+  "Last": "છેલ્લો",
+  "Qad": "કદ સમિઅલ્લાહ",
+  "Sami": "સમિઅલ્લાહ",
+  "Sami'a": "સમિઅલ્લાહ",
+  "Qala": "કાલ અલ-મલઉ",
+  "Fama Khatbukum": "ફમા ખત્બુકુમ",
+  "Fama": "ફમા",
+  "Khatbukum": "ખત્બુકુમ",
+  "Started with great zeal, clear": "ખૂબ જ ઉત્સાહ અને સ્પષ્ટતા સાથે શરૂઆત કરી",
+  "Started": "શરૂ કર્યું",
+  "with": "સાથે",
+  "great": "ખૂબ જ",
+  "zeal": "ઉત્સાહ",
+  "clear": "સ્પષ્ટ",
+  "Exam": "પરીક્ષા",
+  "successfully": "સફળતાપૂર્વક",
+  "successful": "સફળ",
+  "success": "સફળતા",
+  "InshaAllah": "ઇન્શાઅલ્લાહ",
+  "Alhamdulillah": "અલ્હમ્દુલિલ્લાહ",
+  "JazakAllah": "જઝાકલ્લાહ"
 };
 
 // Case-insensitive lookup map
@@ -690,88 +1366,121 @@ Object.entries(gujaratiDictionary).forEach(([k, v]) => {
   gujaratiLowerMap[k.toLowerCase()] = v;
 });
 
+// Pre-sorted keys for greedy phrase replacement (longer phrases first)
+const sortedPhrases = Object.keys(gujaratiDictionary)
+  .filter((k) => k.length >= 3 && !/^[0-9\s]+$/.test(k))
+  .sort((a, b) => b.length - a.length);
+
 /**
- * Universal text translator for any key or string
+ * Converts English digits 0-9 to Gujarati digits ૦-૯
+ */
+export function toGujaratiDigits(n: string | number | undefined | null): string {
+  if (n === null || n === undefined) return "";
+  return String(n).replace(/[0-9]/g, (d) => "૦૧૨૩૪૫૬૭૮૯"[+d]);
+}
+
+/**
+ * Alias for toGujaratiDigits
+ */
+export function toGujaratiNum(n: string | number | undefined | null): string {
+  return toGujaratiDigits(n);
+}
+
+/**
+ * Universal text translator for any key, string, name, fee or number
  */
 export function translateText(keyOrText: string, lang: Language): string {
   if (!keyOrText || typeof keyOrText !== "string") return "";
 
-  // 1. Check if it is a semantic key
-  if (keyTranslations[keyOrText]) {
-    return keyTranslations[keyOrText][lang];
-  }
-
   // If in English, return text directly
   if (lang === "en") {
+    if (keyTranslations[keyOrText]) return keyTranslations[keyOrText].en;
     return keyOrText;
+  }
+
+  // 1. Check if it is a semantic key
+  if (keyTranslations[keyOrText]) {
+    return toGujaratiDigits(keyTranslations[keyOrText].gu);
   }
 
   // 2. Direct dictionary lookup for Gujarati
   if (gujaratiDictionary[keyOrText]) {
-    return gujaratiDictionary[keyOrText];
+    return toGujaratiDigits(gujaratiDictionary[keyOrText]);
   }
 
   const trimmed = keyOrText.trim();
   if (gujaratiDictionary[trimmed]) {
-    return gujaratiDictionary[trimmed];
+    const res = toGujaratiDigits(gujaratiDictionary[trimmed]);
+    return keyOrText.replace(trimmed, res);
   }
 
   // 3. Lowercase lookup
   const lower = trimmed.toLowerCase();
   if (gujaratiLowerMap[lower]) {
-    return gujaratiLowerMap[lower];
+    const res = toGujaratiDigits(gujaratiLowerMap[lower]);
+    return keyOrText.replace(trimmed, res);
   }
 
-  // 4. Count pattern: e.g. "Students (8)" -> "વિદ્યાર્થીઓ (8)"
-  const parenMatch = trimmed.match(/^(.+?)\s*(\(\d+\))$/);
+  // 4. Pattern matches
+  // Count pattern: e.g. "Students (8)" -> "વિદ્યાર્થીઓ (૮)"
+  const parenMatch = trimmed.match(/^(.+?)\s*\((\d+)\)$/);
   if (parenMatch) {
     const base = parenMatch[1].trim();
-    const count = parenMatch[2];
-    const trans = gujaratiDictionary[base] || gujaratiLowerMap[base.toLowerCase()];
-    if (trans) return `${trans} ${count}`;
+    const count = toGujaratiDigits(parenMatch[2]);
+    const trans = gujaratiDictionary[base] || gujaratiLowerMap[base.toLowerCase()] || base;
+    return `${trans} (${count})`;
   }
 
-  // 5. "X students found" -> "X વિદ્યાર્થીઓ મળ્યા"
+  // "X students found" -> "X વિદ્યાર્થીઓ મળ્યા"
   const studentFoundMatch = trimmed.match(/^(\d+)\s+students\s+found$/i);
   if (studentFoundMatch) {
-    return `${studentFoundMatch[1]} વિદ્યાર્થીઓ મળ્યા`;
+    return `${toGujaratiDigits(studentFoundMatch[1])} વિદ્યાર્થીઓ મળ્યા`;
   }
 
-  // 6. "X books found" -> "X પુસ્તકો મળ્યા"
+  // "X books found" -> "X પુસ્તકો મળ્યા"
   const booksFoundMatch = trimmed.match(/^(\d+)\s+books\s+found$/i);
   if (booksFoundMatch) {
-    return `${booksFoundMatch[1]} પુસ્તકો મળ્યા`;
+    return `${toGujaratiDigits(booksFoundMatch[1])} પુસ્તકો મળ્યા`;
   }
 
-  // 7. "X% present" -> "X% હાજર"
+  // "X% present" -> "X% હાજર"
   const presentPctMatch = trimmed.match(/^(\d+)%\s+present$/i);
   if (presentPctMatch) {
-    return `${presentPctMatch[1]}% હાજર`;
+    return `${toGujaratiDigits(presentPctMatch[1])}% હાજર`;
   }
 
-  // 8. "X students enrolled" -> "X વિદ્યાર્થીઓ નોંધાયેલ"
+  // "X students enrolled" -> "X વિદ્યાર્થીઓ નોંધાયેલ"
   const enrolledMatch = trimmed.match(/^(\d+)\s+students\s+enrolled$/i);
   if (enrolledMatch) {
-    return `${enrolledMatch[1]} વિદ્યાર્થીઓ નોંધાયેલ`;
+    return `${toGujaratiDigits(enrolledMatch[1])} વિદ્યાર્થીઓ નોંધાયેલ`;
   }
 
-  // 9. "Due: X" -> "અંતિમ તારીખ: X"
+  // "Due: X" -> "અંતિમ તારીખ: X"
   if (trimmed.startsWith("Due:")) {
-    return trimmed.replace("Due:", "અંતિમ તારીખ:");
+    const rest = trimmed.replace("Due:", "").trim();
+    return `અંતિમ તારીખ: ${translateText(rest, "gu")}`;
   }
 
-  // 10. "Completed Lines in Para X"
-  const paraLinesMatch = trimmed.match(/^Completed Lines in Para\s*(\d+)$/i);
-  if (paraLinesMatch) {
-    return `પારા ${paraLinesMatch[1]} માં પૂર્ણ થયેલ લીટીઓ`;
+  // Substring replacement for multi-word phrases
+  let translated = keyOrText;
+
+  for (const phrase of sortedPhrases) {
+    if (translated.includes(phrase)) {
+      translated = translated.split(phrase).join(gujaratiDictionary[phrase]);
+    }
   }
 
-  // 11. "Fee:" replacement
-  if (trimmed.includes("Fee:")) {
-    return trimmed.replace("Fee:", "ફી:");
-  }
+  // Word-boundary token replacement for leftover English words
+  translated = translated.replace(/\b[A-Za-z]+\b/g, (w) => {
+    if (gujaratiDictionary[w]) return gujaratiDictionary[w];
+    if (gujaratiLowerMap[w.toLowerCase()]) return gujaratiLowerMap[w.toLowerCase()];
+    return w;
+  });
 
-  return keyOrText;
+  // Always convert any numbers in Gujarati mode
+  translated = toGujaratiDigits(translated);
+
+  return translated;
 }
 
 interface LanguageContextType {
@@ -822,6 +1531,140 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
 export function useLanguage() {
   return useContext(LanguageContext);
+}
+
+/**
+ * Universal DOM Text & Digits Observer:
+ * Automatically translates ALL visible text nodes and placeholder attributes in the UI
+ * to Gujarati whenever language is set to 'gu', converting every single digit to Gujarati numerals (૦-૯).
+ * When language is 'en', it cleanly restores original English text.
+ */
+export function GujaratiDomObserver() {
+  const { language } = useLanguage();
+
+  useEffect(() => {
+    if (language !== "gu") return;
+
+    const originalTextMap = new WeakMap<Node, string>();
+    const originalPlaceholderMap = new WeakMap<Element, string>();
+
+    const translateNode = (node: Node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const text = node.nodeValue;
+        if (!text || !text.trim()) return;
+
+        // Save original text once
+        if (!originalTextMap.has(node)) {
+          originalTextMap.set(node, text);
+        }
+
+        const orig = originalTextMap.get(node) || text;
+        const translated = translateText(orig, "gu");
+        if (translated !== node.nodeValue) {
+          node.nodeValue = translated;
+        }
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        const el = node as HTMLElement;
+        if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") {
+          const input = el as HTMLInputElement;
+          if (input.placeholder && input.placeholder.trim()) {
+            if (!originalPlaceholderMap.has(input)) {
+              originalPlaceholderMap.set(input, input.placeholder);
+            }
+            const origPh = originalPlaceholderMap.get(input) || input.placeholder;
+            const transPh = translateText(origPh, "gu");
+            if (input.placeholder !== transPh) {
+              input.placeholder = transPh;
+            }
+          }
+        }
+      }
+    };
+
+    const walk = (root: Node) => {
+      if (!root) return;
+      const walker = document.createTreeWalker(
+        root,
+        NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
+        {
+          acceptNode(node) {
+            if (node.nodeType === Node.ELEMENT_NODE) {
+              const tag = (node as Element).tagName;
+              if (tag === "SCRIPT" || tag === "STYLE") return NodeFilter.FILTER_REJECT;
+            }
+            return NodeFilter.FILTER_ACCEPT;
+          }
+        }
+      );
+
+      let current: Node | null = walker.currentNode;
+      while (current) {
+        translateNode(current);
+        current = walker.nextNode();
+      }
+    };
+
+    // Find containers to observe
+    const getContainers = () => {
+      const list: HTMLElement[] = [];
+      const phone = document.getElementById("phone-screen-container");
+      if (phone) list.push(phone);
+      const nav = document.getElementById("screen-navigator-panel");
+      if (nav) list.push(nav);
+      if (list.length === 0) {
+        const root = document.getElementById("root");
+        if (root) list.push(root);
+      }
+      return list;
+    };
+
+    const containers = getContainers();
+    containers.forEach((c) => walk(c));
+
+    let isTranslating = false;
+    const observer = new MutationObserver((mutations) => {
+      if (isTranslating) return;
+      isTranslating = true;
+      try {
+        for (const mut of mutations) {
+          if (mut.type === "characterData" && mut.target) {
+            translateNode(mut.target);
+          } else if (mut.type === "childList") {
+            mut.addedNodes.forEach((node) => walk(node));
+          }
+        }
+      } finally {
+        isTranslating = false;
+      }
+    });
+
+    containers.forEach((c) => {
+      observer.observe(c, {
+        childList: true,
+        subtree: true,
+        characterData: true
+      });
+    });
+
+    return () => {
+      observer.disconnect();
+      // Restore original English text upon switching back to 'en'
+      containers.forEach((c) => {
+        const walker = document.createTreeWalker(c, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+        let current: Node | null = walker.currentNode;
+        while (current) {
+          if (current.nodeType === Node.TEXT_NODE && originalTextMap.has(current)) {
+            current.nodeValue = originalTextMap.get(current)!;
+          } else if (current.nodeType === Node.ELEMENT_NODE && originalPlaceholderMap.has(current as Element)) {
+            (current as HTMLInputElement).placeholder = originalPlaceholderMap.get(current as Element)!;
+          }
+          current = walker.nextNode();
+        }
+      });
+    };
+  }, [language]);
+
+  return null;
 }
 
 /**

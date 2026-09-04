@@ -1,0 +1,265 @@
+{
+  "timestamp": "2026-09-04T05:55:09.607Z",
+  "total": 62,
+  "captured": 54,
+  "success": [
+    {
+      "screenId": "splash",
+      "file": "01_splash.png"
+    },
+    {
+      "screenId": "onboarding",
+      "file": "02_onboarding.png"
+    },
+    {
+      "screenId": "welcome",
+      "file": "03_welcome.png"
+    },
+    {
+      "screenId": "login",
+      "file": "04_login.png"
+    },
+    {
+      "screenId": "forgot_password",
+      "file": "05_forgot_password.png"
+    },
+    {
+      "screenId": "otp_verify",
+      "file": "06_otp_verify.png"
+    },
+    {
+      "screenId": "reset_success",
+      "file": "07_reset_success.png"
+    },
+    {
+      "screenId": "admin_dashboard",
+      "file": "08_admin_dashboard.png"
+    },
+    {
+      "screenId": "student_list",
+      "file": "09_student_list.png"
+    },
+    {
+      "screenId": "add_student",
+      "file": "10_add_student.png"
+    },
+    {
+      "screenId": "student_profile",
+      "file": "11_student_profile.png"
+    },
+    {
+      "screenId": "teacher_list",
+      "file": "13_teacher_list.png"
+    },
+    {
+      "screenId": "class_management",
+      "file": "16_class_management.png"
+    },
+    {
+      "screenId": "attendance_dashboard",
+      "file": "18_attendance_dashboard.png"
+    },
+    {
+      "screenId": "qr_generator",
+      "file": "21_qr_generator.png"
+    },
+    {
+      "screenId": "qr_scan",
+      "file": "22_qr_scan.png"
+    },
+    {
+      "screenId": "qr_success",
+      "file": "23_qr_success.png"
+    },
+    {
+      "screenId": "qr_error",
+      "file": "24_qr_error.png"
+    },
+    {
+      "screenId": "exam_dashboard",
+      "file": "25_exam_dashboard.png"
+    },
+    {
+      "screenId": "marks_entry",
+      "file": "28_marks_entry.png"
+    },
+    {
+      "screenId": "marksheet",
+      "file": "29_marksheet.png"
+    },
+    {
+      "screenId": "announcements",
+      "file": "30_announcements.png"
+    },
+    {
+      "screenId": "compose_announcement",
+      "file": "31_compose_announcement.png"
+    },
+    {
+      "screenId": "reports",
+      "file": "32_reports.png"
+    },
+    {
+      "screenId": "analytics",
+      "file": "33_analytics.png"
+    },
+    {
+      "screenId": "school_settings",
+      "file": "34_school_settings.png"
+    },
+    {
+      "screenId": "hifz_kaifiyat",
+      "file": "35_hifz_kaifiyat.png"
+    },
+    {
+      "screenId": "today_quran_teacher",
+      "file": "36_today_quran_teacher.png"
+    },
+    {
+      "screenId": "admin_quran_progress",
+      "file": "37_admin_quran_progress.png"
+    },
+    {
+      "screenId": "quran_progress",
+      "file": "38_quran_progress.png"
+    },
+    {
+      "screenId": "quran_sabak_entry",
+      "file": "39_quran_sabak_entry.png"
+    },
+    {
+      "screenId": "fee_dashboard",
+      "file": "40_fee_dashboard.png"
+    },
+    {
+      "screenId": "collect_fee",
+      "file": "41_collect_fee.png"
+    },
+    {
+      "screenId": "student_fees",
+      "file": "42_student_fees.png"
+    },
+    {
+      "screenId": "library_dashboard",
+      "file": "43_library_dashboard.png"
+    },
+    {
+      "screenId": "library_books",
+      "file": "44_library_books.png"
+    },
+    {
+      "screenId": "issue_book",
+      "file": "45_issue_book.png"
+    },
+    {
+      "screenId": "return_book",
+      "file": "46_return_book.png"
+    },
+    {
+      "screenId": "borrowers_list",
+      "file": "47_borrowers_list.png"
+    },
+    {
+      "screenId": "add_book",
+      "file": "48_add_book.png"
+    },
+    {
+      "screenId": "teacher_dashboard",
+      "file": "49_teacher_dashboard.png"
+    },
+    {
+      "screenId": "teacher_attendance",
+      "file": "50_teacher_attendance.png"
+    },
+    {
+      "screenId": "teacher_homework",
+      "file": "51_teacher_homework.png"
+    },
+    {
+      "screenId": "leave_request",
+      "file": "52_leave_request.png"
+    },
+    {
+      "screenId": "parent_dashboard",
+      "file": "53_parent_dashboard.png"
+    },
+    {
+      "screenId": "parent_attendance",
+      "file": "54_parent_attendance.png"
+    },
+    {
+      "screenId": "progress_analytics",
+      "file": "55_progress_analytics.png"
+    },
+    {
+      "screenId": "timetable",
+      "file": "56_timetable.png"
+    },
+    {
+      "screenId": "academic_calendar",
+      "file": "57_academic_calendar.png"
+    },
+    {
+      "screenId": "question_progress",
+      "file": "58_question_progress.png"
+    },
+    {
+      "screenId": "notifications",
+      "file": "59_notifications.png"
+    },
+    {
+      "screenId": "settings",
+      "file": "60_settings.png"
+    },
+    {
+      "screenId": "loading_skeleton",
+      "file": "61_loading_skeleton.png"
+    },
+    {
+      "screenId": "error_state",
+      "file": "62_error_state.png"
+    }
+  ],
+  "failed": [
+    {
+      "screenId": "edit_student",
+      "label": "edit_student",
+      "error": "State injection failed"
+    },
+    {
+      "screenId": "add_teacher",
+      "label": "add_teacher",
+      "error": "State injection failed"
+    },
+    {
+      "screenId": "teacher_profile",
+      "label": "teacher_profile",
+      "error": "State injection failed"
+    },
+    {
+      "screenId": "batch_management",
+      "label": "batch_management",
+      "error": "State injection failed"
+    },
+    {
+      "screenId": "student_attendance",
+      "label": "student_attendance",
+      "error": "State injection failed"
+    },
+    {
+      "screenId": "teacher_attendance_admin",
+      "label": "teacher_attendance_admin",
+      "error": "State injection failed"
+    },
+    {
+      "screenId": "create_exam",
+      "label": "create_exam",
+      "error": "State injection failed"
+    },
+    {
+      "screenId": "subject_management",
+      "label": "subject_management",
+      "error": "State injection failed"
+    }
+  ]
+}

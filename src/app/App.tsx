@@ -25,11 +25,13 @@ import {
   useLanguage,
   LanguageToggle,
   LanguageModal,
+  GujaratiDomObserver,
+  toGujaratiNum,
   type Language
 } from "./translations";
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
-function getIslamicDate(): string {
+function getIslamicDate(lang?: Language): string {
   try {
     const today = new Date();
     const formatter = new Intl.DateTimeFormat("en-TN-u-ca-islamic-umalqura", {
@@ -38,9 +40,28 @@ function getIslamicDate(): string {
       year: "numeric"
     });
     const str = formatter.format(today);
-    return str.includes("AH") ? str : str + " AH";
+    const dateStr = str.includes("AH") ? str : str + " AH";
+    if (lang === "gu") {
+      return toGujaratiNum(
+        dateStr
+          .replace("AH", "હિજરી")
+          .replace("Rabi' I", "રબીઉલ અવ્વલ")
+          .replace("Rabi' II", "રબીઉસ્સાની")
+          .replace("Jumada I", "જમાદિલ અવ્વલ")
+          .replace("Jumada II", "જમાદિસ્સાની")
+          .replace("Rajab", "રજબ")
+          .replace("Sha'ban", "શાબાન")
+          .replace("Ramadan", "રમઝાન")
+          .replace("Shawwal", "શવ્વાલ")
+          .replace("Dhu'l-Qi'dah", "ઝુલ કાદહ")
+          .replace("Dhu'l-Hijjah", "ઝુલ હિજ્જહ")
+          .replace("Muharram", "મુહર્રમ")
+          .replace("Safar", "સફર")
+      );
+    }
+    return dateStr;
   } catch (e) {
-    return "13 Rabi' I 1448 AH";
+    return lang === "gu" ? "૧૩ રબીઉલ અવ્વલ ૧૪૪૮ હિજરી" : "13 Rabi' I 1448 AH";
   }
 }
 
@@ -1505,10 +1526,11 @@ const initialHifzKaifiyatData: StudentHifzKaifiyat[] = [
 // ─── Sub-components ─────────────────────────────────────────────────────────
 
 function StatusBar({ light = false }: { light?: boolean }) {
+  const { language } = useLanguage();
   const c = light ? "text-white/70" : "text-foreground/60";
   return (
     <div className={`flex items-center justify-between px-6 py-2 text-[11px] font-semibold ${c}`}>
-      <span>9:41</span>
+      <span>{language === "gu" ? "૯:૪૧" : "9:41"}</span>
       <div className="flex items-center gap-1.5">
         <Signal size={12} /><Wifi size={12} /><Battery size={14} />
       </div>
@@ -8138,7 +8160,7 @@ export default function App() {
 }
 
 function AppContent() {
-  const { language, t } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
   const [screen, setScreen] = useState<Screen>("splash");
   const [role, setRole] = useState<Role>(null);
   const [darkMode, setDarkMode] = useState(false);
@@ -8153,6 +8175,23 @@ function AppContent() {
   };
 
   useEffect(() => { document.documentElement.classList.toggle("dark", darkMode); }, [darkMode]);
+
+  // Dev helper: expose screen setter and language setter for Puppeteer screenshot script
+  useEffect(() => {
+    (window as any).__markazSetScreen = (s: Screen, r?: Role) => {
+      if (r !== undefined) setRole(r);
+      setHistory([]);
+      setDrawer(false);
+      setScreen(s);
+    };
+    (window as any).__markazSetLanguage = (l: Language) => {
+      setLanguage(l);
+    };
+    return () => {
+      delete (window as any).__markazSetScreen;
+      delete (window as any).__markazSetLanguage;
+    };
+  }, [setLanguage]);
 
   const go = (s: Screen) => { setHistory(h => [...h, screen]); setScreen(s); };
   const back = () => {
@@ -8200,8 +8239,9 @@ function AppContent() {
 
   return (
     <div className="size-full flex items-start justify-center gap-6 bg-[#F0EDE8] dark:bg-gray-900 p-6 overflow-auto" style={{ fontFamily: language === "gu" ? "'Noto Sans Gujarati', 'Poppins', sans-serif" : "'Poppins', sans-serif" }}>
+      <GujaratiDomObserver />
       {/* Phone */}
-      <div className="relative w-[390px] h-[844px] bg-background rounded-[48px] shadow-2xl overflow-hidden border-[6px] border-gray-800 dark:border-gray-700 flex-shrink-0 my-auto">
+      <div id="phone-screen-container" key={language} className="relative w-[390px] h-[844px] bg-background rounded-[48px] shadow-2xl overflow-hidden border-[6px] border-gray-800 dark:border-gray-700 flex-shrink-0 my-auto">
         <StatusBar light={["splash", "welcome"].includes(screen) || screen.includes("qr_scan")} />
         <div className="absolute inset-0 pt-10">
           <AnimatePresence mode="wait">
@@ -8297,7 +8337,7 @@ function AppContent() {
       </div>
 
       {/* Screen Navigator Panel */}
-      <div className="hidden xl:flex flex-col gap-1 max-h-[calc(100vh-48px)] overflow-y-auto my-auto bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-3xl p-4 shadow-xl border border-white/50 dark:border-gray-700/50 w-52 flex-shrink-0">
+      <div id="screen-navigator-panel" className="hidden xl:flex flex-col gap-1 max-h-[calc(100vh-48px)] overflow-y-auto my-auto bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-3xl p-4 shadow-xl border border-white/50 dark:border-gray-700/50 w-52 flex-shrink-0">
         <div className="flex items-center justify-between mb-2 px-1">
           <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">{t("allScreens")}</p>
           <LanguageToggle compact variant="pill" />
