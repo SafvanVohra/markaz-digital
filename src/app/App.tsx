@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, createContext, useContext } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
   Home, Users, Bell, MoreHorizontal, Menu, X, ChevronRight,
@@ -13,7 +13,7 @@ import {
   AlignLeft, PieChart as PieIcon, Grid, List, Filter, SlidersHorizontal,
   WifiOff, AlertTriangle, Heart, Bookmark, MoreVertical, ArrowUpRight,
   CheckCheck, Paperclip, Image as ImageIcon, Video, Mic,
-  Play, RotateCcw, Sliders, Globe, Table
+  Play, RotateCcw, Sliders, Globe, Table, Tag, Wallet
 } from "lucide-react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -86,8 +86,10 @@ type Screen =
   | "library_dashboard" | "library_books" | "issue_book" | "return_book" | "borrowers_list" | "add_book"
   | "quran_sabak_entry" | "quran_progress" | "today_quran_teacher" | "admin_quran_progress"
   | "fee_dashboard" | "collect_fee" | "student_fees"
-  | "question_progress" | "academic_calendar"
-  | "hifz_kaifiyat";
+  | "academic_calendar"
+  | "hifz_kaifiyat" | "teacher_attendance_record" | "attendance_list_present" | "attendance_list_absent"
+  | "teacher_fees" | "teacher_collect_fee" | "teacher_absent_list" | "student_leave" | "teacher_leave_requests"
+  | "parent_fees" | "attendance_list_filtered";
 
 type Role = "admin" | "principal" | "teacher" | "parent" | null;
 
@@ -509,7 +511,7 @@ const quranSabakData = [
 ];
 
 const feeRecordsData = [
-  { id: 1, studentId: 1, name: "Ahmed Bilal", roll: "MD-001", class: "Quran Para 4–10", amount: 1200, month: "August 2026", status: "Paid", paidDate: "02 Aug 2026", receiptNo: "REC-9921", phone: "+91 98765 43210" },
+  { id: 1, studentId: 1, name: "Ahmed Bilal", roll: "MD-001", class: "Quran Para 4–10", amount: 1200, month: "August 2026", status: "Pending", paidDate: "-", receiptNo: "-", phone: "+91 98765 43210" },
   { id: 2, studentId: 2, name: "Fatimah Siddiqui", roll: "MD-002", class: "Amma", amount: 1000, month: "August 2026", status: "Paid", paidDate: "01 Aug 2026", receiptNo: "REC-9915", phone: "+91 98765 43211" },
   { id: 3, studentId: 3, name: "Umar Farooq", roll: "MD-003", class: "High Class 1", amount: 1500, month: "August 2026", status: "Pending", paidDate: "-", receiptNo: "-", phone: "+91 98765 43212" },
   { id: 4, studentId: 4, name: "Zainab Khalid", roll: "MD-004", class: "Quran Para 1–3", amount: 900, month: "August 2026", status: "Overdue", paidDate: "-", receiptNo: "-", phone: "+91 98765 43213" },
@@ -517,6 +519,8 @@ const feeRecordsData = [
   { id: 6, studentId: 6, name: "Maryam Anwar", roll: "MD-006", class: "Quran Para 11–20", amount: 1100, month: "August 2026", status: "Pending", paidDate: "-", receiptNo: "-", phone: "+91 98765 43215" },
   { id: 7, studentId: 7, name: "Ibrahim Yusuf", roll: "MD-007", class: "Takhti", amount: 700, month: "August 2026", status: "Overdue", paidDate: "-", receiptNo: "-", phone: "+91 98765 43216" },
 ];
+
+type FeeRecord = typeof feeRecordsData[number];
 
 const libraryBooks = [
   { id: 1, title: "Tafsir Ibn Kathir (Vol 1-10)", author: "Hafiz Ibn Kathir", category: "Quran & Tafseer", isbn: "LIB-101", rack: "A-01", total: 5, available: 3, copies: "5 Sets", bg: "bg-emerald-50 text-emerald-700 border-emerald-200" },
@@ -540,27 +544,78 @@ const students = [
   { id: 3, name: "Umar Farooq", class: "High Class 1", roll: "MD-003", attendance: 97, photo: "UF", guardian: "Farooq Ahmed", phone: "+91 98765 43212", shift: "Evening", fee: "₹1,500", status: "active" },
   { id: 4, name: "Zainab Khalid", class: "Quran Para 1–3", roll: "MD-004", attendance: 79, photo: "ZK", guardian: "Khalid Mahmood", phone: "+91 98765 43213", shift: "Afternoon", fee: "₹900", status: "warning" },
   { id: 5, name: "Hassan Raza", class: "Qaida 1", roll: "MD-005", attendance: 91, photo: "HR", guardian: "Raza Ali", phone: "+91 98765 43214", shift: "Morning", fee: "₹800", status: "active" },
-  { id: 6, name: "Maryam Anwar", class: "Quran Para 11–20", roll: "MD-006", attendance: 85, photo: "MA", guardian: "Anwar Hussain", phone: "+91 98765 43215", shift: "Afternoon", fee: "₹1,100", status: "active" },
+  { id: 6, name: "Maryam Anwar", class: "Quran Para 11–20", roll: "MD-006", attendance: 85, photo: "MA", guardian: "Anwar Hussain", phone: "+91 98765 43215", shift: "Evening", fee: "₹1,100", status: "active" },
   { id: 7, name: "Ibrahim Yusuf", class: "Takhti", roll: "MD-007", attendance: 72, photo: "IY", guardian: "Yusuf Ali", phone: "+91 98765 43216", shift: "Morning", fee: "₹700", status: "warning" },
-  { id: 8, name: "Khadijah Omar", class: "Qaida 2", roll: "MD-008", attendance: 95, photo: "KO", guardian: "Omar Farhan", phone: "+91 98765 43217", shift: "Morning", fee: "₹850", status: "active" },
+  { id: 8, name: "Khadijah Omar", class: "Qaida 2", roll: "MD-008", attendance: 95, photo: "KO", guardian: "Omar Farhan", phone: "+91 98765 43217", shift: "Afternoon", fee: "₹850", status: "active" },
+  { id: 9, name: "Yusuf Patel", class: "Takhti", roll: "MD-009", attendance: 92, photo: "YP", guardian: "Ismail Patel", phone: "+91 98765 43209", shift: "Morning", fee: "₹700", status: "active" },
+  { id: 10, name: "Aisha Vohra", class: "Takhti", roll: "MD-010", attendance: 96, photo: "AV", guardian: "Salim Vohra", phone: "+91 98765 43210", shift: "Morning", fee: "₹700", status: "active" },
+  { id: 11, name: "Bilal Shaikh", class: "Qaida 1", roll: "MD-011", attendance: 89, photo: "BS", guardian: "Rashid Shaikh", phone: "+91 98765 43211", shift: "Morning", fee: "₹800", status: "active" },
+  { id: 12, name: "Ruqayyah Mansuri", class: "Qaida 1", roll: "MD-012", attendance: 93, photo: "RM", guardian: "Iqbal Mansuri", phone: "+91 98765 43212", shift: "Morning", fee: "₹800", status: "active" },
+  { id: 13, name: "Hamza Malek", class: "Qaida 2", roll: "MD-013", attendance: 86, photo: "HM", guardian: "Asif Malek", phone: "+91 98765 43213", shift: "Afternoon", fee: "₹850", status: "active" },
+  { id: 14, name: "Sumayyah Saiyed", class: "Qaida 2", roll: "MD-014", attendance: 98, photo: "SS", guardian: "Javed Saiyed", phone: "+91 98765 43214", shift: "Afternoon", fee: "₹850", status: "active" },
+  { id: 15, name: "Abdullah Ghanchi", class: "Amma", roll: "MD-015", attendance: 90, photo: "AG", guardian: "Yakub Ghanchi", phone: "+91 98765 43215", shift: "Morning", fee: "₹1,000", status: "active" },
+  { id: 16, name: "Hafsa Memon", class: "Amma", roll: "MD-016", attendance: 94, photo: "HM", guardian: "Farooq Memon", phone: "+91 98765 43216", shift: "Morning", fee: "₹1,000", status: "active" },
+  { id: 17, name: "Usman Vohra", class: "Quran Para 1–3", roll: "MD-017", attendance: 87, photo: "UV", guardian: "Hanif Vohra", phone: "+91 98765 43217", shift: "Afternoon", fee: "₹900", status: "active" },
+  { id: 18, name: "Mariya Patel", class: "Quran Para 4–10", roll: "MD-018", attendance: 95, photo: "MP", guardian: "Aslam Patel", phone: "+91 98765 43218", shift: "Morning", fee: "₹1,200", status: "active" },
+  { id: 19, name: "Ismail Shaikh", class: "Quran Para 11–20", roll: "MD-019", attendance: 91, photo: "IS", guardian: "Ayub Shaikh", phone: "+91 98765 43219", shift: "Evening", fee: "₹1,100", status: "active" },
+  { id: 20, name: "Zubair Malek", class: "Quran Para 21–30", roll: "MD-020", attendance: 93, photo: "ZM", guardian: "Imran Malek", phone: "+91 98765 43220", shift: "Evening", fee: "₹1,100", status: "active" },
+  { id: 21, name: "Safiyyah Mansuri", class: "Quran Para 21–30", roll: "MD-021", attendance: 97, photo: "SM", guardian: "Rafiq Mansuri", phone: "+91 98765 43221", shift: "Evening", fee: "₹1,100", status: "active" },
+  { id: 22, name: "Idris Saiyed", class: "High Class 1", roll: "MD-022", attendance: 88, photo: "IS", guardian: "Nasir Saiyed", phone: "+91 98765 43222", shift: "Evening", fee: "₹1,500", status: "active" },
+  { id: 23, name: "Huzaifa Memon", class: "High Class 2", roll: "MD-023", attendance: 92, photo: "HM", guardian: "Saeed Memon", phone: "+91 98765 43223", shift: "Evening", fee: "₹1,500", status: "active" },
+  { id: 24, name: "Amina Ghanchi", class: "High Class 2", roll: "MD-024", attendance: 99, photo: "AG", guardian: "Sabir Ghanchi", phone: "+91 98765 43224", shift: "Evening", fee: "₹1,500", status: "active" },
 ];
+
+// Every student gets an August fee record (sample statuses for those without one)
+students.forEach(st => {
+  if (feeRecordsData.some(f => f.studentId === st.id)) return;
+  const status = st.id % 5 === 0 ? "Overdue" : st.id % 3 === 0 ? "Pending" : "Paid";
+  feeRecordsData.push({
+    id: feeRecordsData.length + 1, studentId: st.id, name: st.name, roll: st.roll, class: st.class,
+    amount: Number(st.fee.replace(/[^0-9]/g, "")), month: "August 2026", status,
+    paidDate: status === "Paid" ? `0${1 + (st.id % 8)} Aug 2026` : "-",
+    receiptNo: status === "Paid" ? `REC-${9900 + st.id}` : "-",
+    phone: st.phone,
+  });
+});
+
+// July 2026: most families paid; those flagged "Overdue" above still owe July
+students.forEach(st => {
+  const aug = feeRecordsData.find(f => f.studentId === st.id && f.month === "August 2026");
+  const owesJuly = aug?.status === "Overdue";
+  feeRecordsData.push({
+    id: feeRecordsData.length + 1, studentId: st.id, name: st.name, roll: st.roll, class: st.class,
+    amount: Number(st.fee.replace(/[^0-9]/g, "")), month: "July 2026", status: owesJuly ? "Pending" : "Paid",
+    paidDate: owesJuly ? "-" : `0${1 + (st.id % 8)} Jul 2026`,
+    receiptNo: owesJuly ? "-" : st.id === 1 ? "REC-9812" : `REC-97${String(st.id).padStart(2, "0")}`,
+    phone: st.phone,
+  });
+});
+// August isn't due until the 10th, so nothing for August can be overdue yet
+feeRecordsData.forEach(f => { if (f.month === "August 2026" && f.status === "Overdue") f.status = "Pending"; });
+
+// Fees are due on the 10th of their month; after that an unpaid fee is Overdue
+const FEE_DUE_DAY = 10;
+const FEE_TODAY = "2026-08-04";
+const feeDueDate = (month: string) => {
+  const d = new Date(`1 ${month}`);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(FEE_DUE_DAY).padStart(2, "0")}`;
+};
+const withDueStatus = (f: typeof feeRecordsData[number]) =>
+  f.status === "Paid" ? f : { ...f, status: FEE_TODAY > feeDueDate(f.month) ? "Overdue" : "Pending" };
+const CURRENT_FEE_MONTH = "August 2026";
 
 const teachers = [
   { id: 1, name: "Qari Saeed Ahmed", subject: "Quran Recitation", class: "Para 1-10", attendance: 96, phone: "+91 98100 12345", experience: "8 years", shift: "Morning & Afternoon", salary: "₹25,000", initials: "QS" },
   { id: 2, name: "Hafiz Tariq Mehmood", subject: "Hifz & Memorization", class: "High Class 1 & 2", attendance: 98, phone: "+91 98100 12346", experience: "12 years", shift: "Evening", salary: "₹35,000", initials: "HT" },
   { id: 3, name: "Maulana Zubair Hussain", subject: "Islamic Studies", class: "Amma", attendance: 92, phone: "+91 98100 12347", experience: "6 years", shift: "Morning", salary: "₹20,000", initials: "MZ" },
-  { id: 4, name: "Ustad Bilal Khan", subject: "Qaida & Basics", class: "Qaida 1 & 2, Takhti", attendance: 88, phone: "+91 98100 12348", experience: "4 years", shift: "Afternoon", salary: "₹18,000", initials: "UB" },
-  { id: 5, name: "Qari Noman Farooqi", subject: "Tajweed", class: "Para 11–30", attendance: 94, phone: "+91 98100 12349", experience: "9 years", shift: "Morning & Evening", salary: "₹28,000", initials: "QN" },
+  { id: 4, name: "Ustad Bilal Khan", subject: "Qaida & Basics", class: "Qaida 1 & 2, Takhti", attendance: 88, phone: "+91 98100 12348", experience: "4 years", shift: "Morning & Afternoon", salary: "₹18,000", initials: "UB" },
+  { id: 5, name: "Qari Noman Farooqi", subject: "Tajweed", class: "Para 11–30", attendance: 94, phone: "+91 98100 12349", experience: "9 years", shift: "Evening", salary: "₹28,000", initials: "QN" },
 ];
 
 const attendanceData = [
-  { day: "Mon", present: 312, absent: 38 },
-  { day: "Tue", present: 325, absent: 25 },
-  { day: "Wed", present: 298, absent: 52 },
-  { day: "Thu", present: 340, absent: 10 },
-  { day: "Fri", present: 315, absent: 35 },
-  { day: "Sat", present: 330, absent: 20 },
-];
+  { day: "Mon", absent: 3 }, { day: "Tue", absent: 2 }, { day: "Wed", absent: 4 },
+  { day: "Thu", absent: 1 }, { day: "Fri", absent: 3 }, { day: "Sat", absent: 2 },
+].map(d => ({ ...d, present: students.length - d.absent }));
 
 const monthlyTrend = [
   { month: "Mar", rate: 86 }, { month: "Apr", rate: 89 }, { month: "May", rate: 84 },
@@ -607,20 +662,20 @@ const announcements = [
 ];
 
 const classesData = [
-  { id: 1, name: "Takhti", teacher: "Ustad Bilal Khan", students: 28, shift: "Morning", room: "Room 1" },
-  { id: 2, name: "Qaida 1", teacher: "Ustad Bilal Khan", students: 38, shift: "Morning", room: "Room 2" },
-  { id: 3, name: "Qaida 2", teacher: "Ustad Bilal Khan", students: 35, shift: "Afternoon", room: "Room 2" },
-  { id: 4, name: "Amma", teacher: "Maulana Zubair", students: 52, shift: "Morning", room: "Hall A" },
-  { id: 5, name: "Quran Para 1–3", teacher: "Qari Saeed Ahmed", students: 42, shift: "Morning", room: "Hall B" },
-  { id: 6, name: "Quran Para 4–10", teacher: "Qari Saeed Ahmed", students: 45, shift: "Afternoon", room: "Hall B" },
-  { id: 7, name: "Quran Para 11–20", teacher: "Qari Noman", students: 38, shift: "Evening", room: "Hall A" },
-  { id: 8, name: "Quran Para 21–30", teacher: "Qari Noman", students: 30, shift: "Evening", room: "Room 3" },
-  { id: 9, name: "High Class 1", teacher: "Hafiz Tariq", students: 24, shift: "Evening", room: "Library" },
-  { id: 10, name: "High Class 2", teacher: "Hafiz Tariq", students: 16, shift: "Evening", room: "Library" },
-];
+  { id: 1, name: "Takhti", teacher: "Ustad Bilal Khan", shift: "Morning", room: "Room 1" },
+  { id: 2, name: "Qaida 1", teacher: "Ustad Bilal Khan", shift: "Morning", room: "Room 2" },
+  { id: 3, name: "Qaida 2", teacher: "Ustad Bilal Khan", shift: "Afternoon", room: "Room 2" },
+  { id: 4, name: "Amma", teacher: "Maulana Zubair Hussain", shift: "Morning", room: "Hall A" },
+  { id: 5, name: "Quran Para 1–3", teacher: "Qari Saeed Ahmed", shift: "Afternoon", room: "Hall B" },
+  { id: 6, name: "Quran Para 4–10", teacher: "Qari Saeed Ahmed", shift: "Morning", room: "Hall B" },
+  { id: 7, name: "Quran Para 11–20", teacher: "Qari Noman Farooqi", shift: "Evening", room: "Hall A" },
+  { id: 8, name: "Quran Para 21–30", teacher: "Qari Noman Farooqi", shift: "Evening", room: "Room 3" },
+  { id: 9, name: "High Class 1", teacher: "Hafiz Tariq Mehmood", shift: "Evening", room: "Library" },
+  { id: 10, name: "High Class 2", teacher: "Hafiz Tariq Mehmood", shift: "Evening", room: "Library" },
+].map(c => ({ ...c, students: students.filter(st => st.class === c.name).length }));
 
 const homeworkList = [
-  { id: 1, title: "Surah Al-Baqarah – Verses 1–10", class: "Para 4–10", teacher: "Qari Saeed Ahmed", due: "Tomorrow", status: "pending", desc: "Read and memorize verses 1 to 10 with proper tajweed. Practice at least 3 times before submission.", submitted: 34, total: 42 },
+  { id: 1, title: "Surah Al-Baqarah – Verses 1–10", class: "Quran Para 4–10", teacher: "Qari Saeed Ahmed", due: "Tomorrow", status: "pending", desc: "Read and memorize verses 1 to 10 with proper tajweed. Practice at least 3 times before submission.", submitted: 34, total: 42 },
   { id: 2, title: "Tajweed Rules – Ikhfa & Idgham", class: "Amma", teacher: "Maulana Zubair", due: "Today", status: "submitted", desc: "Complete the worksheet on Ikhfa rules. Write 5 examples for each rule.", submitted: 48, total: 52 },
   { id: 3, title: "Arabic Vocabulary – Chapter 5", class: "High Class 1", teacher: "Hafiz Tariq", due: "3 Aug", status: "graded", grade: "A", desc: "Learn all 30 words from Chapter 5. Write each word 5 times.", submitted: 22, total: 24 },
   { id: 4, title: "Qaida Practice Sheet", class: "Qaida 1", teacher: "Ustad Bilal", due: "5 Aug", status: "pending", desc: "Complete all exercises on pages 12–15 of the Qaida book.", submitted: 20, total: 38 },
@@ -634,188 +689,99 @@ const notifications = [
   { id: 5, type: "announcement", text: "New announcement: Eid Holiday Notice", time: "3 days ago", icon: Bell, color: "text-primary" },
 ];
 
-// ─── Question-Wise Progress Dataset (Generated by Admin & Principal) ─────────
-export interface QuestionProgressItem {
-  id: number;
-  code: string;
-  title: string;
-  category: string;
-  classLevel: string;
-  weightage: number;
-  passRate: number;
-  difficulty: "Easy" | "Medium" | "Hard";
-  status: "done" | "in_progress" | "pending";
-  completedDate?: string;
-  verifiedBy: string;
+// ─── Academic Calendar Dataset ───────────────────────────────────────────────
+export interface CustomEventCategory {
+  id: string;
+  name: string;
+  nameGu: string;
+  isHoliday: boolean;
+  colorId: string;
+  badgeColor: string;
+  colorDot: string;
+  isDefault?: boolean;
 }
 
-const initialQuestionProgressData: QuestionProgressItem[] = [
+export const categoryColorPalettes = [
+  { id: "rose", name: "Red / Rose", badge: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800", dot: "bg-rose-500" },
+  { id: "amber", name: "Amber / Gold", badge: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800", dot: "bg-amber-500" },
+  { id: "emerald", name: "Emerald Green", badge: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800", dot: "bg-emerald-500" },
+  { id: "blue", name: "Royal Blue", badge: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800", dot: "bg-blue-500" },
+  { id: "purple", name: "Purple / Violet", badge: "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-800", dot: "bg-purple-500" },
+  { id: "teal", name: "Teal / Cyan", badge: "bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/40 dark:text-teal-300 dark:border-teal-800", dot: "bg-teal-500" },
+  { id: "orange", name: "Orange / Sunset", badge: "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/40 dark:text-orange-300 dark:border-orange-800", dot: "bg-orange-500" },
+  { id: "indigo", name: "Indigo / Navy", badge: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800", dot: "bg-indigo-500" },
+];
+
+export const initialCalendarCategories: CustomEventCategory[] = [
   {
-    id: 1,
-    code: "Q-101",
-    title: "Arabic Single & Compound Letters Recognition (Huroof-e-Mufradat & Murakkabat)",
-    category: "Tajweed & Makharij",
-    classLevel: "Takhti",
-    weightage: 10,
-    passRate: 96,
-    difficulty: "Easy",
-    status: "done",
-    completedDate: "02 Aug 2026",
-    verifiedBy: "Principal Maulana Zubair",
+    id: "cat_holidays",
+    name: "General Holidays",
+    nameGu: "સામાન્ય રજાઓ",
+    isHoliday: true,
+    colorId: "rose",
+    badgeColor: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800",
+    colorDot: "bg-rose-500",
+    isDefault: true,
   },
   {
-    id: 2,
-    code: "Q-102",
-    title: "Makharij of Throat Letters (Halqi: ء ه ع ح غ خ) with Vocal Practice",
-    category: "Tajweed & Makharij",
-    classLevel: "Takhti",
-    weightage: 10,
-    passRate: 91,
-    difficulty: "Medium",
-    status: "done",
-    completedDate: "05 Aug 2026",
-    verifiedBy: "Principal Maulana Zubair",
+    id: "cat_ramadan_eid",
+    name: "Ramadan & Eid Holidays",
+    nameGu: "રમઝાન અને ઈદની રજાઓ",
+    isHoliday: true,
+    colorId: "amber",
+    badgeColor: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800",
+    colorDot: "bg-amber-500",
+    isDefault: false,
   },
   {
-    id: 3,
-    code: "Q-103",
-    title: "Rules of Noon Sakin & Tanween – Izhar & Idgham with Practical Verses",
-    category: "Tajweed & Makharij",
-    classLevel: "Qaida 1",
-    weightage: 15,
-    passRate: 88,
-    difficulty: "Medium",
-    status: "done",
-    completedDate: "08 Aug 2026",
-    verifiedBy: "Mufti Salman (Administrator)",
+    id: "cat_exams",
+    name: "Exams",
+    nameGu: "પરીક્ષાઓ",
+    isHoliday: false,
+    colorId: "purple",
+    badgeColor: "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-800",
+    colorDot: "bg-purple-500",
+    isDefault: true,
   },
   {
-    id: 4,
-    code: "Q-104",
-    title: "Rules of Iqlab & Ikhfa with Sound Nasalization (Ghunnah)",
-    category: "Tajweed & Makharij",
-    classLevel: "Qaida 2",
-    weightage: 15,
-    passRate: 85,
-    difficulty: "Medium",
-    status: "done",
-    completedDate: "12 Aug 2026",
-    verifiedBy: "Principal Maulana Zubair",
+    id: "cat_islamic",
+    name: "Islamic Events",
+    nameGu: "ઇસ્લામિક કાર્યક્રમો",
+    isHoliday: false,
+    colorId: "emerald",
+    badgeColor: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800",
+    colorDot: "bg-emerald-500",
+    isDefault: true,
   },
   {
-    id: 5,
-    code: "Q-105",
-    title: "Surah Al-Fatiha Memorization & Word-by-Word Tajweed Verification",
-    category: "Hifz Recitation",
-    classLevel: "Amma",
-    weightage: 20,
-    passRate: 98,
-    difficulty: "Easy",
-    status: "done",
-    completedDate: "15 Aug 2026",
-    verifiedBy: "Mufti Salman (Administrator)",
+    id: "cat_madrasa",
+    name: "Madrasa Events",
+    nameGu: "મદરેસા કાર્યક્રમો",
+    isHoliday: false,
+    colorId: "blue",
+    badgeColor: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800",
+    colorDot: "bg-blue-500",
+    isDefault: true,
   },
   {
-    id: 6,
-    code: "Q-106",
-    title: "Surah An-Nas to Al-Fil (Last 10 Surahs) Fluent Memorization",
-    category: "Hifz Recitation",
-    classLevel: "Amma",
-    weightage: 20,
-    passRate: 89,
-    difficulty: "Medium",
-    status: "done",
-    completedDate: "18 Aug 2026",
-    verifiedBy: "Principal Maulana Zubair",
-  },
-  {
-    id: 7,
-    code: "Q-107",
-    title: "Essential Daily Sunnah Duas (Meals, Sleep, Awakening, Masjid Entry)",
-    category: "Islamic Duas & Sunnah",
-    classLevel: "Takhti",
-    weightage: 10,
-    passRate: 94,
-    difficulty: "Easy",
-    status: "done",
-    completedDate: "20 Aug 2026",
-    verifiedBy: "Mufti Salman (Administrator)",
-  },
-  {
-    id: 8,
-    code: "Q-108",
-    title: "Step-by-Step Practical Demonstration of Wudu (Faraidh & Sunan)",
-    category: "Fiqh & Deeniyat",
-    classLevel: "Qaida 1",
-    weightage: 15,
-    passRate: 92,
-    difficulty: "Medium",
-    status: "done",
-    completedDate: "22 Aug 2026",
-    verifiedBy: "Principal Maulana Zubair",
-  },
-  {
-    id: 9,
-    code: "Q-109",
-    title: "Demonstration of 5 Daily Prayers (Salah Movements & Rakat Count)",
-    category: "Fiqh & Deeniyat",
-    classLevel: "Qaida 2",
-    weightage: 15,
-    passRate: 86,
-    difficulty: "Medium",
-    status: "in_progress",
-    completedDate: "In Progress",
-    verifiedBy: "Supervised by Maulana Zubair",
-  },
-  {
-    id: 10,
-    code: "Q-110",
-    title: "Rules of Waqf (Stopping Signs) & Madd in Para 4–10 Recitation",
-    category: "Tajweed & Makharij",
-    classLevel: "Quran Para 4–10",
-    weightage: 15,
-    passRate: 79,
-    difficulty: "Hard",
-    status: "in_progress",
-    completedDate: "In Progress",
-    verifiedBy: "Supervised by Qari Saeed",
-  },
-  {
-    id: 11,
-    code: "Q-111",
-    title: "Basic Arabic Pronouns & Gender Vocabulary (Haza, Hazihi, Huwa, Hiya)",
-    category: "Arabic Grammar",
-    classLevel: "Qaida 2",
-    weightage: 10,
-    passRate: 82,
-    difficulty: "Medium",
-    status: "in_progress",
-    completedDate: "In Progress",
-    verifiedBy: "Assigned by Mufti Salman",
-  },
-  {
-    id: 12,
-    code: "Q-112",
-    title: "Ayat-ul-Kursi Memorization with Meaning & Virtues Overview",
-    category: "Hifz Recitation",
-    classLevel: "Quran Para 4–10",
-    weightage: 20,
-    passRate: 72,
-    difficulty: "Hard",
-    status: "pending",
-    completedDate: "Scheduled for Term 2",
-    verifiedBy: "Approved by Principal",
+    id: "cat_vacation",
+    name: "Vacation / Break",
+    nameGu: "વેકેશન / સત્ર વિરામ",
+    isHoliday: true,
+    colorId: "orange",
+    badgeColor: "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/40 dark:text-orange-300 dark:border-orange-800",
+    colorDot: "bg-orange-500",
+    isDefault: false,
   },
 ];
 
-// ─── Academic Calendar Dataset ───────────────────────────────────────────────
 export interface CalendarEvent {
   id: number;
   title: string;
   date: string;
   day: string;
   month: string;
-  category: "Exams" | "Islamic Events" | "Holidays" | "Madrasa Events";
+  category: string;
   description: string;
   location?: string;
   badgeColor: string;
@@ -883,7 +849,7 @@ const initialAcademicCalendarData: CalendarEvent[] = [
     day: "Tue",
     month: "October 2026",
     category: "Madrasa Events",
-    description: "Discussion on student question-wise progress, attendance, and quarterly marks.",
+    description: "Discussion on student progress, attendance, and quarterly marks.",
     location: "Admin Block",
     badgeColor: "bg-blue-50 text-blue-700 border-blue-200",
   },
@@ -993,17 +959,20 @@ export interface HifzDiaryEntry {
   sabakRating: HifzRating;
   sabakStars: number;
   sabakMistakes: number;
+  sabakMistakeNote?: string; // what the mistakes were, written by the teacher
   sabakAtkan: number;
   // Sabak Para (Recent Revision)
   sabkiPortion: string;
   sabkiRating: HifzRating;
   sabkiStars: number;
   sabkiMistakes: number;
+  sabkiMistakeNote?: string;
   // Daur (Old Revision)
   daurPortion: string;
   daurRating: HifzRating;
   daurStars: number;
   daurMistakes: number;
+  daurMistakeNote?: string;
   // Summary
   totalMistakes: number;
   dayRating: HifzRating;
@@ -1116,6 +1085,7 @@ const initialHifzKaifiyatData: StudentHifzKaifiyat[] = [
         sabkiRating: "Jayyid Jiddan",
         sabkiStars: 4,
         sabkiMistakes: 1,
+        sabkiMistakeNote: "Read zabar as zer in ayah 52 (Harakat mistake).",
         daurPortion: "Para 1 & 2 - 1 Full Para",
         daurRating: "Mumtaz",
         daurStars: 5,
@@ -1165,15 +1135,18 @@ const initialHifzKaifiyatData: StudentHifzKaifiyat[] = [
         sabakRating: "Jayyid Jiddan",
         sabakStars: 4,
         sabakMistakes: 1,
+        sabakMistakeNote: "Stopped at wrong place (Waqf) in ayah 78, repeated it correctly.",
         sabakAtkan: 2,
         sabkiPortion: "Para 5 (Wal Muhsanat) - 1st Half",
         sabkiRating: "Jayyid Jiddan",
         sabkiStars: 4,
         sabkiMistakes: 1,
+        sabkiMistakeNote: "Forgot ghunnah on noon mushaddad in ayah 70.",
         daurPortion: "Para 29 (Tabarak) - Full",
         daurRating: "Jayyid Jiddan",
         daurStars: 4,
         daurMistakes: 1,
+        daurMistakeNote: "Hesitated at start of Ruku 4 in Para 2.",
         totalMistakes: 3,
         dayRating: "Jayyid Jiddan",
         dayStars: 4,
@@ -1228,6 +1201,7 @@ const initialHifzKaifiyatData: StudentHifzKaifiyat[] = [
         daurRating: "Jayyid Jiddan",
         daurStars: 4,
         daurMistakes: 2,
+        daurMistakeNote: "Skipped one line in Surah An-Nisa ayah 135; mixed up similar ending (mutashabihat).",
         totalMistakes: 2,
         dayRating: "Mumtaz",
         dayStars: 5,
@@ -1563,10 +1537,10 @@ function SectionHeader({ title, action, onAction }: { title: string; action?: st
   );
 }
 
-function StatCard({ label, value, sub, icon: Icon, iconBg, trend }: { label: string; value: string; sub?: string; icon: React.ElementType; iconBg: string; trend?: string }) {
+function StatCard({ label, value, sub, icon: Icon, iconBg, trend, onClick }: { label: string; value: string; sub?: string; icon: React.ElementType; iconBg: string; trend?: string; onClick?: () => void }) {
   const { t } = useLanguage();
   return (
-    <div className="bg-card rounded-2xl p-4 shadow-sm border border-border">
+    <div onClick={onClick} className={`bg-card rounded-2xl p-4 shadow-sm border border-border ${onClick ? "cursor-pointer active:scale-[0.97] transition-transform" : ""}`}>
       <div className={`w-10 h-10 ${iconBg} rounded-2xl flex items-center justify-center mb-3`}>
         <Icon size={18} className="text-white" />
       </div>
@@ -1601,10 +1575,10 @@ function SearchBar({ placeholder, value, onChange }: { placeholder: string; valu
   );
 }
 
-function PrimaryBtn({ label, onClick, icon: Icon, loading, fullWidth = true }: { label: string; onClick?: () => void; icon?: React.ElementType; loading?: boolean; fullWidth?: boolean }) {
+function PrimaryBtn({ label, onClick, icon: Icon, loading, fullWidth = true, type = "button" }: { label: string; onClick?: () => void; icon?: React.ElementType; loading?: boolean; fullWidth?: boolean; type?: "button" | "submit" }) {
   const { t } = useLanguage();
   return (
-    <button onClick={onClick} className={`${fullWidth ? "w-full" : ""} bg-primary text-white rounded-2xl py-4 font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-transform shadow-lg shadow-primary/20`}>
+    <button type={type} onClick={onClick} className={`${fullWidth ? "w-full" : ""} bg-primary text-white rounded-2xl py-4 font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-transform shadow-lg shadow-primary/20`}>
       {loading ? <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }} className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full" /> : <>{Icon && <Icon size={18} />}{t(label)}</>}
     </button>
   );
@@ -1620,7 +1594,7 @@ function OutlineBtn({ label, onClick, icon: Icon }: { label: string; onClick?: (
 }
 
 type NavTarget = Screen;
-function AdminBottomNav({ active, onNav }: { active: string; onNav: (s: NavTarget) => void }) {
+function AdminBottomNav({ active, onNav, onMore }: { active: string; onNav: (s: NavTarget) => void; onMore?: () => void }) {
   const { t } = useLanguage();
   const items = [
     { icon: Home, label: t("navHome"), s: "admin_dashboard" as NavTarget },
@@ -1635,7 +1609,7 @@ function AdminBottomNav({ active, onNav }: { active: string; onNav: (s: NavTarge
         {items.map(({ icon: I, label, s }) => {
           const on = active === s;
           return (
-            <button key={s} onClick={() => onNav(s)} className="flex flex-col items-center gap-0.5 px-2 py-1">
+            <button key={s} onClick={() => s === "settings" && onMore ? onMore() : onNav(s)} className="flex flex-col items-center gap-0.5 px-2 py-1">
               <div className={`p-1.5 rounded-xl ${on ? "bg-primary" : ""}`}><I size={20} className={on ? "text-white" : "text-muted-foreground"} /></div>
               <span className={`text-[10px] font-medium ${on ? "text-primary" : "text-muted-foreground"}`}>{label}</span>
             </button>
@@ -1705,7 +1679,7 @@ function NavDrawer({ open, onClose, onNav, role }: { open: boolean; onClose: () 
     { label: language === "gu" ? "મુખ્ય" : "Main", items: [{ icon: Home, label: t("navHome"), s: "admin_dashboard" as Screen }, { icon: Bell, label: t("recentAnnouncements"), s: "announcements" as Screen }, { icon: Bell, label: t("pushNotifications"), s: "notifications" as Screen }] },
     { label: language === "gu" ? "સંચાલન" : "Management", items: [{ icon: Users, label: t("navStudents"), s: "student_list" as Screen }, { icon: GraduationCap, label: language === "gu" ? "શિક્ષકો" : "Teachers", s: "teacher_list" as Screen }, { icon: FileText, label: t("navFees"), s: "fee_dashboard" as Screen }, { icon: Grid, label: language === "gu" ? "વર્ગો" : "Classes", s: "class_management" as Screen }, { icon: Layers, label: language === "gu" ? "બેચ" : "Batches", s: "batch_management" as Screen }] },
     { label: language === "gu" ? "હાજરી" : "Attendance", items: [{ icon: CheckSquare, label: t("navAttendance"), s: "attendance_dashboard" as Screen }, { icon: QrCode, label: t("generateQR"), s: "qr_generator" as Screen }, { icon: Users, label: language === "gu" ? "વિદ્યાર્થી હાજરી" : "Student Attend.", s: "student_attendance" as Screen }] },
-    { label: language === "gu" ? "અભ્યાસ" : "Academics", items: [{ icon: Star, label: language === "gu" ? "હિફ્ઝ ૩-સત્ર કૈફિયત" : "Hifz 3-Term Kaifiyat", s: "hifz_kaifiyat" as Screen }, { icon: BookOpen, label: t("navQuran"), s: "quran_sabak_entry" as Screen }, { icon: Award, label: t("navExams"), s: "exam_dashboard" as Screen }, { icon: CheckSquare, label: language === "gu" ? "પ્રશ્નવાર પ્રગતિ" : "Question Progress", s: "question_progress" as Screen }, { icon: Calendar, label: language === "gu" ? "શૈક્ષણિક કેલેન્ડર" : "Academic Calendar", s: "academic_calendar" as Screen }, { icon: FileText, label: language === "gu" ? "માર્કશીટ" : "Marksheets", s: "marksheet" as Screen }, { icon: BookOpen, label: language === "gu" ? "વિષયો" : "Subjects", s: "subject_management" as Screen }, { icon: BookMarked, label: t("navLibrary"), s: "library_dashboard" as Screen }] },
+    { label: language === "gu" ? "અભ્યાસ" : "Academics", items: [{ icon: Star, label: language === "gu" ? "હિફ્ઝ ૩-સત્ર કૈફિયત" : "Hifz 3-Term Kaifiyat", s: "hifz_kaifiyat" as Screen }, { icon: BookOpen, label: t("navQuran"), s: "quran_sabak_entry" as Screen }, { icon: TrendingUp, label: language === "gu" ? "કુરાન પ્રગતિ અહેવાલ" : "Quran Progress Report", s: "admin_quran_progress" as Screen }, { icon: Award, label: t("navExams"), s: "exam_dashboard" as Screen }, { icon: Calendar, label: language === "gu" ? "શૈક્ષણિક કેલેન્ડર" : "Academic Calendar", s: "academic_calendar" as Screen }, { icon: FileText, label: language === "gu" ? "માર્કશીટ" : "Marksheets", s: "marksheet" as Screen }, { icon: BookOpen, label: language === "gu" ? "વિષયો" : "Subjects", s: "subject_management" as Screen }, { icon: BookMarked, label: t("navLibrary"), s: "library_dashboard" as Screen }] },
     { label: language === "gu" ? "વિશ્લેષણ" : "Insights", items: [{ icon: BarChart2, label: language === "gu" ? "અહેવાલો" : "Reports", s: "reports" as Screen }, { icon: Activity, label: language === "gu" ? "એનાલિટિક્સ" : "Analytics", s: "analytics" as Screen }] },
     { label: language === "gu" ? "સિસ્ટમ" : "System", items: [{ icon: Settings, label: t("schoolSettings" as any) || (language === "gu" ? "શાળા સેટિંગ્સ" : "School Settings"), s: "school_settings" as Screen }, { icon: User, label: t("editProfile"), s: "profile" as Screen }] },
   ];
@@ -1717,7 +1691,7 @@ function NavDrawer({ open, onClose, onNav, role }: { open: boolean; onClose: () 
           <div className="px-5 pt-8 pb-5 border-b border-sidebar-border">
             <div className="flex items-center gap-3 mb-5">
               <div className="w-10 h-10 bg-white/10 rounded-2xl flex items-center justify-center border border-white/20"><span className="text-2xl font-black text-accent" style={{ fontFamily: "Amiri, serif" }}>م</span></div>
-              <div className="flex-1"><p className="text-white font-bold text-sm">{t("appName")}</p><p className="text-white/40 text-[10px]">v2.0 · Supabase</p></div>
+              <div className="flex-1"><p className="text-white font-bold text-sm">{t("appName")}</p><p className="text-white/40 text-[10px]">v2.0</p></div>
               <button onClick={onClose} className="p-1.5 rounded-xl bg-white/10 active:scale-90"><X size={16} className="text-white/70" /></button>
             </div>
             <div className="flex items-center gap-3 bg-white/8 rounded-2xl p-3">
@@ -1871,10 +1845,6 @@ function WelcomeScreen({ onLogin, onRole }: { onLogin: () => void; onRole: (r: R
   const { t, language } = useLanguage();
   return (
     <div className="absolute inset-0 flex flex-col overflow-hidden bg-background">
-      {/* Top right language toggle on First Page */}
-      <div className="absolute top-10 right-4 z-30">
-        <LanguageToggle compact variant="glass" />
-      </div>
       <div className="bg-primary flex-[1.1] flex flex-col items-center justify-center relative overflow-hidden">
         <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 30% 40%, rgba(201,162,39,0.15) 0%, transparent 60%)" }} />
         <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.7 }} className="text-center px-8 z-10">
@@ -1882,13 +1852,13 @@ function WelcomeScreen({ onLogin, onRole }: { onLogin: () => void; onRole: (r: R
             <span className="text-4xl font-black text-accent" style={{ fontFamily: "Amiri, serif" }}>م</span>
           </div>
           <h1 className="text-3xl font-bold text-white mb-2">{t("appName")}</h1>
-          <p className="text-white/60 text-sm leading-relaxed max-w-[260px] mx-auto">
-            {language === "gu" ? "આધુનિક શિક્ષણ માટે પ્રીમિયમ ઇસ્લામિક મદરેસા મેનેજમેન્ટ" : "Premium Islamic Madrasa Management for modern education"}
+          <p className="text-white/60 text-sm leading-relaxed max-w-[260px] mx-auto font-medium">
+            {language === "gu" ? "મક્તબ મેનેજમેન્ટ સિસ્ટમ" : "Maktab Management System"}
           </p>
         </motion.div>
-        <div className="absolute bottom-0 left-0 right-0 h-16 bg-background rounded-t-[2.5rem]" />
+        <div className="absolute bottom-0 left-0 right-0 h-7 bg-background rounded-t-[2.5rem]" />
       </div>
-      <div className="bg-background px-5 pt-3 pb-8 space-y-3">
+      <div className="bg-background px-5 pt-1 pb-8 space-y-3">
         {/* Prominent Language Switcher Bar on First Page */}
         <div className="flex items-center justify-between px-1 mb-2">
           <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">{t("chooseRole")}</p>
@@ -1898,7 +1868,7 @@ function WelcomeScreen({ onLogin, onRole }: { onLogin: () => void; onRole: (r: R
           {[
             { role: "admin" as Role, label: t("adminRole"), icon: Shield, bg: "bg-primary", fg: "text-white" },
             { role: "principal" as Role, label: t("principalRole"), icon: Star, bg: "bg-accent", fg: "text-foreground" },
-            { role: "teacher" as Role, label: t("teacherRole"), icon: GraduationCap, bg: "bg-secondary", fg: "text-primary" },
+            { role: "teacher" as Role, label: t("teacherRole"), icon: GraduationCap, bg: "bg-secondary", fg: "text-primary dark:text-emerald-300" },
             { role: "parent" as Role, label: t("parentRole"), icon: User, bg: "bg-muted", fg: "text-foreground" },
           ].map(({ role, label, icon: Icon, bg, fg }) => (
             <motion.button key={role} whileTap={{ scale: 0.95 }} onClick={() => { onRole(role); onLogin(); }} className={`${bg} ${fg} rounded-2xl p-4 flex flex-col items-center gap-2 font-semibold text-sm shadow-sm`}>
@@ -1918,6 +1888,14 @@ function LoginScreen({ role, onSuccess, onBack, onForgot }: { role: Role; onSucc
   const [pass, setPass] = useState("");
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const signIn = () => {
+    if (phone.replace(/\D/g, "").length < 10) return setError(language === "gu" ? "કૃપા કરીને ૧૦ અંકનો મોબાઇલ નંબર દાખલ કરો" : "Please enter your 10-digit mobile number.");
+    if (pass.length < 4) return setError(language === "gu" ? "કૃપા કરીને તમારો પાસવર્ડ દાખલ કરો" : "Please enter your password.");
+    setError("");
+    setLoading(true);
+    setTimeout(() => { setLoading(false); onSuccess(); }, 1200);
+  };
   const rl: Record<string, string> = {
     admin: t("adminRole"),
     principal: t("principalRole"),
@@ -1941,7 +1919,7 @@ function LoginScreen({ role, onSuccess, onBack, onForgot }: { role: Role; onSucc
           <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">{t("phoneNumber")}</label>
           <div className="bg-input-background rounded-2xl px-4 py-3.5 flex items-center gap-3 border border-transparent focus-within:border-primary/30 transition-colors">
             <Phone size={17} className="text-muted-foreground flex-shrink-0" />
-            <input value={phone} onChange={e => setPhone(e.target.value)} placeholder="+91 98765 00000" className="flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground" />
+            <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+91 98765 00000" className="flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground" />
           </div>
         </div>
         <div>
@@ -1953,14 +1931,11 @@ function LoginScreen({ role, onSuccess, onBack, onForgot }: { role: Role; onSucc
           </div>
         </div>
         <div className="flex justify-end"><button onClick={onForgot} className="text-xs text-primary font-semibold py-1">{t("forgotPassword")}</button></div>
-        <PrimaryBtn label={loading ? t("signingIn") : t("signIn")} onClick={() => { setLoading(true); setTimeout(() => { setLoading(false); onSuccess(); }, 1200); }} loading={loading} icon={ArrowRight} />
-        <div className="flex items-center gap-3 py-1"><div className="flex-1 h-px bg-border" /><span className="text-xs text-muted-foreground">{language === "gu" ? "અથવા" : "or"}</span><div className="flex-1 h-px bg-border" /></div>
-        <button className="w-full border border-border bg-card rounded-2xl py-3.5 text-sm font-semibold text-foreground flex items-center justify-center gap-2">
-          <Scan size={17} className="text-primary" />{language === "gu" ? "લૉગિન કરવા માટે QR સ્કેન કરો" : "Scan QR to Login"}
-        </button>
+        {error && <p className="text-xs text-red-600 font-semibold">{error}</p>}
+        <PrimaryBtn label={loading ? t("signingIn") : t("signIn")} onClick={signIn} loading={loading} icon={ArrowRight} />
         <div className="bg-secondary rounded-2xl p-3 flex items-center gap-3 mt-2">
           <Shield size={15} className="text-primary flex-shrink-0" />
-          <p className="text-xs text-primary font-medium">{language === "gu" ? "તમારો ડેટા Supabase Auth સાથે એન્ક્રિપ્ટેડ અને સુરક્ષિત છે" : "Your data is encrypted & secured with Supabase Auth"}</p>
+          <p className="text-xs text-primary font-medium">{language === "gu" ? "તમારો ડેટા એન્ક્રિપ્ટેડ અને સુરક્ષિત છે" : "Your data is encrypted & secured"}</p>
         </div>
       </div>
     </div>
@@ -1984,7 +1959,7 @@ function ForgotPasswordScreen({ onBack, onNext }: { onBack: () => void; onNext: 
           <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">Phone Number</label>
           <div className="bg-input-background rounded-2xl px-4 py-3.5 flex items-center gap-3">
             <Phone size={17} className="text-muted-foreground" />
-            <input value={phone} onChange={e => setPhone(e.target.value)} placeholder="+91 98765 00000" className="flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground" />
+            <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+91 98765 00000" className="flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground" />
           </div>
         </div>
         {sent && (
@@ -2029,7 +2004,7 @@ function OTPScreen({ onBack, onSuccess }: { onBack: () => void; onSuccess: () =>
           ))}
         </div>
         <div className="text-center">
-          {timer > 0 ? <p className="text-sm text-muted-foreground">Resend in <span className="font-bold text-foreground">{timer}s</span></p> : <button className="text-sm text-primary font-semibold">Resend OTP</button>}
+          {timer > 0 ? <p className="text-sm text-muted-foreground">Resend in <span className="font-bold text-foreground">{timer}s</span></p> : <button onClick={() => { setTimer(30); setOtp(["", "", "", "", "", ""]); refs.current[0]?.focus(); }} className="text-sm text-primary font-semibold">Resend OTP</button>}
         </div>
         <PrimaryBtn label="Verify & Continue" loading={loading} onClick={() => { if (filled) { setLoading(true); setTimeout(onSuccess, 1000); } }} />
       </div>
@@ -2051,10 +2026,15 @@ function ResetSuccessScreen({ onDone }: { onDone: () => void }) {
 
 // ─── ADMIN SCREENS ──────────────────────────────────────────────────────────
 
-function AdminDashboard({ onNav, onDrawer }: { onNav: (s: Screen) => void; onDrawer: () => void }) {
+function AdminDashboard({ onNav, onDrawer, onOpenStudent }: { onNav: (s: Screen) => void; onDrawer: () => void; onOpenStudent: (id: number) => void }) {
+  const { records } = useAttendance();
+  const todayDay = records[APP_TODAY] ?? {};
+  const todayPresent = students.filter(st => todayDay[st.id] && todayDay[st.id].status !== "Absent").length;
+  const todayAbsent = students.filter(st => todayDay[st.id]?.status === "Absent").length;
+  const todayLate = students.filter(st => todayDay[st.id]?.status === "Late").length;
+  const todayRate = todayPresent + todayAbsent ? Math.round((todayPresent / (todayPresent + todayAbsent)) * 100) : 0;
   const { t, language } = useLanguage();
   const quickActions = [
-    { label: language === "gu" ? "પ્રશ્નવાર પ્રગતિ" : "Question Prog.", icon: CheckCircle, s: "question_progress" as Screen, c: "bg-teal-50 text-teal-700" },
     { label: language === "gu" ? "કેલેન્ડર" : "Calendar", icon: Calendar, s: "academic_calendar" as Screen, c: "bg-blue-50 text-blue-700" },
     { label: language === "gu" ? "QR હાજરી" : "QR Attend.", icon: QrCode, s: "qr_generator" as Screen, c: "bg-primary/10 text-primary" },
     { label: t("addStudent"), icon: UserPlus, s: "add_student" as Screen, c: "bg-amber-50 text-amber-700" },
@@ -2084,10 +2064,10 @@ function AdminDashboard({ onNav, onDrawer }: { onNav: (s: Screen) => void; onDra
             </span>
           </div>
           <h2 className="text-white text-xl font-bold">Mufti Salman</h2>
-          <p className="text-white/40 text-xs mt-0.5">{language === "gu" ? "સોમવાર, 4 ઓગસ્ટ 2026 · સવારની શિફ્ટ સક્રિય" : "Monday, 4 August 2026 · Morning Shift Active"}</p>
+          <p className="text-white/40 text-xs mt-0.5">{language === "gu" ? "મંગળવાર, 4 ઓગસ્ટ 2026 · સવારની શિફ્ટ સક્રિય" : "Tuesday, 4 August 2026 · Morning Shift Active"}</p>
         </div>
         <div className="grid grid-cols-3 gap-2">
-          {[["348", t("navStudents"), Users], ["10", language === "gu" ? "શિક્ષકો" : "Teachers", GraduationCap], ["89.7%", t("navAttendance"), CheckSquare]].map(([v, l, Icon]) => (
+          {[[String(students.length), t("navStudents"), Users], [String(teachers.length), language === "gu" ? "શિક્ષકો" : "Teachers", GraduationCap], [`${todayRate}%`, t("navAttendance"), CheckSquare]].map(([v, l, Icon]) => (
             <div key={l as string} className="bg-white/10 rounded-2xl p-3 text-center border border-white/10">
               <p className="text-white text-xl font-bold">{v as string}</p>
               <p className="text-white/50 text-[10px]">{l as string}</p>
@@ -2130,8 +2110,8 @@ function AdminDashboard({ onNav, onDrawer }: { onNav: (s: Screen) => void; onDra
         </div>
         {/* Stats Grid */}
         <div className="grid grid-cols-2 gap-3">
-          <StatCard label="Present Today" value="312" sub="89.7% rate" icon={CheckCircle} iconBg="bg-emerald-600" trend="↑ 2% vs yesterday" />
-          <StatCard label="Absent Today" value="36" sub="Needs follow-up" icon={XCircle} iconBg="bg-red-500" />
+          <StatCard label="Present Today" value={String(todayPresent)} sub={`${todayRate}% rate${todayLate ? ` · ${todayLate} late` : ""}`} icon={CheckCircle} iconBg="bg-emerald-600" trend="↑ 2% vs yesterday" onClick={() => onNav("attendance_list_present")} />
+          <StatCard label="Absent Today" value={String(todayAbsent)} sub="Needs follow-up" icon={XCircle} iconBg="bg-red-500" onClick={() => onNav("attendance_list_absent")} />
         </div>
         {/* Announcements */}
         <div>
@@ -2154,7 +2134,7 @@ function AdminDashboard({ onNav, onDrawer }: { onNav: (s: Screen) => void; onDra
         <div>
           <SectionHeader title="Students" action="View all" onAction={() => onNav("student_list")} />
           {students.slice(0, 3).map(s => (
-            <div key={s.id} onClick={() => onNav("student_profile")} className="bg-card rounded-2xl px-4 py-3 shadow-sm border border-border flex items-center gap-3 mb-2 active:scale-[0.98] transition-transform">
+            <div key={s.id} onClick={() => onOpenStudent(s.id)} className="bg-card rounded-2xl px-4 py-3 shadow-sm border border-border flex items-center gap-3 mb-2 active:scale-[0.98] transition-transform">
               <Avatar initials={s.photo} />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-foreground truncate">{s.name}</p>
@@ -2168,18 +2148,24 @@ function AdminDashboard({ onNav, onDrawer }: { onNav: (s: Screen) => void; onDra
           ))}
         </div>
       </div>
-      <AdminBottomNav active="admin_dashboard" onNav={onNav} />
+      <AdminBottomNav active="admin_dashboard" onNav={onNav} onMore={onDrawer} />
     </div>
   );
 }
 
-function StudentListScreen({ onNav, onBack }: { onNav: (s: Screen) => void; onBack: () => void }) {
+function StudentListScreen({ onNav, onBack, onOpenStudent, initialClass = "All" }: { onNav: (s: Screen) => void; onBack: () => void; onOpenStudent: (id: number) => void; initialClass?: string }) {
   const [search, setSearch] = useState("");
-  const [cls, setCls] = useState("All");
+  const [cls, setCls] = useState(initialClass);
   const [view, setView] = useState<"list" | "grid">("list");
   const [loading, setLoading] = useState(false);
-  const filtered = students.filter(s => (cls === "All" || s.class === cls) && (s.name.toLowerCase().includes(search.toLowerCase()) || s.roll.includes(search)));
-  const clsOptions = ["All", "Takhti", "Qaida 1", "Qaida 2", "Amma", "Para 1–3"];
+  const [shift, setShift] = useState("All");
+  const shiftOf = (s: typeof students[number]) => classesData.find(c => c.name === s.class)?.shift ?? s.shift;
+  const filtered = students.filter(s => (shift === "All" || shiftOf(s) === shift) && (cls === "All" || s.class === cls) && (s.name.toLowerCase().includes(search.toLowerCase()) || s.roll.includes(search)));
+  const clsOptions = ["All", ...classesData.filter(c => shift === "All" || c.shift === shift).map(c => c.name)];
+  const changeShift = (s: string) => {
+    setShift(s);
+    if (s !== "All" && cls !== "All" && classesData.find(c => c.name === cls)?.shift !== s) setCls("All");
+  };
 
   if (loading) return <SkeletonListScreen onBack={onBack} title="Students" />;
 
@@ -2193,17 +2179,22 @@ function StudentListScreen({ onNav, onBack }: { onNav: (s: Screen) => void; onBa
       } />
       <div className="px-4 py-3 space-y-3 flex-shrink-0">
         <SearchBar placeholder="Search by name or roll no..." value={search} onChange={setSearch} />
+        <div className="flex gap-2">
+          {["All", "Morning", "Afternoon", "Evening"].map(s => (
+            <button key={s} onClick={() => changeShift(s)} className={`flex-1 py-2 rounded-xl text-xs font-semibold transition-colors ${shift === s ? "bg-primary text-white" : "bg-card border border-border text-muted-foreground"}`}>{s}</button>
+          ))}
+        </div>
         <div className="flex gap-2 overflow-x-auto pb-1">
           {clsOptions.map(c => <Chip key={c} label={c} active={cls === c} onClick={() => setCls(c)} />)}
         </div>
       </div>
       <div className="flex-1 overflow-y-auto px-4 pb-4">
-        <p className="text-xs text-muted-foreground font-medium mb-3">{filtered.length} students found</p>
-        {filtered.length === 0 ? <EmptyState icon={Users} title="No students found" desc="Try adjusting your search or filters" action="Clear Filters" onAction={() => { setSearch(""); setCls("All"); }} /> : (
+        <p className="text-xs text-muted-foreground font-medium mb-3">{filtered.length} {filtered.length === 1 ? "student" : "students"} found</p>
+        {filtered.length === 0 ? <EmptyState icon={Users} title="No students found" desc="Try adjusting your search or filters" action="Clear Filters" onAction={() => { setSearch(""); setCls("All"); setShift("All"); }} /> : (
           view === "list" ? (
             <div className="space-y-2">
               {filtered.map((s, i) => (
-                <motion.div key={s.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }} onClick={() => onNav("student_profile")} className="bg-card rounded-2xl p-4 shadow-sm border border-border flex items-center gap-3 active:scale-[0.98] transition-transform">
+                <motion.div key={s.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }} onClick={() => onOpenStudent(s.id)} className="bg-card rounded-2xl p-4 shadow-sm border border-border flex items-center gap-3 active:scale-[0.98] transition-transform">
                   <Avatar initials={s.photo} size="lg" />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2"><p className="font-semibold text-foreground">{s.name}</p>{s.status === "warning" && <AlertTriangle size={12} className="text-amber-500" />}</div>
@@ -2220,7 +2211,7 @@ function StudentListScreen({ onNav, onBack }: { onNav: (s: Screen) => void; onBa
           ) : (
             <div className="grid grid-cols-2 gap-3">
               {filtered.map((s, i) => (
-                <motion.div key={s.id} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.04 }} onClick={() => onNav("student_profile")} className="bg-card rounded-2xl p-4 shadow-sm border border-border text-center active:scale-95 transition-transform">
+                <motion.div key={s.id} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.04 }} onClick={() => onOpenStudent(s.id)} className="bg-card rounded-2xl p-4 shadow-sm border border-border text-center active:scale-95 transition-transform">
                   <Avatar initials={s.photo} size="lg" bg={i % 2 === 0 ? "primary" : "accent"} />
                   <p className="font-semibold text-foreground text-sm mt-2">{s.name.split(" ")[0]}</p>
                   <p className="text-[10px] text-muted-foreground">{s.class}</p>
@@ -2239,28 +2230,58 @@ function StudentListScreen({ onNav, onBack }: { onNav: (s: Screen) => void; onBa
   );
 }
 
-function AddStudentScreen({ onBack }: { onBack: () => void }) {
+function AddStudentScreen({ onBack, student }: { onBack: () => void; student?: typeof students[number] }) {
+  const editing = !!student;
   const [step, setStep] = useState(1);
-  const [shift, setShift] = useState("Morning");
-  const [cls, setCls] = useState("");
+  const [photo, setPhoto] = useState<string | null>(null);
+  const emptyForm = { name: "", dob: "", guardian: "", phone: "", address: "", fee: "", admission: "" };
+  const [form, setForm] = useState(student
+    ? { ...emptyForm, name: student.name, guardian: student.guardian, phone: student.phone, fee: student.fee.replace(/[^0-9]/g, "") }
+    : emptyForm);
+  const [shift, setShift] = useState(student?.shift ?? "Morning");
+  const [cls, setCls] = useState(student?.class ?? "");
+  const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm(f => ({ ...f, [k]: e.target.value }));
+  const shiftClasses = classesData.filter(c => c.shift === shift).map(c => c.name);
+
+  const next = () => {
+    if (step === 1 && (!form.name.trim() || !form.guardian.trim() || form.phone.replace(/\D/g, "").length < 10))
+      return setError("Please enter the student's name, guardian name and a 10-digit phone number.");
+    if (step === 2 && !cls) return setError("Please select a class.");
+    setError("");
+    if (step < 3) setStep(s => s + 1); else setSuccess(true);
+  };
 
   if (success) return (
     <div className="absolute inset-0 flex flex-col items-center justify-center bg-background px-6 text-center">
       <motion.div initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring" }} className="flex flex-col items-center gap-5">
         <div className="w-24 h-24 bg-primary rounded-full flex items-center justify-center shadow-2xl shadow-primary/30"><CheckCircle size={52} className="text-white" /></div>
-        <div><h2 className="text-2xl font-bold text-foreground mb-2">Student Registered!</h2><p className="text-muted-foreground text-sm">Ahmed Bilal has been successfully enrolled. Login credentials sent to guardian's phone.</p></div>
+        <div>
+          <h2 className="text-2xl font-bold text-foreground mb-2">{editing ? "Student Updated!" : "Student Registered!"}</h2>
+          <p className="text-muted-foreground text-sm">{editing ? `${form.name}'s details have been saved.` : `${form.name} has been successfully enrolled. Login credentials sent to guardian's phone.`}</p>
+        </div>
         <div className="flex gap-3 w-full">
-          <OutlineBtn label="Add Another" onClick={onBack} />
+          {!editing && <OutlineBtn label="Add Another" onClick={() => { setForm(emptyForm); setCls(""); setPhoto(null); setStep(1); setSuccess(false); }} />}
           <button onClick={onBack} className="flex-1 bg-primary text-white rounded-2xl py-3.5 text-sm font-semibold">Done</button>
         </div>
       </motion.div>
     </div>
   );
 
+  const field = (label: string, key: keyof typeof form, placeholder: string, Icon: React.ElementType, type = "text") => (
+    <div key={key}>
+      <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">{label}</label>
+      <div className="bg-input-background rounded-2xl px-4 py-3.5 flex items-center gap-3">
+        <Icon size={16} className="text-muted-foreground" />
+        <input type={type} value={form[key]} onChange={set(key)} placeholder={placeholder} className="flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground min-w-0" />
+      </div>
+    </div>
+  );
+
   return (
     <div className="absolute inset-0 flex flex-col bg-background">
-      <AppBar title="Enroll New Student" onBack={onBack} />
+      <AppBar title={editing ? "Edit Student" : "Enroll New Student"} onBack={onBack} />
       <div className="px-4 pt-4 pb-2 flex-shrink-0">
         <div className="flex items-center gap-2 mb-4">
           {["Personal", "Academic", "Review"].map((l, i) => (
@@ -2276,81 +2297,65 @@ function AddStudentScreen({ onBack }: { onBack: () => void }) {
           {step === 1 && (
             <motion.div key="s1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-4">
               <h3 className="font-bold text-foreground text-base">Personal Information</h3>
-              <button className="w-full border-2 border-dashed border-border rounded-2xl py-10 flex flex-col items-center gap-2 text-muted-foreground active:bg-muted/50 transition-colors">
-                <Camera size={30} /><span className="text-sm font-medium">Upload Student Photo</span><span className="text-xs">Tap to choose from gallery</span>
-              </button>
-              {[["Full Name", "e.g. Ahmed Bilal", User], ["Date of Birth", "DD/MM/YYYY", Calendar], ["Guardian Name", "Father's / Guardian's Name", Users], ["Phone Number", "+91 98765 00000", Phone], ["Address", "Home address", Map]].map(([l, p, Icon]) => (
-                <div key={l as string}>
-                  <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">{l as string}</label>
-                  <div className="bg-input-background rounded-2xl px-4 py-3.5 flex items-center gap-3">
-                    {/* @ts-ignore */}
-                    <Icon size={16} className="text-muted-foreground" />
-                    <input placeholder={p as string} className="flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground" />
-                  </div>
-                </div>
-              ))}
+              <label className="w-full border-2 border-dashed border-border rounded-2xl py-6 flex flex-col items-center gap-2 text-muted-foreground active:bg-muted/50 transition-colors cursor-pointer">
+                {photo ? <img src={photo} alt="Student" className="w-20 h-20 rounded-2xl object-cover" /> : <Camera size={30} />}
+                <span className="text-sm font-medium">{photo ? "Change Photo" : "Upload Student Photo"}</span>
+                <span className="text-xs">Tap to choose from gallery</span>
+                <input type="file" accept="image/*" className="hidden" onChange={e => { const f = e.target.files?.[0]; if (f) setPhoto(URL.createObjectURL(f)); }} />
+              </label>
+              {field("Full Name", "name", "e.g. Ahmed Bilal", User)}
+              {field("Date of Birth", "dob", "DD/MM/YYYY", Calendar, "date")}
+              {field("Guardian Name", "guardian", "Father's / Guardian's Name", Users)}
+              {field("Phone Number", "phone", "+91 98765 00000", Phone, "tel")}
+              {field("Address", "address", "Home address", Map)}
             </motion.div>
           )}
           {step === 2 && (
             <motion.div key="s2" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-4">
               <h3 className="font-bold text-foreground text-base">Academic Information</h3>
               <div>
-                <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">Class / Level</label>
-                <div className="bg-input-background rounded-2xl px-4 py-3.5 flex items-center gap-3">
-                  <BookOpen size={16} className="text-muted-foreground" />
-                  <span className="text-sm text-muted-foreground flex-1">{cls || "Select Class"}</span>
-                  <ChevronDown size={16} className="text-muted-foreground" />
-                </div>
-                <div className="grid grid-cols-2 gap-2 mt-2">
-                  {["Takhti", "Qaida 1", "Qaida 2", "Amma"].map(c => <button key={c} onClick={() => setCls(c)} className={`py-2.5 rounded-xl text-xs font-semibold border transition-colors ${cls === c ? "bg-primary text-white border-primary" : "border-border text-muted-foreground bg-card"}`}>{c}</button>)}
-                </div>
-              </div>
-              <div>
                 <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">Shift</label>
                 <div className="flex gap-2">
-                  {["Morning", "Afternoon", "Evening"].map(s => <button key={s} onClick={() => setShift(s)} className={`flex-1 py-3 rounded-2xl text-xs font-semibold border transition-colors ${shift === s ? "bg-primary text-white border-primary" : "border-border text-muted-foreground bg-card"}`}>{s}</button>)}
+                  {["Morning", "Afternoon", "Evening"].map(s => <button key={s} onClick={() => { setShift(s); if (!classesData.some(c => c.name === cls && c.shift === s)) setCls(""); }} className={`flex-1 py-3 rounded-2xl text-xs font-semibold border transition-colors ${shift === s ? "bg-primary text-white border-primary" : "border-border text-muted-foreground bg-card"}`}>{s}</button>)}
                 </div>
               </div>
               <div>
-                <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">Monthly Fee (₹)</label>
-                <div className="bg-input-background rounded-2xl px-4 py-3.5 flex items-center gap-3">
-                  <span className="text-muted-foreground text-sm font-semibold">₹</span>
-                  <input placeholder="0" className="flex-1 bg-transparent outline-none text-sm text-foreground" />
+                <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">Class / Level ({shift})</label>
+                <div className="grid grid-cols-2 gap-2">
+                  {shiftClasses.map(c => <button key={c} onClick={() => setCls(c)} className={`py-2.5 rounded-xl text-xs font-semibold border transition-colors ${cls === c ? "bg-primary text-white border-primary" : "border-border text-muted-foreground bg-card"}`}>{c}</button>)}
                 </div>
               </div>
-              <div>
-                <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">Admission Date</label>
-                <div className="bg-input-background rounded-2xl px-4 py-3.5 flex items-center gap-3">
-                  <Calendar size={16} className="text-muted-foreground" />
-                  <input placeholder="DD/MM/YYYY" className="flex-1 bg-transparent outline-none text-sm text-foreground placeholder:text-muted-foreground" />
-                </div>
-              </div>
+              {field("Monthly Fee (₹)", "fee", "0", Wallet, "number")}
+              {field("Admission Date", "admission", "DD/MM/YYYY", Calendar, "date")}
             </motion.div>
           )}
           {step === 3 && (
             <motion.div key="s3" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-4">
               <h3 className="font-bold text-foreground text-base">Review & Confirm</h3>
               <div className="bg-card rounded-2xl border border-border overflow-hidden">
-                {[["Full Name", "Ahmed Bilal"], ["Roll No.", "MD-007 (Auto)"], ["Class", cls || "Quran Para 4–10"], ["Shift", shift], ["Guardian", "Muhammad Bilal"], ["Phone", "+91 98765 43210"], ["Monthly Fee", "₹1,200"], ["Admission", "04 Aug 2026"]].map(([k, v], i, arr) => (
+                {[["Full Name", form.name], ["Roll No.", student?.roll ?? `MD-${String(students.length + 1).padStart(3, "0")} (Auto)`], ["Class", cls], ["Shift", shift], ["Guardian", form.guardian], ["Phone", form.phone], ["Monthly Fee", form.fee ? `₹${Number(form.fee).toLocaleString("en-IN")}` : "-"], ["Admission", form.admission || "-"]].map(([k, v], i, arr) => (
                   <div key={k} className={`flex justify-between items-center px-4 py-3 ${i < arr.length - 1 ? "border-b border-border/50" : ""}`}>
                     <span className="text-xs text-muted-foreground font-medium">{k}</span>
-                    <span className="text-sm font-semibold text-foreground">{v}</span>
+                    <span className="text-sm font-semibold text-foreground text-right">{v}</span>
                   </div>
                 ))}
               </div>
-              <div className="bg-secondary rounded-2xl p-3.5 flex items-start gap-3">
-                <Info size={15} className="text-primary mt-0.5 flex-shrink-0" />
-                <p className="text-xs text-primary font-medium leading-relaxed">Login credentials & roll number will be sent via SMS to the guardian's registered phone number.</p>
-              </div>
+              {!editing && (
+                <div className="bg-secondary rounded-2xl p-3.5 flex items-start gap-3">
+                  <Info size={15} className="text-primary mt-0.5 flex-shrink-0" />
+                  <p className="text-xs text-primary font-medium leading-relaxed">Login credentials & roll number will be sent via SMS to the guardian's registered phone number.</p>
+                </div>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
+        {error && <p className="text-xs text-red-600 font-semibold">{error}</p>}
       </div>
       <div className="px-4 py-4 bg-card border-t border-border flex-shrink-0">
         <div className="flex gap-3">
-          {step > 1 && <OutlineBtn label="Back" onClick={() => setStep(s => s - 1)} />}
-          <button onClick={() => step < 3 ? setStep(s => s + 1) : setSuccess(true)} className="flex-1 bg-primary text-white rounded-2xl py-3.5 text-sm font-semibold">
-            {step === 3 ? "Register Student ✓" : "Continue →"}
+          {step > 1 && <OutlineBtn label="Back" onClick={() => { setError(""); setStep(s => s - 1); }} />}
+          <button onClick={next} className="flex-1 bg-primary text-white rounded-2xl py-3.5 text-sm font-semibold">
+            {step === 3 ? (editing ? "Save Changes ✓" : "Register Student ✓") : "Continue →"}
           </button>
         </div>
       </div>
@@ -2358,19 +2363,58 @@ function AddStudentScreen({ onBack }: { onBack: () => void }) {
   );
 }
 
-function StudentProfileScreen({ onBack, onNav }: { onBack: () => void; onNav: (s: Screen) => void }) {
-  const s = students[0];
-  const [tab, setTab] = useState<"overview" | "attendance" | "results" | "homework">("overview");
+function StudentProfileScreen({ onBack, onNav, studentId = 1, readOnly = false, feeRecords = feeRecordsData }: {
+  onBack: () => void;
+  onNav: (s: Screen) => void;
+  studentId?: number;
+  // Parent view: no editing, no staff actions
+  readOnly?: boolean;
+  feeRecords?: FeeRecord[];
+}) {
+  const { records } = useAttendance();
+  const s = students.find(st => st.id === studentId) ?? students[0];
+  const [tab, setTab] = useState<"overview" | "attendance" | "fee" | "results" | "homework">("overview");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [active, setActive] = useState(true);
+  const phoneDigits = s.phone.replace(/\s/g, "");
+  const currentFee = feeRecords.find(f => f.studentId === s.id && f.month === CURRENT_FEE_MONTH);
+  const julyFee = feeRecords.find(f => f.studentId === s.id && f.month === "July 2026");
+  const monthlyFee = currentFee?.amount ?? 0;
+  const feeHistory = [
+    { month: currentFee?.month ?? CURRENT_FEE_MONTH, status: currentFee?.status ?? "Pending", paidDate: currentFee?.paidDate ?? "-", receiptNo: currentFee?.receiptNo ?? "-" },
+    { month: "July 2026", status: julyFee?.status ?? "Paid", paidDate: julyFee?.paidDate ?? "05 Jul 2026", receiptNo: julyFee?.receiptNo ?? "REC-9812" },
+    { month: "June 2026", status: "Paid", paidDate: "04 Jun 2026", receiptNo: "REC-9701" },
+    { month: "May 2026", status: "Paid", paidDate: "08 May 2026", receiptNo: "REC-9588" },
+    { month: "April 2026", status: "Paid", paidDate: "03 Apr 2026", receiptNo: "REC-9466" },
+  ];
+  const paidTotal = feeHistory.filter(f => f.status === "Paid").length * monthlyFee;
+  const dueTotal = feeHistory.filter(f => f.status !== "Paid").length * monthlyFee;
   return (
     <div className="absolute inset-0 flex flex-col bg-background">
       <div className="bg-primary px-4 pt-2 pb-8 flex-shrink-0">
         <div className="flex items-center justify-between mb-4">
           <button onClick={onBack} className="p-2 rounded-full bg-white/10 active:scale-90"><ChevronLeft size={20} className="text-white" /></button>
-          <span className="text-white font-semibold">Student Profile</span>
-          <div className="flex gap-2">
-            <button onClick={() => onNav("edit_student")} className="p-2 rounded-full bg-white/10"><Edit2 size={17} className="text-white" /></button>
-            <button className="p-2 rounded-full bg-white/10"><MoreVertical size={17} className="text-white" /></button>
-          </div>
+          <span className="text-white font-semibold">{readOnly ? "My Child's Profile" : "Student Profile"}</span>
+          {readOnly ? <div className="w-9" /> : (
+            <div className="flex gap-2 relative">
+              <button onClick={() => onNav("edit_student")} className="p-2 rounded-full bg-white/10"><Edit2 size={17} className="text-white" /></button>
+              <button onClick={() => setMenuOpen(o => !o)} className="p-2 rounded-full bg-white/10"><MoreVertical size={17} className="text-white" /></button>
+              {menuOpen && (
+                <div className="absolute right-0 top-11 z-30 bg-card border border-border rounded-2xl shadow-xl py-1.5 w-48 text-sm">
+                  {[
+                    { label: "Edit Details", icon: Edit2, act: () => onNav("edit_student") },
+                    { label: "Collect Fee", icon: Wallet, act: () => onNav("collect_fee") },
+                    { label: "Call Guardian", icon: Phone, act: () => { window.location.href = `tel:${phoneDigits}`; } },
+                    { label: active ? "Mark as Inactive" : "Mark as Active", icon: active ? XCircle : CheckCircle, act: () => setActive(a => !a) },
+                  ].map(m => (
+                    <button key={m.label} onClick={() => { setMenuOpen(false); m.act(); }} className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-foreground hover:bg-muted text-left">
+                      <m.icon size={15} className="text-muted-foreground" />{m.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
         <div className="flex items-center gap-4">
           <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center border-2 border-white/30"><span className="text-2xl font-bold text-white">{s.photo}</span></div>
@@ -2379,20 +2423,20 @@ function StudentProfileScreen({ onBack, onNav }: { onBack: () => void; onNav: (s
             <p className="text-white/60 text-xs">{s.roll} · {s.class}</p>
             <div className="flex items-center gap-2 mt-1.5">
               <span className="bg-white/15 text-white/80 text-[10px] font-semibold px-2 py-0.5 rounded-full">{s.shift} Shift</span>
-              <span className="bg-emerald-500/25 text-emerald-200 text-[10px] font-semibold px-2 py-0.5 rounded-full">Active</span>
+              <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${active ? "bg-emerald-500/25 text-emerald-200" : "bg-red-500/30 text-red-100"}`}>{active ? "Active" : "Inactive"}</span>
             </div>
           </div>
         </div>
       </div>
       <div className="flex gap-1 px-4 pt-4 flex-shrink-0">
-        {(["overview", "attendance", "results", "homework"] as const).map(t => (
-          <button key={t} onClick={() => setTab(t)} className={`flex-1 py-2 rounded-xl text-[11px] font-semibold capitalize transition-colors ${tab === t ? "bg-primary text-white" : "text-muted-foreground hover:bg-muted"}`}>{t}</button>
+        {(["overview", "attendance", "fee", "results", "homework"] as const).map(t => (
+          <button key={t} onClick={() => setTab(t)} className={`flex-1 py-2 px-1 rounded-xl text-[10px] font-semibold capitalize transition-colors ${tab === t ? "bg-primary text-white" : "text-muted-foreground hover:bg-muted"}`}>{t}</button>
         ))}
       </div>
       <div className="flex-1 overflow-y-auto px-4 pt-4 pb-4 space-y-3">
         {tab === "overview" && <>
           <div className="grid grid-cols-3 gap-2">
-            {[["Attend.", `${s.attendance}%`, s.attendance >= 90 ? "Excellent" : "Good"], ["Rank", "#4", "In class"], ["Status", "Active", "✓ Enrolled"]].map(([k, v, sub]) => (
+            {[["Attend.", `${attendanceRate(records, s.id)}%`, attendanceRate(records, s.id) >= 90 ? "Excellent" : attendanceRate(records, s.id) >= 75 ? "Good" : "Low"], ["Rank", "#4", "In class"], ["Status", "Active", "✓ Enrolled"]].map(([k, v, sub]) => (
               <div key={k} className="bg-card rounded-2xl p-3 text-center border border-border shadow-sm">
                 <p className="text-lg font-bold text-primary">{v}</p>
                 <p className="text-[10px] text-foreground font-semibold">{k}</p>
@@ -2402,17 +2446,19 @@ function StudentProfileScreen({ onBack, onNav }: { onBack: () => void; onNav: (s
           </div>
           <div className="bg-card rounded-2xl p-4 border border-border shadow-sm">
             <p className="font-semibold text-foreground text-sm mb-3">Guardian Information</p>
-            {[["Guardian", s.guardian], ["Phone", s.phone], ["Relation", "Father"], ["Monthly Fee", s.fee], ["Address", "House 42, Pocket A, Jamia Nagar, New Delhi"]].map(([k, v]) => (
+            {[["Guardian", s.guardian], ["Phone", s.phone], ["Relation", "Father"], ["Monthly Fee", s.fee], ["Address", "Near Gujarati Chowk, Anand, Gujarat"]].map(([k, v]) => (
               <div key={k} className="flex justify-between py-2 border-b border-border/50 last:border-0">
                 <span className="text-xs text-muted-foreground">{k}</span>
                 <span className="text-xs font-semibold text-foreground text-right max-w-[55%]">{v}</span>
               </div>
             ))}
           </div>
-          <div className="flex gap-2">
-            <button className="flex-1 bg-secondary text-primary rounded-2xl py-3 text-sm font-semibold flex items-center justify-center gap-2"><Phone size={15} />Call Guardian</button>
-            <button className="flex-1 border border-border bg-card rounded-2xl py-3 text-sm font-semibold flex items-center justify-center gap-2"><MessageCircle size={15} />Message</button>
-          </div>
+          {!readOnly && (
+            <div className="flex gap-2">
+              <a href={`tel:${phoneDigits}`} className="flex-1 bg-secondary text-primary rounded-2xl py-3 text-sm font-semibold flex items-center justify-center gap-2"><Phone size={15} />Call Guardian</a>
+              <a href={`sms:${phoneDigits}`} className="flex-1 border border-border bg-card rounded-2xl py-3 text-sm font-semibold flex items-center justify-center gap-2 text-foreground"><MessageCircle size={15} />Message</a>
+            </div>
+          )}
         </>}
         {tab === "attendance" && <>
           <div className="bg-card rounded-2xl p-4 border border-border shadow-sm">
@@ -2427,13 +2473,54 @@ function StudentProfileScreen({ onBack, onNav }: { onBack: () => void; onNav: (s
             </ResponsiveContainer>
           </div>
           <div className="space-y-2">
-            {["04 Aug – Present – Morning", "03 Aug – Present – Morning", "02 Aug – Absent – (Sick Leave)", "01 Aug – Present – Morning", "31 Jul – Present – Morning", "30 Jul – Late – Morning"].map((d, i) => (
+            {recentDays(records, s.id, 9).filter(d => !d.holiday && d.mark).map(d => `${fmtShortDate(d.date)} ${weekdayShort(d.date)} – ${d.mark!.status} – ${d.mark!.status === "Absent" ? `(${d.mark!.reason ?? "-"})` : d.mark!.time ?? ""}`).map((d, i) => (
               <div key={i} className="bg-card rounded-xl px-4 py-3 flex items-center gap-3 border border-border">
                 <div className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${d.includes("Absent") ? "bg-red-500" : d.includes("Late") ? "bg-amber-500" : "bg-emerald-500"}`} />
                 <span className="text-sm text-foreground flex-1">{d.split("–")[0].trim()}</span>
                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${d.includes("Absent") ? "bg-red-50 text-red-600" : d.includes("Late") ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700"}`}>
                   {d.includes("Absent") ? "Absent" : d.includes("Late") ? "Late" : "Present"}
                 </span>
+              </div>
+            ))}
+          </div>
+        </>}
+        {tab === "fee" && <>
+          <div className="grid grid-cols-3 gap-2">
+            {[["Monthly", `₹${monthlyFee.toLocaleString("en-IN")}`, "text-primary"], ["Paid", `₹${paidTotal.toLocaleString("en-IN")}`, "text-emerald-600"], ["Due", `₹${dueTotal.toLocaleString("en-IN")}`, dueTotal > 0 ? "text-rose-600" : "text-emerald-600"]].map(([k, v, color]) => (
+              <div key={k} className="bg-card rounded-2xl p-3 text-center border border-border shadow-sm">
+                <p className={`text-lg font-bold ${color}`}>{v}</p>
+                <p className="text-[10px] text-muted-foreground font-semibold">{k}</p>
+              </div>
+            ))}
+          </div>
+          <div className="bg-card rounded-2xl p-4 border border-border shadow-sm">
+            <div className="flex items-center justify-between mb-3">
+              <p className="font-semibold text-foreground text-sm">Current Month</p>
+              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${feeHistory[0].status === "Paid" ? "bg-emerald-50 text-emerald-700" : feeHistory[0].status === "Overdue" ? "bg-red-50 text-red-600" : "bg-amber-50 text-amber-700"}`}>{feeHistory[0].status}</span>
+            </div>
+            {[["Month", feeHistory[0].month], ["Amount", `₹${monthlyFee.toLocaleString("en-IN")}`], ["Due Date", "10 Aug 2026"], ["Paid On", feeHistory[0].paidDate], ["Receipt No.", feeHistory[0].receiptNo]].map(([k, v]) => (
+              <div key={k} className="flex justify-between py-2 border-b border-border/50 last:border-0">
+                <span className="text-xs text-muted-foreground">{k}</span>
+                <span className="text-xs font-semibold text-foreground">{v}</span>
+              </div>
+            ))}
+          </div>
+          {feeHistory[0].status !== "Paid" && (
+            <button onClick={() => onNav(readOnly ? "parent_fees" : "collect_fee")} className="w-full bg-primary text-white rounded-2xl py-3.5 text-sm font-semibold flex items-center justify-center gap-2 active:scale-[0.98]">
+              <Wallet size={16} /> {readOnly ? "Pay Fee" : "Collect Fee"}
+            </button>
+          )}
+          <p className="font-semibold text-foreground text-sm pt-1">Payment History</p>
+          <div className="space-y-2">
+            {feeHistory.slice(1).map(f => (
+              <div key={f.month} className="bg-card rounded-xl px-4 py-3 flex items-center gap-3 border border-border">
+                <div className="w-2.5 h-2.5 rounded-full flex-shrink-0 bg-emerald-500" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm text-foreground">{f.month}</p>
+                  <p className="text-[10px] text-muted-foreground">{f.receiptNo} · {f.paidDate}</p>
+                </div>
+                <span className="text-xs font-semibold text-foreground">₹{monthlyFee.toLocaleString("en-IN")}</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">{f.status}</span>
               </div>
             ))}
           </div>
@@ -2489,19 +2576,28 @@ function StudentProfileScreen({ onBack, onNav }: { onBack: () => void; onNav: (s
   );
 }
 
-function TeacherListScreen({ onNav, onBack }: { onNav: (s: Screen) => void; onBack: () => void }) {
+function TeacherListScreen({ onNav, onBack, onOpenTeacher }: { onNav: (s: Screen) => void; onBack: () => void; onOpenTeacher: (id: number) => void }) {
   const [search, setSearch] = useState("");
-  const filtered = teachers.filter(t => t.name.toLowerCase().includes(search.toLowerCase()));
+  const [shift, setShift] = useState("All");
+  const filtered = teachers.filter(t => (shift === "All" || t.shift.includes(shift)) && t.name.toLowerCase().includes(search.toLowerCase()));
   return (
     <div className="absolute inset-0 flex flex-col bg-background">
       <AppBar title="Teachers" onBack={onBack} right={
         <button onClick={() => onNav("add_teacher")} className="w-8 h-8 bg-primary rounded-full flex items-center justify-center"><Plus size={17} className="text-white" /></button>
       } />
-      <div className="px-4 py-3 flex-shrink-0"><SearchBar placeholder="Search teachers..." value={search} onChange={setSearch} /></div>
+      <div className="px-4 py-3 flex-shrink-0 space-y-3">
+        <SearchBar placeholder="Search teachers..." value={search} onChange={setSearch} />
+        <div className="flex gap-2">
+          {["All", "Morning", "Afternoon", "Evening"].map(s => (
+            <button key={s} onClick={() => setShift(s)} className={`flex-1 py-2 rounded-xl text-xs font-semibold transition-colors ${shift === s ? "bg-primary text-white" : "bg-card border border-border text-muted-foreground"}`}>{s}</button>
+          ))}
+        </div>
+      </div>
       <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-2">
+        {filtered.length === 0 && <p className="text-center text-xs text-muted-foreground py-8">No teachers found</p>}
         {filtered.map((t, i) => (
-          <motion.div key={t.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} onClick={() => onNav("teacher_profile")} className="bg-card rounded-2xl p-4 shadow-sm border border-border flex items-center gap-3 active:scale-[0.98] transition-transform">
-            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 ${["bg-blue-100 text-blue-700", "bg-emerald-100 text-emerald-700", "bg-purple-100 text-purple-700", "bg-amber-100 text-amber-700", "bg-rose-100 text-rose-700"][i % 5]}`}>
+          <motion.div key={t.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} onClick={() => onOpenTeacher(t.id)} className="bg-card rounded-2xl p-4 shadow-sm border border-border flex items-center gap-3 active:scale-[0.98] transition-transform">
+            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 ${["bg-blue-100 text-blue-700", "bg-emerald-100 text-emerald-700", "bg-purple-100 text-purple-700", "bg-amber-100 text-amber-700", "bg-rose-100 text-rose-700"][(t.id - 1) % 5]}`}>
               <span className="font-bold text-sm">{t.initials}</span>
             </div>
             <div className="flex-1 min-w-0">
@@ -2520,14 +2616,882 @@ function TeacherListScreen({ onNav, onBack }: { onNav: (s: Screen) => void; onBa
   );
 }
 
-function ClassManagementScreen({ onBack }: { onBack: () => void }) {
-  const [expanded, setExpanded] = useState<number | null>(null);
+const teacherAttendanceLog = [
+  { date: "04 Aug", day: "Tue", status: "Present", checkIn: "06:55 AM", checkOut: "01:05 PM", lateBy: 0 },
+  { date: "03 Aug", day: "Mon", status: "Late", checkIn: "07:18 AM", checkOut: "01:10 PM", lateBy: 18 },
+  { date: "01 Aug", day: "Sat", status: "Present", checkIn: "06:50 AM", checkOut: "01:00 PM", lateBy: 0 },
+  { date: "31 Jul", day: "Fri", status: "Leave", checkIn: "-", checkOut: "-", lateBy: 0, note: "Jumu'ah – approved leave" },
+  { date: "30 Jul", day: "Thu", status: "Present", checkIn: "06:58 AM", checkOut: "01:02 PM", lateBy: 0 },
+  { date: "29 Jul", day: "Wed", status: "Late", checkIn: "07:09 AM", checkOut: "01:00 PM", lateBy: 9 },
+  { date: "28 Jul", day: "Tue", status: "Present", checkIn: "06:52 AM", checkOut: "01:04 PM", lateBy: 0 },
+  { date: "27 Jul", day: "Mon", status: "Absent", checkIn: "-", checkOut: "-", lateBy: 0, note: "No information given" },
+  { date: "25 Jul", day: "Sat", status: "Present", checkIn: "06:49 AM", checkOut: "12:58 PM", lateBy: 0 },
+  { date: "24 Jul", day: "Fri", status: "Present", checkIn: "06:57 AM", checkOut: "01:00 PM", lateBy: 0 },
+];
+
+type TeacherDayLog = { date: string; day: string; status: string; checkIn: string; checkOut: string; lateBy: number; note?: string };
+
+// Sample log varied per teacher so each profile shows its own record
+function teacherLogFor(teacherId: number): TeacherDayLog[] {
+  if (teacherId === 1) return teacherAttendanceLog;
+  return teacherAttendanceLog.map((d, i): TeacherDayLog => {
+    if ((i + teacherId) % 6 === 0) return { ...d, status: "Late", checkIn: "07:12 AM", checkOut: "01:05 PM", lateBy: 12, note: undefined };
+    if (d.status !== "Present") return { ...d, status: "Present", checkIn: "06:56 AM", checkOut: "01:00 PM", lateBy: 0, note: undefined };
+    return d;
+  });
+}
+
+function TeacherAttendanceRecordScreen({ onBack, teacherId = 1 }: { onBack: () => void; teacherId?: number }) {
+  const t = teachers.find(x => x.id === teacherId) ?? teachers[0];
+  const log = teacherLogFor(t.id);
+  const [filter, setFilter] = useState("All");
+  const count = (s: string) => log.filter(d => d.status === s).length;
+  const lateMinutes = log.reduce((sum, d) => sum + d.lateBy, 0);
+  const rows = filter === "All" ? log : log.filter(d => d.status === filter);
+  const badge = (s: string) => s === "Present" ? "bg-emerald-50 text-emerald-700" : s === "Late" ? "bg-amber-50 text-amber-700" : s === "Absent" ? "bg-red-50 text-red-600" : "bg-blue-50 text-blue-700";
+  const dot = (s: string) => s === "Present" ? "bg-emerald-500" : s === "Late" ? "bg-amber-500" : s === "Absent" ? "bg-red-500" : "bg-blue-500";
   return (
     <div className="absolute inset-0 flex flex-col bg-background">
-      <AppBar title="Class Management" onBack={onBack} right={<button className="w-8 h-8 bg-primary rounded-full flex items-center justify-center"><Plus size={17} className="text-white" /></button>} />
-      <div className="px-4 py-3 flex-shrink-0">
+      <AppBar title="Teacher Attendance" onBack={onBack} />
+      <div className="flex-1 overflow-y-auto px-4 pt-4 pb-6 space-y-4">
+        <div className="bg-card rounded-2xl p-4 border border-border shadow-sm flex items-center gap-4">
+          <div className="w-16 h-16 rounded-full border-4 border-primary/20 flex items-center justify-center flex-shrink-0">
+            <span className="text-lg font-bold text-primary">{t.attendance}%</span>
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="font-semibold text-foreground truncate">{t.name}</p>
+            <p className="text-xs text-muted-foreground">{t.shift} · Starts 07:00 AM</p>
+            <p className="text-[11px] text-amber-700 font-semibold mt-1">Late by {lateMinutes} min in total</p>
+          </div>
+        </div>
+        <div className="grid grid-cols-4 gap-2">
+          {[["Present", "text-emerald-600"], ["Late", "text-amber-600"], ["Absent", "text-red-600"], ["Leave", "text-blue-600"]].map(([k, color]) => (
+            <div key={k} className="bg-card rounded-2xl p-3 text-center border border-border shadow-sm">
+              <p className={`text-xl font-bold ${color}`}>{count(k)}</p>
+              <p className="text-[10px] text-muted-foreground">{k}</p>
+            </div>
+          ))}
+        </div>
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {["All", "Present", "Late", "Absent", "Leave"].map(s => <Chip key={s} label={s} active={filter === s} onClick={() => setFilter(s)} />)}
+        </div>
+        <div className="space-y-2">
+          {rows.length === 0 && <p className="text-center text-xs text-muted-foreground py-6">No {filter.toLowerCase()} days</p>}
+          {rows.map(d => (
+            <div key={d.date} className="bg-card rounded-xl px-4 py-3 border border-border">
+              <div className="flex items-center gap-3">
+                <div className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${dot(d.status)}`} />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm text-foreground">{d.date} <span className="text-xs text-muted-foreground">· {d.day}</span></p>
+                  <p className="text-[10px] text-muted-foreground">
+                    {d.checkIn === "-" ? d.note : `In ${d.checkIn} · Out ${d.checkOut}`}
+                  </p>
+                </div>
+                {d.lateBy > 0 && <span className="text-[10px] font-semibold text-amber-700">+{d.lateBy} min</span>}
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${badge(d.status)}`}>{d.status}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── ATTENDANCE RECORDS ──────────────────────────────────────────────────────
+// One day-by-day record shared by every screen: teachers write it (Mark Attendance),
+// admin / parent / profile screens read it. Sundays are the weekly holiday.
+
+const APP_TODAY = "2026-08-04";
+const RECORD_FROM = "2026-07-06";
+type AttendanceStatus = "Present" | "Late" | "Absent";
+type AttendanceMark = { status: AttendanceStatus; time?: string; reason?: string };
+type AttendanceRecords = Record<string, Record<number, AttendanceMark>>; // ISO date → studentId → mark
+
+const isoDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const isHoliday = (iso: string) => new Date(iso + "T00:00:00").getDay() === 0;
+const fmtShortDate = (iso: string) => new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+const fmtLongDate = (iso: string) => new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const weekdayShort = (iso: string) => new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { weekday: "short" });
+
+function schoolDaysBetween(from: string, to: string): string[] {
+  const out: string[] = [];
+  const d = new Date(from + "T00:00:00");
+  const end = new Date(to + "T00:00:00");
+  while (d <= end) {
+    const iso = isoDate(d);
+    if (!isHoliday(iso)) out.push(iso);
+    d.setDate(d.getDate() + 1);
+  }
+  return out;
+}
+
+const checkInTime = (shift: string, id: number, lateBy = 0) => {
+  const [h, m] = shift === "Morning" ? [6, 50] : shift === "Afternoon" ? [14, 25] : [19, 25];
+  const mins = h * 60 + m + (id % 9) + lateBy;
+  const hh = Math.floor(mins / 60), mm = mins % 60;
+  return `${String(((hh + 11) % 12) + 1).padStart(2, "0")}:${String(mm).padStart(2, "0")} ${hh >= 12 ? "PM" : "AM"}`;
+};
+
+// Sample marks for today and a few known late arrivals; everything else is generated below
+const todaySample: Record<number, AttendanceMark> = {
+  4: { status: "Absent", reason: "No information from guardian" },
+  7: { status: "Absent", reason: "Sick leave (informed)" },
+};
+const studentLateLog = [
+  { date: "2026-07-29", studentId: 1, lateBy: 12 },
+  { date: "2026-08-03", studentId: 18, lateBy: 9 },
+  { date: "2026-07-27", studentId: 4, lateBy: 15 },
+];
+
+function buildAttendanceSeed(): AttendanceRecords {
+  const days = schoolDaysBetween(RECORD_FROM, APP_TODAY);
+  const recs: AttendanceRecords = Object.fromEntries(days.map(d => [d, {}]));
+  students.forEach(st => {
+    const fixed: Record<string, AttendanceMark> = {};
+    studentAbsenceLog.filter(a => a.studentId === st.id).forEach(a => { fixed[a.date] = { status: "Absent", reason: a.reason }; });
+    studentLateLog.filter(l => l.studentId === st.id).forEach(l => { fixed[l.date] = { status: "Late", time: checkInTime(st.shift, st.id, l.lateBy) }; });
+    if (todaySample[st.id]) fixed[APP_TODAY] = todaySample[st.id];
+    // Extra absences so each student's month matches their usual attendance level
+    let extra = Math.round(((100 - st.attendance) / 100) * days.length) - Object.values(fixed).filter(m => m.status === "Absent").length;
+    for (let i = 0; extra > 0 && i < days.length * 2; i++) {
+      const d = days[(i * 7 + st.id * 3) % days.length];
+      if (d === APP_TODAY || fixed[d]) continue;
+      fixed[d] = { status: "Absent", reason: "No information from guardian" };
+      extra--;
+    }
+    days.forEach(d => { recs[d][st.id] = fixed[d] ?? { status: "Present", time: checkInTime(st.shift, st.id) }; });
+  });
+  return recs;
+}
+
+// % of marked school days attended (Late counts as attended)
+function attendanceRate(records: AttendanceRecords, studentId: number, from = RECORD_FROM, to = APP_TODAY) {
+  let marked = 0, attended = 0;
+  Object.keys(records).forEach(d => {
+    if (d < from || d > to) return;
+    const m = records[d][studentId];
+    if (!m) return;
+    marked++;
+    if (m.status !== "Absent") attended++;
+  });
+  return marked ? Math.round((attended / marked) * 100) : 0;
+}
+
+// Most recent days (newest first), Sundays included as holidays
+function recentDays(records: AttendanceRecords, studentId: number, count: number) {
+  const out: { date: string; mark: AttendanceMark | null; holiday: boolean }[] = [];
+  const d = new Date(APP_TODAY + "T00:00:00");
+  while (out.length < count) {
+    const iso = isoDate(d);
+    out.push({ date: iso, mark: records[iso]?.[studentId] ?? null, holiday: isHoliday(iso) });
+    d.setDate(d.getDate() - 1);
+  }
+  return out;
+}
+
+const AttendanceContext = createContext<{ records: AttendanceRecords; saveDay: (date: string, marks: Record<number, AttendanceMark>) => void }>({ records: {}, saveDay: () => {} });
+const useAttendance = () => useContext(AttendanceContext);
+
+const statusBadge = (s: string) => s === "Present" ? "bg-emerald-50 text-emerald-700" : s === "Late" ? "bg-amber-50 text-amber-700" : s === "Absent" ? "bg-red-50 text-red-600" : "bg-blue-50 text-blue-700";
+
+function DateField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="flex-1 bg-card border border-border rounded-2xl px-3 py-2 flex items-center gap-2">
+      <Calendar size={15} className="text-muted-foreground flex-shrink-0" />
+      <input type="date" value={value} min={RECORD_FROM} max={APP_TODAY} onChange={e => e.target.value && onChange(e.target.value)} className="flex-1 bg-transparent text-sm font-medium text-foreground outline-none min-w-0" />
+    </div>
+  );
+}
+
+function TodayAttendanceListScreen({ initialTab, initialShift = "All", initialClass = "All", initialDate = APP_TODAY, onBack }: { initialTab: AttendanceStatus; initialShift?: string; initialClass?: string; initialDate?: string; onBack: () => void }) {
+  const { records } = useAttendance();
+  const [date, setDate] = useState(initialDate);
+  const [tab, setTab] = useState<AttendanceStatus>(initialTab);
+  const [search, setSearch] = useState("");
+  const [shift, setShift] = useState(initialShift);
+  const [cls, setCls] = useState(initialClass);
+  const day = records[date] ?? {};
+  const scoped = students.filter(s => (shift === "All" || s.shift === shift) && (cls === "All" || s.class === cls));
+  const rows = scoped.filter(s => day[s.id]?.status === tab).filter(s => s.name.toLowerCase().includes(search.toLowerCase()) || s.roll.toLowerCase().includes(search.toLowerCase()));
+  const countOf = (st: AttendanceStatus) => scoped.filter(s => day[s.id]?.status === st).length;
+  const clsOptions = ["All", ...classesData.filter(c => shift === "All" || c.shift === shift).map(c => c.name)];
+  const tabColor = (t: AttendanceStatus) => t === "Present" ? "bg-emerald-600 text-white" : t === "Late" ? "bg-amber-500 text-white" : "bg-red-500 text-white";
+  return (
+    <div className="absolute inset-0 flex flex-col bg-background">
+      <AppBar title="Daily Attendance" onBack={onBack} />
+      <div className="px-4 py-3 flex-shrink-0 space-y-3">
+        <div className="flex gap-2">
+          <DateField value={date} onChange={setDate} />
+          {date !== APP_TODAY && <button onClick={() => setDate(APP_TODAY)} className="px-3 rounded-xl text-xs font-semibold bg-card border border-border text-muted-foreground">Today</button>}
+        </div>
+        <div className="flex gap-2">
+          {(["Present", "Late", "Absent"] as const).map(t => (
+            <button key={t} onClick={() => setTab(t)} className={`flex-1 py-2.5 rounded-xl text-xs font-semibold transition-colors ${tab === t ? tabColor(t) : "bg-card border border-border text-muted-foreground"}`}>
+              {t} ({countOf(t)})
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-2">
+          {["All", "Morning", "Afternoon", "Evening"].map(s => (
+            <button key={s} onClick={() => { setShift(s); if (s !== "All" && cls !== "All" && classesData.find(c => c.name === cls)?.shift !== s) setCls("All"); }} className={`flex-1 py-2 rounded-xl text-xs font-semibold transition-colors ${shift === s ? "bg-primary text-white" : "bg-card border border-border text-muted-foreground"}`}>{s}</button>
+          ))}
+        </div>
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {clsOptions.map(c => <Chip key={c} label={c} active={cls === c} onClick={() => setCls(c)} />)}
+        </div>
+        <SearchBar placeholder="Search by name or roll no..." value={search} onChange={setSearch} />
+      </div>
+      <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-2">
+        <p className="text-xs text-muted-foreground font-medium">{fmtLongDate(date)}{shift !== "All" ? ` · ${shift}` : ""}{cls !== "All" ? ` · ${cls}` : ""} · {rows.length} {rows.length === 1 ? "student" : "students"}</p>
+        {isHoliday(date) && <EmptyState icon={Calendar} title="Holiday" desc="Sunday is the weekly holiday – no attendance is taken." />}
+        {!isHoliday(date) && rows.length === 0 && <p className="text-center text-xs text-muted-foreground py-8">No students found</p>}
+        {rows.map(s => {
+          const rec = day[s.id];
+          return (
+            <div key={s.id} className="bg-card rounded-2xl p-3.5 shadow-sm border border-border flex items-center gap-3">
+              <Avatar initials={s.photo} />
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold text-foreground text-sm truncate">{s.name}</p>
+                <p className="text-[11px] text-muted-foreground">{s.roll} · {s.class} · {s.shift}</p>
+                <p className={`text-[10px] font-semibold mt-0.5 ${rec.status === "Present" ? "text-emerald-600" : rec.status === "Late" ? "text-amber-700" : "text-red-600"}`}>
+                  {rec.status === "Absent" ? (rec.reason ?? "Absent") : `Checked in ${rec.time ?? "-"}`}
+                </p>
+              </div>
+              {rec.status === "Absent" ? (
+                <a href={`tel:${s.phone.replace(/\s/g, "")}`} className="w-9 h-9 bg-secondary rounded-full flex items-center justify-center flex-shrink-0"><Phone size={15} className="text-primary" /></a>
+              ) : (
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${statusBadge(rec.status)}`}>{rec.status}</span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─── SHARED HELPERS ──────────────────────────────────────────────────────────
+
+function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+  return (
+    <div className="absolute inset-0 z-50 bg-black/50 flex flex-col justify-end" onClick={onClose}>
+      <div className="bg-background rounded-t-[28px] p-5 border-t border-border shadow-2xl max-h-[88%] flex flex-col" onClick={e => e.stopPropagation()}>
+        <div className="w-10 h-1 bg-muted-foreground/30 rounded-full mx-auto mb-3" />
+        <div className="flex items-center justify-between pb-3 border-b border-border">
+          <h3 className="font-bold text-sm text-foreground">{title}</h3>
+          <button onClick={onClose} className="p-1.5 rounded-full bg-muted"><X size={16} /></button>
+        </div>
+        <div className="flex-1 overflow-y-auto pt-4 space-y-3 text-sm">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+// useState that is also saved in this browser, so demo data survives a reload
+const STORAGE_PREFIX = "markaz_demo_";
+function usePersistentState<T>(key: string, initial: T | (() => T)) {
+  const [value, setValue] = useState<T>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_PREFIX + key);
+      if (saved) return JSON.parse(saved) as T;
+    } catch (e) {}
+    return typeof initial === "function" ? (initial as () => T)() : initial;
+  });
+  useEffect(() => {
+    try { localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(value)); } catch (e) {}
+  }, [key, value]);
+  return [value, setValue] as const;
+}
+
+function resetDemoData() {
+  try {
+    Object.keys(localStorage).filter(k => k.startsWith(STORAGE_PREFIX)).forEach(k => localStorage.removeItem(k));
+  } catch (e) {}
+  window.location.reload();
+}
+
+function useToast() {
+  const [msg, setMsg] = useState<string | null>(null);
+  const show = (m: string) => { setMsg(m); setTimeout(() => setMsg(null), 2200); };
+  const el = msg ? (
+    <div className="absolute bottom-6 left-4 right-4 z-[60] bg-foreground text-background text-xs font-semibold rounded-xl px-4 py-3 text-center shadow-lg">{msg}</div>
+  ) : null;
+  return [el, show] as const;
+}
+
+function downloadFile(name: string, content: string, type = "text/csv") {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+const inputCls = "w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm font-medium text-foreground outline-none focus:border-primary";
+const sameTeacher = (a: string, b: string) => a.split(" ").slice(0, 2).join(" ") === b.split(" ").slice(0, 2).join(" ");
+const teacherJoinDates: Record<number, string> = { 1: "01 Jan 2018", 2: "15 Jun 2014", 3: "10 Apr 2020", 4: "01 Aug 2022", 5: "20 Mar 2017" };
+
+// ─── TEACHERS (ADMIN) ────────────────────────────────────────────────────────
+
+function AddTeacherScreen({ onBack }: { onBack: () => void }) {
+  const [form, setForm] = useState({ name: "", phone: "", subject: "", join: "" });
+  const [shifts, setShifts] = useState<string[]>(["Morning"]);
+  const [classes, setClasses] = useState<string[]>([]);
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
+  const toggle = (list: string[], v: string) => list.includes(v) ? list.filter(x => x !== v) : [...list, v];
+
+  const submit = () => {
+    if (!form.name.trim() || form.phone.replace(/\D/g, "").length < 10 || !form.subject.trim()) return setError("Please enter name, a 10-digit phone number and subject.");
+    if (shifts.length === 0 || classes.length === 0) return setError("Please choose at least one shift and one class.");
+    setError("");
+    setDone(true);
+  };
+
+  if (done) return (
+    <div className="absolute inset-0 flex flex-col items-center justify-center bg-background px-6 text-center gap-5">
+      <div className="w-24 h-24 bg-primary rounded-full flex items-center justify-center shadow-2xl shadow-primary/30"><CheckCircle size={52} className="text-white" /></div>
+      <div>
+        <h2 className="text-2xl font-bold text-foreground mb-2">Teacher Added!</h2>
+        <p className="text-muted-foreground text-sm">{form.name} has been added for {classes.join(", ")} ({shifts.join(" & ")}). Login details sent by SMS.</p>
+      </div>
+      <PrimaryBtn label="Done" onClick={onBack} />
+    </div>
+  );
+
+  return (
+    <div className="absolute inset-0 flex flex-col bg-background">
+      <AppBar title="Add New Teacher" onBack={onBack} />
+      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        <FormGroup label="Full Name"><input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="e.g. Qari Saeed Ahmed" className={inputCls} /></FormGroup>
+        <FormGroup label="Phone Number"><input type="tel" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} placeholder="+91 98100 00000" className={inputCls} /></FormGroup>
+        <FormGroup label="Subject"><input value={form.subject} onChange={e => setForm({ ...form, subject: e.target.value })} placeholder="e.g. Tajweed" className={inputCls} /></FormGroup>
+        <FormGroup label="Shift">
+          <div className="flex gap-2">
+            {["Morning", "Afternoon", "Evening"].map(s => (
+              <button key={s} onClick={() => setShifts(toggle(shifts, s))} className={`flex-1 py-2.5 rounded-xl text-xs font-semibold border ${shifts.includes(s) ? "bg-primary text-white border-primary" : "bg-card border-border text-muted-foreground"}`}>{s}</button>
+            ))}
+          </div>
+        </FormGroup>
+        <FormGroup label="Classes">
+          <div className="grid grid-cols-2 gap-2">
+            {classesData.filter(c => shifts.includes(c.shift)).map(c => (
+              <button key={c.id} onClick={() => setClasses(toggle(classes, c.name))} className={`py-2.5 rounded-xl text-xs font-semibold border ${classes.includes(c.name) ? "bg-primary text-white border-primary" : "bg-card border-border text-muted-foreground"}`}>{c.name}</button>
+            ))}
+          </div>
+        </FormGroup>
+        <FormGroup label="Joining Date"><input type="date" value={form.join} onChange={e => setForm({ ...form, join: e.target.value })} className={inputCls} /></FormGroup>
+        {error && <p className="text-xs text-red-600 font-semibold">{error}</p>}
+        <PrimaryBtn label="Add Teacher" onClick={submit} icon={Plus} />
+      </div>
+    </div>
+  );
+}
+
+function TeacherProfileScreen({ teacherId, onBack, onAttendance }: { teacherId: number; onBack: () => void; onAttendance: () => void }) {
+  const t = teachers.find(x => x.id === teacherId) ?? teachers[0];
+  const myClasses = classesData.filter(c => sameTeacher(c.teacher, t.name));
+  const studentCount = myClasses.reduce((sum, c) => sum + c.students, 0);
+  const phone = t.phone.replace(/\s/g, "");
+  return (
+    <div className="absolute inset-0 flex flex-col bg-background">
+      <div className="bg-primary px-4 pt-2 pb-8">
+        <div className="flex items-center justify-between mb-4">
+          <button onClick={onBack} className="p-2 rounded-full bg-white/10 active:scale-90"><ChevronLeft size={20} className="text-white" /></button>
+          <span className="text-white font-semibold">Teacher Profile</span>
+          <div className="w-9" />
+        </div>
+        <div className="flex items-center gap-4">
+          <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center border-2 border-white/30"><span className="text-2xl font-bold text-white">{t.initials}</span></div>
+          <div>
+            <h2 className="text-white text-xl font-bold">{t.name}</h2>
+            <p className="text-white/60 text-xs">{t.subject}</p>
+            <p className="text-white/40 text-xs mt-0.5">{t.experience} · {t.shift}</p>
+          </div>
+        </div>
+      </div>
+      <div className="flex-1 overflow-y-auto px-4 pt-4 pb-6 space-y-4">
+        <div className="grid grid-cols-3 gap-3">
+          <button onClick={onAttendance} className="bg-card rounded-2xl p-3 text-center border border-primary/40 shadow-sm active:scale-95 transition-transform">
+            <p className="text-xl font-bold text-primary">{t.attendance}%</p>
+            <p className="text-[10px] text-muted-foreground flex items-center justify-center gap-0.5">Attend.<ChevronRight size={10} /></p>
+          </button>
+          {[[`${myClasses.length}`, "Classes"], [`${studentCount}`, "Students"]].map(([v, k]) => (
+            <div key={k} className="bg-card rounded-2xl p-3 text-center border border-border shadow-sm"><p className="text-xl font-bold text-primary">{v}</p><p className="text-[10px] text-muted-foreground">{k}</p></div>
+          ))}
+        </div>
+        <div className="bg-card rounded-2xl p-4 border border-border shadow-sm space-y-3">
+          {[["Phone", t.phone], ["Subject", t.subject], ["Classes", myClasses.map(c => c.name).join(", ") || t.class], ["Shift", t.shift], ["Join Date", teacherJoinDates[t.id] ?? "-"]].map(([k, v]) => (
+            <div key={k} className="flex justify-between gap-3 py-2 border-b border-border/50 last:border-0">
+              <span className="text-xs text-muted-foreground">{k}</span>
+              <span className="text-xs font-semibold text-foreground text-right">{v}</span>
+            </div>
+          ))}
+        </div>
+        <div className="flex gap-2">
+          <a href={`tel:${phone}`} className="flex-1 bg-secondary text-primary rounded-2xl py-3 text-sm font-semibold flex items-center justify-center gap-2"><Phone size={15} />Call</a>
+          <a href={`sms:${phone}`} className="flex-1 border border-border bg-card rounded-2xl py-3 text-sm font-semibold flex items-center justify-center gap-2 text-foreground"><MessageCircle size={15} />Message</a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Today's check-in for every teacher (admin view); tap a teacher to see their full record
+function TeacherAttendanceOverviewScreen({ onBack, onOpen }: { onBack: () => void; onOpen: (id: number) => void }) {
+  const today = teachers.map(t => ({ t, rec: teacherLogFor(t.id)[0] }));
+  const count = (s: string) => today.filter(x => x.rec.status === s).length;
+  const badge = (s: string) => s === "Present" ? "bg-emerald-50 text-emerald-700" : s === "Late" ? "bg-amber-50 text-amber-700" : s === "Absent" ? "bg-red-50 text-red-600" : "bg-blue-50 text-blue-700";
+  return (
+    <div className="absolute inset-0 flex flex-col bg-background">
+      <AppBar title="Teacher Attendance" onBack={onBack} />
+      <div className="flex-1 overflow-y-auto px-4 pt-4 pb-6 space-y-4">
+        <p className="text-xs text-muted-foreground font-medium">Today · 04 Aug 2026</p>
+        <div className="grid grid-cols-4 gap-2">
+          {[["Present", "text-emerald-600"], ["Late", "text-amber-600"], ["Absent", "text-red-600"], ["Leave", "text-blue-600"]].map(([k, c]) => (
+            <div key={k} className="bg-card rounded-2xl p-3 text-center border border-border shadow-sm"><p className={`text-xl font-bold ${c}`}>{count(k)}</p><p className="text-[10px] text-muted-foreground">{k}</p></div>
+          ))}
+        </div>
+        <div className="space-y-2">
+          {today.map(({ t, rec }) => (
+            <button key={t.id} onClick={() => onOpen(t.id)} className="w-full bg-card rounded-2xl px-4 py-3 border border-border shadow-sm flex items-center gap-3 text-left active:scale-[0.98] transition-transform">
+              <Avatar initials={t.initials} size="sm" bg="blue" />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold text-foreground truncate">{t.name}</p>
+                <p className="text-[10px] text-muted-foreground">{rec.checkIn === "-" ? (rec.note ?? "-") : `In ${rec.checkIn}${rec.lateBy ? ` · +${rec.lateBy} min late` : ""}`}</p>
+              </div>
+              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${badge(rec.status)}`}>{rec.status}</span>
+              <ChevronRight size={15} className="text-muted-foreground" />
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── EXAMS ───────────────────────────────────────────────────────────────────
+
+function CreateExamScreen({ onBack }: { onBack: () => void }) {
+  const [form, setForm] = useState({ name: "", type: "Monthly Test", cls: "", subject: "", date: "", total: "100" });
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
+  const submit = () => {
+    if (!form.name.trim() || !form.cls || !form.subject.trim() || !form.date) return setError("Please fill in exam name, class, subject and date.");
+    setError("");
+    setDone(true);
+  };
+  if (done) return (
+    <div className="absolute inset-0 flex flex-col items-center justify-center bg-background px-6 text-center gap-5">
+      <div className="w-24 h-24 bg-primary rounded-full flex items-center justify-center shadow-2xl shadow-primary/30"><CheckCircle size={52} className="text-white" /></div>
+      <div>
+        <h2 className="text-2xl font-bold text-foreground mb-2">Exam Scheduled!</h2>
+        <p className="text-muted-foreground text-sm">{form.name} ({form.subject}) for {form.cls} on {form.date}, out of {form.total} marks.</p>
+      </div>
+      <PrimaryBtn label="Done" onClick={onBack} />
+    </div>
+  );
+  return (
+    <div className="absolute inset-0 flex flex-col bg-background">
+      <AppBar title="Create Exam" onBack={onBack} />
+      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        <FormGroup label="Exam Name"><input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="e.g. August Monthly Test" className={inputCls} /></FormGroup>
+        <FormGroup label="Exam Type">
+          <div className="grid grid-cols-3 gap-2">
+            {["Monthly Test", "Term Exam", "Annual Exam"].map(ty => (
+              <button key={ty} onClick={() => setForm({ ...form, type: ty })} className={`py-2.5 rounded-xl text-xs font-semibold border ${form.type === ty ? "bg-primary text-white border-primary" : "bg-card border-border text-muted-foreground"}`}>{ty}</button>
+            ))}
+          </div>
+        </FormGroup>
+        <FormGroup label="Class">
+          <select value={form.cls} onChange={e => setForm({ ...form, cls: e.target.value })} className={inputCls}>
+            <option value="">Select class</option>
+            {classesData.map(c => <option key={c.id} value={c.name}>{c.name} ({c.shift})</option>)}
+          </select>
+        </FormGroup>
+        <FormGroup label="Subject"><input value={form.subject} onChange={e => setForm({ ...form, subject: e.target.value })} placeholder="e.g. Tajweed" className={inputCls} /></FormGroup>
+        <div className="grid grid-cols-2 gap-3">
+          <FormGroup label="Exam Date"><input type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} className={inputCls} /></FormGroup>
+          <FormGroup label="Total Marks"><input type="number" min="1" value={form.total} onChange={e => setForm({ ...form, total: e.target.value })} className={inputCls} /></FormGroup>
+        </div>
+        {error && <p className="text-xs text-red-600 font-semibold">{error}</p>}
+        <PrimaryBtn label="Schedule Exam" onClick={submit} icon={Calendar} />
+      </div>
+    </div>
+  );
+}
+
+// ─── BATCHES & SUBJECTS ──────────────────────────────────────────────────────
+
+function BatchManagementScreen({ onBack }: { onBack: () => void }) {
+  const [timings, setTimings] = useState<Record<string, string>>({ Morning: "7:00 AM – 9:00 AM", Afternoon: "2:30 PM – 4:30 PM", Evening: "7:30 PM – 9:30 PM" });
+  const [editing, setEditing] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
+  return (
+    <div className="absolute inset-0 flex flex-col bg-background">
+      <AppBar title="Batch Management" onBack={onBack} />
+      <div className="flex-1 overflow-y-auto px-4 pt-4 pb-6 space-y-3">
+        {["Morning", "Afternoon", "Evening"].map(shift => {
+          const cls = classesData.filter(c => c.shift === shift);
+          const teacherCount = new Set(cls.map(c => c.teacher)).size;
+          return (
+            <div key={shift} className="bg-card rounded-2xl p-4 border border-border shadow-sm space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-bold text-foreground">{shift} Batch</p>
+                  <p className="text-xs text-muted-foreground flex items-center gap-1"><Clock size={12} />{timings[shift]}</p>
+                </div>
+                <button onClick={() => { setEditing(shift); setDraft(timings[shift]); }} className="text-xs font-semibold text-primary bg-primary/10 px-3 py-1.5 rounded-xl flex items-center gap-1"><Edit2 size={12} />Edit Timing</button>
+              </div>
+              <div className="grid grid-cols-3 gap-2 text-center">
+                {[[cls.length, "Classes"], [cls.reduce((a, c) => a + c.students, 0), "Students"], [teacherCount, "Teachers"]].map(([v, k]) => (
+                  <div key={k as string} className="bg-muted/60 rounded-xl py-2"><p className="font-bold text-primary">{v}</p><p className="text-[10px] text-muted-foreground">{k}</p></div>
+                ))}
+              </div>
+              <p className="text-[11px] text-muted-foreground">{cls.map(c => c.name).join(" • ")}</p>
+            </div>
+          );
+        })}
+      </div>
+      {editing && (
+        <Sheet title={`${editing} Batch Timing`} onClose={() => setEditing(null)}>
+          <FormGroup label="Timing"><input value={draft} onChange={e => setDraft(e.target.value)} className={inputCls} /></FormGroup>
+          <PrimaryBtn label="Save Timing" onClick={() => { setTimings({ ...timings, [editing]: draft }); setEditing(null); }} icon={CheckCircle} />
+        </Sheet>
+      )}
+    </div>
+  );
+}
+
+const initialSubjects = [
+  { name: "Quran Majeed (Nazira / Hifz)", teacher: "Qari Saeed Ahmed", classes: "Quran Para 1–30" },
+  { name: "Tajweed & Qira'at", teacher: "Qari Noman Farooqi", classes: "Quran Para 11–30" },
+  { name: "Diniyat (Aqaid / Islamic Studies)", teacher: "Maulana Zubair Hussain", classes: "Amma, High Class" },
+  { name: "Hadith Sharif", teacher: "Hafiz Tariq Mehmood", classes: "High Class 1 & 2" },
+  { name: "Fiqh (Masail)", teacher: "Maulana Zubair Hussain", classes: "High Class 1 & 2" },
+  { name: "Seerat-un-Nabi", teacher: "Hafiz Tariq Mehmood", classes: "All classes" },
+  { name: "Arabic Language & Grammar", teacher: "Hafiz Tariq Mehmood", classes: "High Class 1 & 2" },
+  { name: "Qaida & Basics", teacher: "Ustad Bilal Khan", classes: "Takhti, Qaida 1 & 2" },
+];
+
+function SubjectManagementScreen({ onBack }: { onBack: () => void }) {
+  const [subjects, setSubjects] = useState(initialSubjects);
+  const [adding, setAdding] = useState(false);
+  const [draft, setDraft] = useState({ name: "", teacher: teachers[0].name, classes: "" });
+  return (
+    <div className="absolute inset-0 flex flex-col bg-background">
+      <AppBar title="Subjects" onBack={onBack} right={<button onClick={() => setAdding(true)} className="w-8 h-8 bg-primary rounded-full flex items-center justify-center"><Plus size={17} className="text-white" /></button>} />
+      <div className="flex-1 overflow-y-auto px-4 pt-4 pb-6 space-y-2">
+        <p className="text-xs text-muted-foreground font-medium">{subjects.length} subjects</p>
+        {subjects.map(s => (
+          <div key={s.name} className="bg-card rounded-2xl px-4 py-3 border border-border shadow-sm flex items-center gap-3">
+            <div className="w-10 h-10 bg-secondary rounded-xl flex items-center justify-center flex-shrink-0"><BookOpen size={16} className="text-primary" /></div>
+            <div className="flex-1 min-w-0">
+              <p className="font-semibold text-foreground text-sm">{s.name}</p>
+              <p className="text-[11px] text-muted-foreground">{s.teacher} · {s.classes}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+      {adding && (
+        <Sheet title="Add Subject" onClose={() => setAdding(false)}>
+          <FormGroup label="Subject Name"><input value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} placeholder="e.g. Urdu Adab" className={inputCls} /></FormGroup>
+          <FormGroup label="Teacher">
+            <select value={draft.teacher} onChange={e => setDraft({ ...draft, teacher: e.target.value })} className={inputCls}>
+              {teachers.map(t => <option key={t.id}>{t.name}</option>)}
+            </select>
+          </FormGroup>
+          <FormGroup label="Classes"><input value={draft.classes} onChange={e => setDraft({ ...draft, classes: e.target.value })} placeholder="e.g. High Class 1 & 2" className={inputCls} /></FormGroup>
+          <PrimaryBtn label="Add Subject" icon={Plus} onClick={() => {
+            if (!draft.name.trim()) return;
+            setSubjects([...subjects, { ...draft, classes: draft.classes || "-" }]);
+            setDraft({ name: "", teacher: teachers[0].name, classes: "" });
+            setAdding(false);
+          }} />
+        </Sheet>
+      )}
+    </div>
+  );
+}
+
+// ─── PARENT: FEES & HOMEWORK ─────────────────────────────────────────────────
+
+function ParentFeeScreen({ records, onPay, onBack }: { records: FeeRecord[]; onPay: (studentName: string, month: string, amount: number, method: string) => string; onBack: () => void }) {
+  const s = students[0];
+  const [paying, setPaying] = useState<{ month: string; amount: number } | null>(null);
+  const [method, setMethod] = useState("UPI");
+  const [receipt, setReceipt] = useState<{ month: string; receiptNo: string; paidDate: string; amount: number } | null>(null);
+  const [toast, showToast] = useToast();
+  const current = records.find(f => f.studentId === s.id && f.month === CURRENT_FEE_MONTH);
+  const amount = current?.amount ?? Number(s.fee.replace(/[^0-9]/g, ""));
+  const byMonthDesc = (a: { month: string }, b: { month: string }) => new Date(`1 ${b.month}`).getTime() - new Date(`1 ${a.month}`).getTime();
+  const arrears = records.filter(f => f.studentId === s.id && f.month !== CURRENT_FEE_MONTH && f.status !== "Paid");
+  const history = [
+    ...records.filter(f => f.studentId === s.id && f.status === "Paid").map(f => ({ month: f.month, receiptNo: f.receiptNo, paidDate: f.paidDate, amount: f.amount })).sort(byMonthDesc),
+    { month: "June 2026", receiptNo: "REC-9701", paidDate: "04 Jun 2026", amount },
+    { month: "May 2026", receiptNo: "REC-9588", paidDate: "08 May 2026", amount },
+  ];
+  const isDue = current && current.status !== "Paid";
+  return (
+    <div className="absolute inset-0 flex flex-col bg-background">
+      <AppBar title="Fee Details" onBack={onBack} />
+      <div className="flex-1 overflow-y-auto px-4 pt-4 pb-6 space-y-4">
+        <div className="bg-secondary rounded-2xl p-3 flex items-center gap-3 border border-primary/15">
+          <Avatar initials={s.photo} />
+          <div><p className="font-semibold text-foreground text-sm">{s.name}</p><p className="text-[11px] text-muted-foreground">{s.roll} · {s.class}</p></div>
+        </div>
+        <div className={`rounded-2xl p-4 border shadow-sm ${isDue ? "bg-rose-50 border-rose-200 dark:bg-rose-950/30 dark:border-rose-800" : "bg-card border-border"}`}>
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-semibold text-muted-foreground">{CURRENT_FEE_MONTH}</p>
+            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${isDue ? (current?.status === "Overdue" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-800") : "bg-emerald-100 text-emerald-700"}`}>{current?.status ?? "Paid"}</span>
+          </div>
+          <p className="text-2xl font-black text-foreground mt-1">₹{amount.toLocaleString("en-IN")}</p>
+          <p className="text-xs text-muted-foreground">{isDue ? `Due by ${FEE_DUE_DAY} ${CURRENT_FEE_MONTH.split(" ")[0].slice(0, 3)} ${CURRENT_FEE_MONTH.split(" ")[1]}` : `Paid on ${current?.paidDate} · ${current?.receiptNo}`}</p>
+          {isDue && <button onClick={() => setPaying({ month: CURRENT_FEE_MONTH, amount })} className="mt-3 w-full bg-primary text-white rounded-xl py-3 text-sm font-bold flex items-center justify-center gap-2"><Wallet size={16} />Pay ₹{amount.toLocaleString("en-IN")} Now</button>}
+        </div>
+        {arrears.map(f => (
+          <div key={f.id} className="rounded-2xl p-4 border shadow-sm bg-red-50 border-red-200 dark:bg-red-950/30 dark:border-red-800">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-semibold text-red-700">{f.month} · Overdue</p>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700">Overdue</span>
+            </div>
+            <p className="text-xl font-black text-foreground mt-1">₹{f.amount.toLocaleString("en-IN")}</p>
+            <p className="text-xs text-muted-foreground">Was due by {FEE_DUE_DAY} {f.month.split(" ")[0].slice(0, 3)} {f.month.split(" ")[1]}</p>
+            <button onClick={() => setPaying({ month: f.month, amount: f.amount })} className="mt-3 w-full bg-red-600 text-white rounded-xl py-3 text-sm font-bold flex items-center justify-center gap-2"><Wallet size={16} />Pay {f.month} Now</button>
+          </div>
+        ))}
+        <SectionHeader title="Payment History" />
+        <div className="space-y-2">
+          {history.map(h => (
+            <button key={h.month + h.receiptNo} onClick={() => setReceipt(h)} className="w-full bg-card rounded-xl px-4 py-3 border border-border flex items-center gap-3 text-left">
+              <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 flex-shrink-0" />
+              <div className="flex-1 min-w-0"><p className="text-sm text-foreground">{h.month}</p><p className="text-[10px] text-muted-foreground">{h.receiptNo} · {h.paidDate}</p></div>
+              <span className="text-xs font-semibold text-foreground">₹{h.amount.toLocaleString("en-IN")}</span>
+              <span className="text-[10px] font-bold text-primary flex items-center gap-0.5"><FileText size={12} />Receipt</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      {paying && (
+        <Sheet title="Pay Monthly Fee" onClose={() => setPaying(null)}>
+          <p className="text-xs text-muted-foreground">{paying.month} · {s.name}</p>
+          <p className="text-2xl font-black text-foreground">₹{paying.amount.toLocaleString("en-IN")}</p>
+          <FormGroup label="Payment Method">
+            <div className="grid grid-cols-3 gap-2">
+              {["UPI", "Debit Card", "Net Banking"].map(m => (
+                <button key={m} onClick={() => setMethod(m)} className={`py-2.5 rounded-xl text-xs font-semibold border ${method === m ? "bg-primary text-white border-primary" : "bg-card border-border text-muted-foreground"}`}>{m}</button>
+              ))}
+            </div>
+          </FormGroup>
+          <PrimaryBtn label={`Pay with ${method}`} icon={CheckCircle} onClick={() => {
+            const no = onPay(s.name, paying.month, paying.amount, method);
+            setPaying(null);
+            showToast(`Payment successful · Receipt ${no}`);
+          }} />
+        </Sheet>
+      )}
+      {receipt && (
+        <Sheet title="Fee Receipt" onClose={() => setReceipt(null)}>
+          {[["Receipt No.", receipt.receiptNo], ["Student", s.name], ["Roll No.", s.roll], ["Class", s.class], ["Month", receipt.month], ["Paid On", receipt.paidDate], ["Amount", `₹${receipt.amount.toLocaleString("en-IN")}`]].map(([k, v]) => (
+            <div key={k} className="flex justify-between border-b border-border/50 pb-2 text-xs"><span className="text-muted-foreground">{k}</span><span className="font-semibold text-foreground">{v}</span></div>
+          ))}
+          <PrimaryBtn label="Download Receipt" icon={Download} onClick={() => downloadFile(`${receipt.receiptNo}.txt`, `Markaz Maktab – Fee Receipt\nReceipt: ${receipt.receiptNo}\nStudent: ${s.name} (${s.roll})\nClass: ${s.class}\nMonth: ${receipt.month}\nPaid on: ${receipt.paidDate}\nAmount: Rs. ${receipt.amount}\n`, "text/plain")} />
+        </Sheet>
+      )}
+      {toast}
+    </div>
+  );
+}
+
+type HomeworkItem = { id: number; title: string; class: string; teacher: string; due: string; status: string; desc: string; submitted: number; total: number; grade?: string };
+
+function ParentHomeworkScreen({ homework, onBack }: { homework: HomeworkItem[]; onBack: () => void }) {
+  const s = students[0];
+  const mine = homework.filter(h => h.class === s.class);
+  const [done, setDone] = useState<number[]>([]);
+  const [open, setOpen] = useState<number | null>(mine[0]?.id ?? null);
+  return (
+    <div className="absolute inset-0 flex flex-col bg-background">
+      <AppBar title="Homework" onBack={onBack} />
+      <div className="flex-1 overflow-y-auto px-4 pt-4 pb-6 space-y-3">
+        <p className="text-xs text-muted-foreground font-medium">{s.name} · {s.class}</p>
+        {mine.length === 0 && <EmptyState icon={BookOpen} title="No homework" desc="No homework has been assigned to this class yet." />}
+        {mine.map(h => {
+          const status = h.status === "graded" ? "Graded" : done.includes(h.id) ? "Completed" : "Pending";
+          return (
+            <div key={h.id} className="bg-card rounded-2xl p-4 shadow-sm border border-border">
+              <button onClick={() => setOpen(open === h.id ? null : h.id)} className="w-full text-left">
+                <div className="flex items-start justify-between gap-2 mb-1">
+                  <h4 className="font-semibold text-foreground text-sm flex-1">{h.title}</h4>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${status === "Graded" ? "bg-blue-50 text-blue-700" : status === "Completed" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{status}{h.grade ? ` · ${h.grade}` : ""}</span>
+                </div>
+                <p className="text-xs text-muted-foreground">{h.teacher} · Due: {h.due}</p>
+              </button>
+              {open === h.id && (
+                <div className="mt-3 pt-3 border-t border-border/50 space-y-3">
+                  <p className="text-xs text-foreground leading-relaxed">{h.desc}</p>
+                  {status === "Pending" && <button onClick={() => setDone([...done, h.id])} className="w-full bg-primary text-white rounded-xl py-2.5 text-xs font-bold flex items-center justify-center gap-1.5"><CheckCircle size={14} />Mark as Completed</button>}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─── TEACHER: HOMEWORK ───────────────────────────────────────────────────────
+
+function TeacherHomeworkScreen({ homework, setHomework, onBack }: { homework: HomeworkItem[]; setHomework: React.Dispatch<React.SetStateAction<HomeworkItem[]>>; onBack: () => void }) {
+  const [tab, setTab] = useState<"active" | "create">("active");
+  const [viewing, setViewing] = useState<HomeworkItem | null>(null);
+  const [grading, setGrading] = useState<HomeworkItem | null>(null);
+  const [form, setForm] = useState({ title: "", cls: "", desc: "", due: "" });
+  const [file, setFile] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [toast, showToast] = useToast();
+
+  const assign = () => {
+    if (!form.title.trim() || !form.cls || !form.due) return setError("Please enter a title, class and due date.");
+    const total = students.filter(s => s.class === form.cls).length || classesData.find(c => c.name === form.cls)?.students || 0;
+    setHomework(prev => [{ id: Date.now(), title: form.title.trim(), class: form.cls, teacher: "Qari Saeed Ahmed", due: form.due, status: "pending", desc: form.desc.trim() || "-", submitted: 0, total }, ...prev]);
+    setForm({ title: "", cls: "", desc: "", due: "" });
+    setFile(null);
+    setError("");
+    setTab("active");
+    showToast("Homework assigned");
+  };
+
+  return (
+    <div className="absolute inset-0 flex flex-col bg-background">
+      <AppBar title="Homework" onBack={onBack} />
+      <div className="flex gap-1 px-4 py-3 flex-shrink-0">
+        {(["active", "create"] as const).map(t => (
+          <button key={t} onClick={() => setTab(t)} className={`flex-1 py-2.5 rounded-xl text-sm font-semibold capitalize transition-colors ${tab === t ? "bg-primary text-white" : "text-muted-foreground"}`}>{t === "create" ? "Assign New" : "Active"}</button>
+        ))}
+      </div>
+      <div className="flex-1 overflow-y-auto px-4 pb-4">
+        {tab === "active" && (
+          <div className="space-y-3">
+            {homework.map(h => (
+              <div key={h.id} className="bg-card rounded-2xl p-4 shadow-sm border border-border">
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <h4 className="font-semibold text-foreground text-sm flex-1">{h.title}</h4>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${h.status === "graded" ? "bg-blue-50 text-blue-700" : h.status === "submitted" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{h.status}{h.grade ? ` · ${h.grade}` : ""}</span>
+                </div>
+                <p className="text-xs text-muted-foreground mb-2">{h.class} · Due: {h.due}</p>
+                <div className="mb-2">
+                  <div className="flex justify-between text-[10px] mb-1"><span className="text-muted-foreground">Submissions</span><span className="font-bold text-primary">{h.submitted}/{h.total}</span></div>
+                  <div className="h-2 bg-muted rounded-full overflow-hidden"><div className="h-full bg-primary rounded-full" style={{ width: `${h.total ? Math.round((h.submitted / h.total) * 100) : 0}%` }} /></div>
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={() => setViewing(h)} className="flex-1 bg-secondary text-primary rounded-xl py-2 text-xs font-semibold">View Submissions</button>
+                  {h.status !== "graded" && <button onClick={() => setGrading(h)} className="flex-1 border border-border rounded-xl py-2 text-xs font-semibold text-foreground">Grade</button>}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        {tab === "create" && (
+          <div className="space-y-4">
+            <FormGroup label="Homework Title"><input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="e.g. Surah Al-Baqarah – Verses 1–10" className={inputCls} /></FormGroup>
+            <FormGroup label="Select Class">
+              <select value={form.cls} onChange={e => setForm({ ...form, cls: e.target.value })} className={inputCls}>
+                <option value="">Choose class</option>
+                {teacherClasses.map(c => <option key={c}>{c}</option>)}
+              </select>
+            </FormGroup>
+            <FormGroup label="Description"><textarea rows={4} value={form.desc} onChange={e => setForm({ ...form, desc: e.target.value })} placeholder="Detailed instructions..." className={`${inputCls} resize-none`} /></FormGroup>
+            <FormGroup label="Due Date"><input type="date" value={form.due} onChange={e => setForm({ ...form, due: e.target.value })} className={inputCls} /></FormGroup>
+            <FormGroup label="Attach Files">
+              <label className="w-full border-2 border-dashed border-border rounded-2xl py-6 flex items-center justify-center gap-2 text-muted-foreground cursor-pointer">
+                <UploadCloud size={20} /><span className="text-sm font-medium truncate max-w-[220px]">{file ?? "Upload PDF or Image"}</span>
+                <input type="file" accept="application/pdf,image/*" className="hidden" onChange={e => setFile(e.target.files?.[0]?.name ?? null)} />
+              </label>
+            </FormGroup>
+            {error && <p className="text-xs text-red-600 font-semibold">{error}</p>}
+            <PrimaryBtn label="Assign Homework" icon={Send} onClick={assign} />
+          </div>
+        )}
+      </div>
+      {viewing && (
+        <Sheet title={`Submissions · ${viewing.title}`} onClose={() => setViewing(null)}>
+          {(() => {
+            const list = students.filter(s => s.class === viewing.class);
+            if (list.length === 0) return <p className="text-xs text-muted-foreground">{viewing.submitted} of {viewing.total} students have submitted.</p>;
+            return list.map((s, i) => {
+              const submitted = i < Math.round(list.length * (viewing.submitted / Math.max(viewing.total, 1)));
+              return (
+                <div key={s.id} className="flex items-center gap-3 border-b border-border/50 pb-2">
+                  <Avatar initials={s.photo} size="sm" />
+                  <span className="flex-1 text-sm text-foreground">{s.name}</span>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${submitted ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{submitted ? "Submitted" : "Pending"}</span>
+                </div>
+              );
+            });
+          })()}
+        </Sheet>
+      )}
+      {grading && (
+        <Sheet title={`Grade · ${grading.title}`} onClose={() => setGrading(null)}>
+          <p className="text-xs text-muted-foreground">Choose an overall grade for this homework.</p>
+          <div className="grid grid-cols-4 gap-2">
+            {["A+", "A", "B", "C"].map(g => (
+              <button key={g} onClick={() => {
+                setHomework(prev => prev.map(h => h.id === grading.id ? { ...h, status: "graded", grade: g } : h));
+                setGrading(null);
+                showToast(`Graded ${g}`);
+              }} className="py-3 rounded-xl text-sm font-bold border border-border bg-card text-foreground active:bg-primary active:text-white">{g}</button>
+            ))}
+          </div>
+        </Sheet>
+      )}
+      {toast}
+    </div>
+  );
+}
+
+function ClassManagementScreen({ onBack, onViewStudents }: { onBack: () => void; onViewStudents: (className: string) => void }) {
+  const [classes, setClasses] = useState(classesData);
+  const [expanded, setExpanded] = useState<number | null>(null);
+  const [shiftFilter, setShiftFilter] = useState("All");
+  const [editing, setEditing] = useState<null | (typeof classesData[number])>(null);
+  const [error, setError] = useState("");
+  const [toast, showToast] = useToast();
+  const visibleClasses = shiftFilter === "All" ? classes : classes.filter(c => c.shift === shiftFilter);
+  const blank = { id: 0, name: "", teacher: teachers[0].name, students: 0, shift: "Morning", room: "" };
+
+  const save = () => {
+    if (!editing) return;
+    if (!editing.name.trim() || !editing.room.trim()) return setError("Please enter a class name and room.");
+    if (editing.id === 0) {
+      setClasses(prev => [...prev, { ...editing, id: Math.max(...prev.map(c => c.id)) + 1 }]);
+      showToast("Class added");
+    } else {
+      setClasses(prev => prev.map(c => c.id === editing.id ? editing : c));
+      showToast("Class updated");
+    }
+    setEditing(null);
+  };
+
+  return (
+    <div className="absolute inset-0 flex flex-col bg-background">
+      <AppBar title="Class Management" onBack={onBack} right={<button onClick={() => { setError(""); setEditing(blank); }} className="w-8 h-8 bg-primary rounded-full flex items-center justify-center"><Plus size={17} className="text-white" /></button>} />
+      <div className="px-4 py-3 flex-shrink-0 space-y-3">
+        <div className="flex gap-2">
+          {["All", "Morning", "Afternoon", "Evening"].map(s => (
+            <button key={s} onClick={() => { setShiftFilter(s); setExpanded(null); }} className={`flex-1 py-2 rounded-xl text-xs font-semibold transition-colors ${shiftFilter === s ? "bg-primary text-white" : "bg-card border border-border text-muted-foreground"}`}>{s}</button>
+          ))}
+        </div>
         <div className="grid grid-cols-3 gap-2">
-          {[["10", "Classes"], ["348", "Students"], ["10", "Teachers"]].map(([v, l]) => (
+          {[
+            [String(visibleClasses.length), "Classes"],
+            [String(visibleClasses.reduce((sum, c) => sum + c.students, 0)), "Students"],
+            [String(new Set(visibleClasses.map(c => c.teacher)).size), "Teachers"],
+          ].map(([v, l]) => (
             <div key={l} className="bg-card rounded-2xl p-3 text-center border border-border shadow-sm">
               <p className="text-xl font-bold text-primary">{v}</p>
               <p className="text-[10px] text-muted-foreground">{l}</p>
@@ -2536,9 +3500,12 @@ function ClassManagementScreen({ onBack }: { onBack: () => void }) {
         </div>
       </div>
       <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-2">
-        {classesData.map((c, i) => (
+        {visibleClasses.length === 0 && (
+          <p className="text-center text-xs text-muted-foreground py-8">No {shiftFilter.toLowerCase()} classes</p>
+        )}
+        {visibleClasses.map(c => (
           <div key={c.id} className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
-            <button onClick={() => setExpanded(expanded === i ? null : i)} className="w-full px-4 py-3.5 flex items-center gap-3">
+            <button onClick={() => setExpanded(expanded === c.id ? null : c.id)} className="w-full px-4 py-3.5 flex items-center gap-3">
               <div className="w-10 h-10 bg-secondary rounded-xl flex items-center justify-center flex-shrink-0">
                 <BookOpen size={16} className="text-primary" />
               </div>
@@ -2547,10 +3514,10 @@ function ClassManagementScreen({ onBack }: { onBack: () => void }) {
                 <p className="text-xs text-muted-foreground">{c.teacher} · {c.students} students</p>
               </div>
               <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full mr-2 ${c.shift === "Morning" ? "bg-amber-50 text-amber-700" : c.shift === "Afternoon" ? "bg-blue-50 text-blue-700" : "bg-purple-50 text-purple-700"}`}>{c.shift}</span>
-              <ChevronDown size={16} className={`text-muted-foreground transition-transform ${expanded === i ? "rotate-180" : ""}`} />
+              <ChevronDown size={16} className={`text-muted-foreground transition-transform ${expanded === c.id ? "rotate-180" : ""}`} />
             </button>
             <AnimatePresence>
-              {expanded === i && (
+              {expanded === c.id && (
                 <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }} className="overflow-hidden">
                   <div className="px-4 pb-4 pt-1 border-t border-border/50 space-y-2">
                     <div className="grid grid-cols-2 gap-2 text-xs">
@@ -2559,8 +3526,8 @@ function ClassManagementScreen({ onBack }: { onBack: () => void }) {
                       ))}
                     </div>
                     <div className="flex gap-2 mt-2">
-                      <button className="flex-1 bg-secondary text-primary rounded-xl py-2 text-xs font-semibold">View Students</button>
-                      <button className="flex-1 border border-border rounded-xl py-2 text-xs font-semibold text-foreground">Edit Class</button>
+                      <button onClick={() => onViewStudents(c.name)} className="flex-1 bg-secondary text-primary rounded-xl py-2 text-xs font-semibold">View Students</button>
+                      <button onClick={() => { setError(""); setEditing(c); }} className="flex-1 border border-border rounded-xl py-2 text-xs font-semibold text-foreground">Edit Class</button>
                     </div>
                   </div>
                 </motion.div>
@@ -2569,14 +3536,64 @@ function ClassManagementScreen({ onBack }: { onBack: () => void }) {
           </div>
         ))}
       </div>
+      {editing && (
+        <Sheet title={editing.id === 0 ? "Add Class" : `Edit ${editing.name}`} onClose={() => setEditing(null)}>
+          <FormGroup label="Class Name"><input value={editing.name} onChange={e => setEditing({ ...editing, name: e.target.value })} placeholder="e.g. Qaida 3" className={inputCls} /></FormGroup>
+          <FormGroup label="Teacher">
+            <select value={editing.teacher} onChange={e => setEditing({ ...editing, teacher: e.target.value })} className={inputCls}>
+              {[...new Set([editing.teacher, ...teachers.map(t => t.name)])].map(n => <option key={n}>{n}</option>)}
+            </select>
+          </FormGroup>
+          <FormGroup label="Shift">
+            <div className="flex gap-2">
+              {["Morning", "Afternoon", "Evening"].map(s => (
+                <button key={s} onClick={() => setEditing({ ...editing, shift: s })} className={`flex-1 py-2.5 rounded-xl text-xs font-semibold border ${editing.shift === s ? "bg-primary text-white border-primary" : "bg-card border-border text-muted-foreground"}`}>{s}</button>
+              ))}
+            </div>
+          </FormGroup>
+          <FormGroup label="Room"><input value={editing.room} onChange={e => setEditing({ ...editing, room: e.target.value })} placeholder="e.g. Room 4" className={inputCls} /></FormGroup>
+          {error && <p className="text-xs text-red-600 font-semibold">{error}</p>}
+          <PrimaryBtn label={editing.id === 0 ? "Add Class" : "Save Changes"} icon={CheckCircle} onClick={save} />
+        </Sheet>
+      )}
+      {toast}
     </div>
   );
 }
 
-function AttendanceDashboard({ onNav, onBack }: { onNav: (s: Screen) => void; onBack: () => void }) {
-  const [shift, setShift] = useState("Morning");
-  const total = 350, present = 312, absent = 38;
-  const rate = Math.round((present / total) * 100);
+const SHIFTS = ["Morning", "Afternoon", "Evening"] as const;
+const shiftBadge = (s: string) => s === "Morning" ? "bg-amber-50 text-amber-700" : s === "Afternoon" ? "bg-blue-50 text-blue-700" : "bg-purple-50 text-purple-700";
+
+function AttendanceDashboard({ onNav, onBack, onDrawer, onOpenList }: {
+  onNav: (s: Screen) => void;
+  onBack: () => void;
+  onDrawer?: () => void;
+  // Opens today's attendance list pre-filtered (tab / shift / class)
+  onOpenList: (filter: { tab: AttendanceStatus; shift?: string; cls?: string; date?: string }) => void;
+}) {
+  const { records } = useAttendance();
+  const [date, setDate] = useState(APP_TODAY);
+  const [shift, setShift] = useState<string>("All");
+  const [toast, showToast] = useToast();
+  const day = records[date] ?? {};
+  const statsFor = (list: typeof students) => {
+    const onTime = list.filter(st => day[st.id]?.status === "Present").length;
+    const late = list.filter(st => day[st.id]?.status === "Late").length;
+    const absent = list.filter(st => day[st.id]?.status === "Absent").length;
+    const marked = onTime + late + absent;
+    // Late students attended, so they count towards the attendance rate
+    return { total: list.length, present: onTime + late, onTime, late, absent, unmarked: list.length - marked, rate: marked ? Math.round(((onTime + late) / marked) * 100) : 0 };
+  };
+  const shiftStudents = shift === "All" ? students : students.filter(st => st.shift === shift);
+  const { total, present, onTime, late, absent, unmarked, rate } = statsFor(shiftStudents);
+  const shownShifts = shift === "All" ? SHIFTS : SHIFTS.filter(s => s === shift);
+  const classRows = (s: string) => classesData.filter(c => c.shift === s).map(c => ({ name: c.name, ...statsFor(students.filter(st => st.class === c.name)) }));
+  const shiftTeachers = teachers.filter(t => shift === "All" || t.shift.includes(shift));
+  const teacherToday = (id: number) => teacherLogFor(id)[0];
+  const exportCsv = () => {
+    downloadFile(`Attendance_${shift}_${date}.csv`, toCsv([["Roll", "Name", "Class", "Shift", "Status", "Check-in / Reason"], ...shiftStudents.map(st => [st.roll, st.name, st.class, st.shift, day[st.id]?.status ?? "Not marked", day[st.id]?.time ?? day[st.id]?.reason ?? "-"])]));
+    showToast(`Exported ${shift === "All" ? "all shifts" : shift} attendance`);
+  };
   return (
     <div className="absolute inset-0 flex flex-col bg-background">
       <AppBar title="Attendance" onBack={onBack} right={
@@ -2586,21 +3603,22 @@ function AttendanceDashboard({ onNav, onBack }: { onNav: (s: Screen) => void; on
       } />
       <div className="flex-1 overflow-y-auto px-4 pt-4 pb-24 space-y-4">
         <div className="flex gap-2">
-          <div className="flex-1 bg-card border border-border rounded-2xl px-3 py-2.5 flex items-center gap-2">
-            <Calendar size={15} className="text-muted-foreground" /><span className="text-sm font-medium text-foreground">4 August 2026</span>
-          </div>
-          <div className="flex gap-1">
-            {["Morning", "Aftn.", "Eve."].map((s, i) => (
-              <button key={s} onClick={() => setShift(["Morning", "Afternoon", "Evening"][i])} className={`px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors ${shift === ["Morning", "Afternoon", "Evening"][i] ? "bg-primary text-white" : "bg-card border border-border text-muted-foreground"}`}>{s}</button>
-            ))}
-          </div>
+          <DateField value={date} onChange={setDate} />
+          {date !== APP_TODAY && <button onClick={() => setDate(APP_TODAY)} className="px-3 rounded-xl text-xs font-semibold bg-card border border-border text-muted-foreground">Today</button>}
         </div>
-        {/* Summary */}
+        <p className="text-xs text-muted-foreground font-medium -mt-2">{fmtLongDate(date)}</p>
+        {isHoliday(date) && <EmptyState icon={Calendar} title="Holiday" desc="Sunday is the weekly holiday – no attendance is taken." />}
+        <div className="flex gap-2">
+          {["All", ...SHIFTS].map(s => (
+            <button key={s} onClick={() => setShift(s)} className={`flex-1 py-2 rounded-xl text-xs font-semibold transition-colors ${shift === s ? "bg-primary text-white" : "bg-card border border-border text-muted-foreground"}`}>{s}</button>
+          ))}
+        </div>
+        {/* Summary for the selected shift(s) */}
         <div className="bg-card rounded-2xl p-4 shadow-sm border border-border flex items-center gap-4">
           <div className="relative w-28 h-28 flex-shrink-0">
             <PieChart width={112} height={112}>
-              <Pie data={pieData} cx={52} cy={52} innerRadius={34} outerRadius={50} dataKey="value" strokeWidth={0}>
-                {pieData.map((_, i) => <Cell key={i} fill={COLORS[i]} />)}
+              <Pie data={[{ value: onTime }, { value: late }, { value: absent }, { value: unmarked || (total ? 0 : 1) }]} cx={52} cy={52} innerRadius={34} outerRadius={50} dataKey="value" strokeWidth={0}>
+                <Cell fill="#0D6B4E" /><Cell fill="#F59E0B" /><Cell fill="#F87171" /><Cell fill="#E5E7EB" />
               </Pie>
             </PieChart>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -2609,51 +3627,83 @@ function AttendanceDashboard({ onNav, onBack }: { onNav: (s: Screen) => void; on
             </div>
           </div>
           <div className="flex-1 space-y-2.5">
-            {[["Present", present, "text-emerald-600", "bg-emerald-500"], ["Absent", absent, "text-red-600", "bg-red-500"], ["Total", total, "text-foreground", "bg-primary"]].map(([l, v, tc, dc]) => (
-              <div key={l as string} className="flex items-center gap-2.5">
+            {([["Present", onTime, "text-emerald-600", "bg-emerald-500", "Present"], ["Late", late, "text-amber-600", "bg-amber-500", "Late"], ["Absent", absent, "text-red-600", "bg-red-500", "Absent"], ["Total", total, "text-foreground", "bg-primary", null]] as const).map(([l, v, tc, dc, tab]) => (
+              <button key={l} disabled={!tab} onClick={() => tab && onOpenList({ tab, shift: shift === "All" ? undefined : shift, date })} className="w-full flex items-center gap-2.5 text-left">
                 <div className={`w-2.5 h-2.5 rounded-full ${dc} flex-shrink-0`} />
-                <span className="text-xs text-muted-foreground flex-1">{l as string}</span>
-                <span className={`text-sm font-bold ${tc}`}>{v as number}</span>
+                <span className="text-xs text-muted-foreground flex-1">{l}</span>
+                <span className={`text-sm font-bold ${tc}`}>{v}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        {/* Shift split */}
+        {shift === "All" && (
+          <div className="grid grid-cols-3 gap-2">
+            {SHIFTS.map(s => {
+              const st = statsFor(students.filter(x => x.shift === s));
+              return (
+                <button key={s} onClick={() => setShift(s)} className="bg-card rounded-2xl p-3 border border-border shadow-sm text-center active:scale-95 transition-transform">
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${shiftBadge(s)}`}>{s}</span>
+                  <p className="text-lg font-bold text-foreground mt-1.5">{st.present}<span className="text-xs text-muted-foreground font-medium">/{st.total}</span></p>
+                  <p className={`text-[10px] font-semibold ${st.absent ? "text-red-600" : st.late ? "text-amber-600" : "text-emerald-600"}`}>{st.absent ? `${st.absent} absent` : st.late ? `${st.late} late` : st.unmarked === st.total ? "Not marked" : "All present"}</p>
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {/* Class-wise, grouped by shift */}
+        <div>
+          <SectionHeader title="Class-wise Breakdown" action="Export" onAction={exportCsv} />
+          <div className="space-y-3">
+            {shownShifts.map(s => (
+              <div key={s} className="space-y-2">
+                {shift === "All" && <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest pt-1">{s} · {shiftTimes[s]}</p>}
+                {classRows(s).map(c => (
+                  <button key={c.name} onClick={() => onOpenList({ tab: c.absent ? "Absent" : c.late ? "Late" : "Present", cls: c.name, date })} className="w-full text-left bg-card rounded-2xl px-4 py-3 shadow-sm border border-border active:bg-muted/40">
+                    <div className="flex justify-between items-center mb-1.5">
+                      <span className="text-sm font-medium text-foreground">{c.name}</span>
+                      <span className="text-xs font-bold text-primary">{c.present}/{c.total}</span>
+                    </div>
+                    <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+                      <motion.div initial={{ width: 0 }} animate={{ width: `${c.rate}%` }} transition={{ duration: 0.8 }} className={`h-full rounded-full ${c.rate >= 90 ? "bg-emerald-500" : c.rate >= 80 ? "bg-primary" : c.rate >= 70 ? "bg-amber-500" : "bg-red-500"}`} />
+                    </div>
+                    <p className="text-[10px] text-muted-foreground mt-1">{c.rate}% present{c.late ? ` · ${c.late} late` : ""}{c.absent ? ` · ${c.absent} absent` : ""}</p>
+                  </button>
+                ))}
               </div>
             ))}
           </div>
         </div>
-        {/* Class-wise */}
-        <div>
-          <SectionHeader title="Class-wise Breakdown" action="Export" />
-          <div className="space-y-2">
-            {[{ name: "Quran Para 4–10", present: 38, total: 42 }, { name: "High Class 1", present: 22, total: 24 }, { name: "Amma", present: 45, total: 52 }, { name: "Qaida 1", present: 33, total: 38 }, { name: "Para 21–30", present: 24, total: 30 }].map(c => {
-              const p = Math.round((c.present / c.total) * 100);
-              return (
-                <div key={c.name} onClick={() => onNav("student_attendance")} className="bg-card rounded-2xl px-4 py-3 shadow-sm border border-border active:bg-muted/40">
-                  <div className="flex justify-between items-center mb-1.5">
-                    <span className="text-sm font-medium text-foreground">{c.name}</span>
-                    <span className="text-xs font-bold text-primary">{c.present}/{c.total}</span>
-                  </div>
-                  <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-                    <motion.div initial={{ width: 0 }} animate={{ width: `${p}%` }} transition={{ duration: 0.8 }} className={`h-full rounded-full ${p >= 90 ? "bg-emerald-500" : p >= 80 ? "bg-primary" : p >= 70 ? "bg-amber-500" : "bg-red-500"}`} />
-                  </div>
-                  <p className="text-[10px] text-muted-foreground mt-1">{p}% present</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-        {/* Teacher Attend. */}
+        {/* Teacher attendance for the selected shift(s) */}
         <div>
           <SectionHeader title="Teacher Attendance" action="View all" onAction={() => onNav("teacher_attendance_admin")} />
-          {teachers.slice(0, 3).map(t => (
-            <div key={t.id} className="bg-card rounded-2xl px-4 py-3 border border-border shadow-sm mb-2 flex items-center gap-3">
-              <Avatar initials={t.initials} size="sm" bg="blue" />
-              <div className="flex-1 min-w-0"><p className="text-sm font-semibold text-foreground truncate">{t.name}</p><p className="text-xs text-muted-foreground">{t.subject}</p></div>
-              <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-            </div>
-          ))}
+          {shiftTeachers.map(t => {
+            const rec = teacherToday(t.id);
+            const dot = rec.status === "Present" ? "bg-emerald-500" : rec.status === "Late" ? "bg-amber-500" : rec.status === "Absent" ? "bg-red-500" : "bg-blue-500";
+            return (
+              <div key={t.id} className="bg-card rounded-2xl px-4 py-3 border border-border shadow-sm mb-2 flex items-center gap-3">
+                <Avatar initials={t.initials} size="sm" bg="blue" />
+                <div className="flex-1 min-w-0"><p className="text-sm font-semibold text-foreground truncate">{t.name}</p><p className="text-xs text-muted-foreground">{t.shift}</p></div>
+                <span className="text-[10px] font-semibold text-muted-foreground">{rec.status}</span>
+                <div className={`w-2.5 h-2.5 rounded-full ${dot}`} />
+              </div>
+            );
+          })}
         </div>
       </div>
-      <AdminBottomNav active="attendance_dashboard" onNav={onNav} />
+      {toast}
+      <AdminBottomNav active="attendance_dashboard" onNav={onNav} onMore={onDrawer} />
     </div>
   );
+}
+
+// Stable 9×9 QR pattern per shift (same every render and in the downloaded file)
+function qrPattern(seedText: string): boolean[] {
+  let seed = [...seedText].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0;
+  return Array.from({ length: 81 }, () => {
+    seed = (seed * 1103515245 + 12345) >>> 0;
+    return (seed >>> 16) % 100 > 45;
+  });
 }
 
 function QRGeneratorScreen({ onBack, onScanSuccess }: { onBack: () => void; onScanSuccess: () => void }) {
@@ -2661,6 +3711,21 @@ function QRGeneratorScreen({ onBack, onScanSuccess }: { onBack: () => void; onSc
   const [generated, setGenerated] = useState(false);
   const [generating, setGenerating] = useState(false);
   const shiftTime: Record<string, string> = { Morning: "7:00 AM – 9:00 AM", Afternoon: "2:30 PM – 4:30 PM", Evening: "7:30 PM – 9:30 PM" };
+  const [toast, showToast] = useToast();
+  const cells = qrPattern(shift);
+  const downloadQr = () => {
+    const rects = cells.map((on, i) => on ? `<rect x="${(i % 9) * 10 + 10}" y="${Math.floor(i / 9) * 10 + 10}" width="10" height="10" fill="#fff"/>` : "").join("");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="110" height="110"><rect width="110" height="110" rx="10" fill="#1a2b22"/>${rects}</svg>`;
+    downloadFile(`Markaz_QR_${shift}.svg`, svg, "image/svg+xml");
+    showToast("QR code downloaded");
+  };
+  const shareQr = async () => {
+    const text = `Markaz Maktab ${shift} attendance QR (${shiftTime[shift]})`;
+    try {
+      if (navigator.share) await navigator.share({ title: "Markaz Maktab QR", text });
+      else { await navigator.clipboard.writeText(text); showToast("Details copied to clipboard"); }
+    } catch (e) {}
+  };
   return (
     <div className="absolute inset-0 flex flex-col bg-background">
       <AppBar title="QR Attendance" onBack={onBack} />
@@ -2688,7 +3753,7 @@ function QRGeneratorScreen({ onBack, onScanSuccess }: { onBack: () => void; onSc
             <>
               <div className="relative w-48 h-48">
                 <div className="w-full h-full bg-foreground rounded-2xl p-3 grid grid-cols-9 grid-rows-9 gap-0.5">
-                  {Array.from({ length: 81 }).map((_, i) => <div key={i} style={{ backgroundColor: Math.random() > 0.45 ? "white" : "transparent", borderRadius: 1 }} />)}
+                  {cells.map((on, i) => <div key={i} style={{ backgroundColor: on ? "white" : "transparent", borderRadius: 1 }} />)}
                 </div>
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-lg">
@@ -2715,10 +3780,10 @@ function QRGeneratorScreen({ onBack, onScanSuccess }: { onBack: () => void; onSc
           <PrimaryBtn label="Generate QR Code" loading={generating} icon={QrCode} onClick={() => { setGenerating(true); setTimeout(() => { setGenerating(false); setGenerated(true); }, 1500); }} />
         ) : (
           <div className="space-y-3">
-            <PrimaryBtn label="Download as PDF" icon={Download} onClick={() => {}} />
+            <PrimaryBtn label="Download QR Code" icon={Download} onClick={downloadQr} />
             <div className="flex gap-3">
-              <OutlineBtn label="Print" icon={Printer} onClick={() => {}} />
-              <OutlineBtn label="Share" icon={Share2} onClick={() => {}} />
+              <OutlineBtn label="Print" icon={Printer} onClick={() => window.print()} />
+              <OutlineBtn label="Share" icon={Share2} onClick={shareQr} />
             </div>
             <button onClick={onScanSuccess} className="w-full border border-primary bg-secondary rounded-2xl py-3.5 text-sm font-semibold text-primary flex items-center justify-center gap-2">
               <Scan size={16} />Simulate Teacher Scan
@@ -2733,12 +3798,13 @@ function QRGeneratorScreen({ onBack, onScanSuccess }: { onBack: () => void; onSc
 function QRScanScreen({ onBack, onSuccess, onError }: { onBack: () => void; onSuccess: () => void; onError: () => void }) {
   const [scanning, setScanning] = useState(true);
   useEffect(() => { if (scanning) { const t = setTimeout(() => { setScanning(false); onSuccess(); }, 2500); return () => clearTimeout(t); } }, [scanning, onSuccess]);
+  const [flash, setFlash] = useState(false);
   return (
     <div className="absolute inset-0 bg-foreground flex flex-col">
       <div className="flex items-center gap-3 px-4 py-3">
         <button onClick={onBack} className="p-2 rounded-full bg-white/10 active:scale-90"><ChevronLeft size={22} className="text-white" /></button>
         <span className="text-white font-semibold flex-1">Scan QR Code</span>
-        <button className="p-2 rounded-full bg-white/10"><Zap size={18} className="text-white" /></button>
+        <button onClick={() => setFlash(f => !f)} className={`p-2 rounded-full ${flash ? "bg-amber-400" : "bg-white/10"}`}><Zap size={18} className={flash ? "text-foreground fill-current" : "text-white"} /></button>
       </div>
       <div className="flex-1 flex flex-col items-center justify-center relative">
         <div className="relative w-64 h-64 flex items-center justify-center">
@@ -2760,7 +3826,7 @@ function QRScanScreen({ onBack, onSuccess, onError }: { onBack: () => void; onSu
         </div>
       </div>
       <div className="px-4 pb-10 space-y-2">
-        <p className="text-center text-white/40 text-xs">Markaz Digital verifies: QR validity · Date · Time · GPS · Identity</p>
+        <p className="text-center text-white/40 text-xs">Markaz Maktab verifies: QR validity · Date · Time · GPS · Identity</p>
         <button onClick={onError} className="w-full border border-white/10 rounded-2xl py-3 text-sm font-medium text-white/50">Simulate Invalid QR</button>
       </div>
     </div>
@@ -2783,7 +3849,7 @@ function QRSuccessScreen({ onBack }: { onBack: () => void }) {
           <p className="text-muted-foreground text-sm">JazakAllah Khair. Your attendance has been recorded for today's Morning Shift.</p>
         </div>
         <div className="bg-card rounded-2xl border border-border w-full overflow-hidden">
-          {[["Teacher", "Qari Saeed Ahmed"], ["Shift", "Morning · 7:00–9:00 AM"], ["Date", "Monday, 4 Aug 2026"], ["Time Marked", "7:03 AM"], ["Location", "Verified ✓"], ["Status", "Present ✓"]].map(([k, v], i, arr) => (
+          {[["Teacher", "Qari Saeed Ahmed"], ["Shift", "Morning · 7:00–9:00 AM"], ["Date", "Tuesday, 4 Aug 2026"], ["Time Marked", "7:03 AM"], ["Location", "Verified ✓"], ["Status", "Present ✓"]].map(([k, v], i, arr) => (
             <div key={k} className={`flex justify-between px-4 py-3 ${i < arr.length - 1 ? "border-b border-border/50" : ""}`}>
               <span className="text-xs text-muted-foreground">{k}</span>
               <span className={`text-xs font-semibold ${v?.toString().includes("✓") ? "text-emerald-600" : "text-foreground"}`}>{v}</span>
@@ -2820,6 +3886,7 @@ function QRErrorScreen({ onBack, onRetry }: { onBack: () => void; onRetry: () =>
 }
 
 function ExamDashboard({ onNav, onBack }: { onNav: (s: Screen) => void; onBack: () => void }) {
+  const [showAllExams, setShowAllExams] = useState(false);
   return (
     <div className="absolute inset-0 flex flex-col bg-background">
       <AppBar title="Exams & Results" onBack={onBack} right={
@@ -2831,37 +3898,13 @@ function ExamDashboard({ onNav, onBack }: { onNav: (s: Screen) => void; onBack: 
         <div className="grid grid-cols-2 gap-3">
           <StatCard label="This Month's Exams" value="3" sub="2 completed" icon={FileText} iconBg="bg-primary" />
           <StatCard label="Average Score" value="78%" sub="All classes" icon={TrendingUp} iconBg="bg-amber-500" />
-          <StatCard label="Students Tested" value="348" sub="100% coverage" icon={Users} iconBg="bg-blue-500" />
-          <StatCard label="Top Class" value="HCl 1" sub="94% avg score" icon={Award} iconBg="bg-purple-500" />
-        </div>
-
-        {/* Question-Wise Progress Assessment Banner (Admin & Principal) */}
-        <div
-          onClick={() => onNav("question_progress")}
-          className="bg-gradient-to-r from-emerald-800 to-teal-900 rounded-2xl p-4 text-white shadow-sm flex items-center justify-between cursor-pointer active:scale-[0.98] transition-transform"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300 flex-shrink-0">
-              <Shield size={20} />
-            </div>
-            <div>
-              <span className="text-[9px] font-black uppercase tracking-wider text-amber-300 block">
-                ADMIN & PRINCIPAL CERTIFIED
-              </span>
-              <p className="font-bold text-sm text-white">
-                Question-Wise Progress & Evaluation
-              </p>
-              <p className="text-[10px] text-white/70">
-                Item-by-item progress, completion status & mastery
-              </p>
-            </div>
-          </div>
-          <ChevronRight size={18} className="text-white/60 flex-shrink-0" />
+          <StatCard label="Students Tested" value={String(students.length)} sub="100% coverage" icon={Users} iconBg="bg-blue-500" />
+          <StatCard label="Top Class" value="High Class 1" sub="94% avg score" icon={Award} iconBg="bg-purple-500" />
         </div>
 
         <div>
-          <SectionHeader title="Examinations" action="View all" />
-          {[{ name: "Monthly Assessment – July", date: "28 Jul 2026", classes: "All classes", status: "completed", avg: "78%" }, { name: "Hifz Progress Test", date: "15 Jul 2026", classes: "High Class 1 & 2", status: "completed", avg: "91%" }, { name: "Tajweed Exam – August", date: "10 Aug 2026", classes: "Para 1–20", status: "upcoming", avg: "–" }, { name: "Monthly Assessment – Aug", date: "25 Aug 2026", classes: "All classes", status: "draft", avg: "–" }].map((e, i) => (
+          <SectionHeader title="Examinations" action={showAllExams ? "Show less" : "View all"} onAction={() => setShowAllExams(v => !v)} />
+          {[{ name: "Monthly Assessment – July", date: "28 Jul 2026", classes: "All classes", status: "completed", avg: "78%" }, { name: "Hifz Progress Test", date: "15 Jul 2026", classes: "High Class 1 & 2", status: "completed", avg: "91%" }, { name: "Tajweed Exam – August", date: "10 Aug 2026", classes: "Para 1–20", status: "upcoming", avg: "–" }, { name: "Monthly Assessment – Aug", date: "25 Aug 2026", classes: "All classes", status: "draft", avg: "–" }].slice(0, showAllExams ? undefined : 3).map((e, i) => (
             <div key={i} onClick={() => onNav("marks_entry")} className="bg-card rounded-2xl p-4 shadow-sm border border-border mb-2 flex gap-3 active:scale-[0.98] transition-transform">
               <div className={`w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 ${e.status === "completed" ? "bg-primary" : e.status === "upcoming" ? "bg-amber-50" : "bg-muted"}`}>
                 {e.status === "completed" ? <CheckCircle size={18} className="text-white" /> : e.status === "upcoming" ? <Clock size={18} className="text-amber-600" /> : <Edit2 size={18} className="text-muted-foreground" />}
@@ -2935,7 +3978,7 @@ export function getMadrasaGradeInfo(pct: number) {
   return madrasaGradingSystem[5];
 }
 
-function MarksheetScreen({ onBack, onNav }: { onBack: () => void; onNav?: (s: Screen) => void }) {
+function MarksheetScreen({ onBack, onNav, canEdit = true }: { onBack: () => void; onNav?: (s: Screen) => void; canEdit?: boolean }) {
   const { language } = useLanguage();
   const [subjects, setSubjects] = useState<MadrasaSubjectMark[]>(defaultMadrasaSubjects);
   const [studentId, setStudentId] = useState<number>(1);
@@ -3043,11 +4086,12 @@ function MarksheetScreen({ onBack, onNav }: { onBack: () => void; onNav?: (s: Sc
         </AnimatePresence>
 
         {/* Quick Student Switcher Bar */}
-        <div className="flex items-center justify-between bg-card p-2.5 rounded-2xl border border-border shadow-xs">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-card p-2.5 rounded-2xl border border-border shadow-xs">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
             <span className="text-[10px] font-bold text-muted-foreground uppercase">{language === "gu" ? "તાલિબે ઇલ્મ:" : "Student:"}</span>
             <select
               value={studentId}
+              disabled={!canEdit}
               onChange={e => {
                 const id = Number(e.target.value);
                 setStudentId(id);
@@ -3069,7 +4113,7 @@ function MarksheetScreen({ onBack, onNav }: { onBack: () => void; onNav?: (s: Sc
                   setPassRank(8);
                 }
               }}
-              className="bg-muted px-2.5 py-1 rounded-xl text-xs font-bold text-foreground border-none outline-none"
+              className="bg-muted px-2.5 py-1 rounded-xl text-xs font-bold text-foreground border-none outline-none min-w-0 max-w-full truncate"
             >
               <option value={1}>અહમદ બિલાલ (Ahmed Bilal) - H-101</option>
               <option value={2}>મોહમ્મદ ઝૈદ (Mohammed Zaid) - H-102</option>
@@ -3078,12 +4122,14 @@ function MarksheetScreen({ onBack, onNav }: { onBack: () => void; onNav?: (s: Sc
             </select>
           </div>
 
-          <button
-            onClick={() => setShowEditModal(true)}
-            className="text-[10px] font-bold text-primary bg-primary/10 hover:bg-primary/20 px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1"
-          >
-            <Edit2 size={11} /> {language === "gu" ? "ગુણ બદલો" : "Enter Marks"}
-          </button>
+          {canEdit && (
+            <button
+              onClick={() => setShowEditModal(true)}
+              className="text-[10px] font-bold text-primary bg-primary/10 hover:bg-primary/20 px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1 flex-shrink-0"
+            >
+              <Edit2 size={11} /> {language === "gu" ? "ગુણ બદલો" : "Enter Marks"}
+            </button>
+          )}
         </div>
 
         {/* ══════════ EXACT PHYSICAL RESULT SHEET REPLICA ══════════ */}
@@ -3131,14 +4177,14 @@ function MarksheetScreen({ onBack, onNav }: { onBack: () => void; onNav?: (s: Sc
 
             {/* Student Dossier Header Lines */}
             <div className="space-y-1 text-xs border-b border-gray-300 pb-2.5">
-              <div className="flex justify-between items-center gap-2">
-                <div className="flex items-center gap-1 flex-1">
+              <div className="flex flex-col gap-1">
+                <div className="flex items-center gap-1 min-w-0">
                   <span className="font-bold whitespace-nowrap">તાલીબે ઇલ્મનું નામ:</span>
                   <span className="border-b border-dotted border-gray-600 flex-1 font-bold text-emerald-900 px-1 truncate">
                     {studentName}
                   </span>
                 </div>
-                <div className="flex items-center gap-1 w-32">
+                <div className="flex items-center gap-1 min-w-0">
                   <span className="font-bold whitespace-nowrap">ક્લાસ:</span>
                   <span className="border-b border-dotted border-gray-600 flex-1 font-bold text-gray-800 px-1 truncate">
                     {className}
@@ -3146,20 +4192,20 @@ function MarksheetScreen({ onBack, onNav }: { onBack: () => void; onNav?: (s: Sc
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 pt-0.5">
-                <div className="flex items-center gap-1 col-span-1">
+              <div className="grid grid-cols-2 gap-x-2 gap-y-1 pt-0.5">
+                <div className="flex items-center gap-1 col-span-2 min-w-0">
                   <span className="font-bold whitespace-nowrap">ઉસ્તાદનું નામ:</span>
                   <span className="border-b border-dotted border-gray-600 flex-1 font-semibold text-gray-800 px-1 truncate">
                     {teacherName}
                   </span>
                 </div>
-                <div className="flex items-center gap-1 col-span-1">
+                <div className="flex items-center gap-1 col-span-1 min-w-0">
                   <span className="font-bold whitespace-nowrap">ઇસ્લામી તા.:</span>
                   <span className="border-b border-dotted border-gray-600 flex-1 font-semibold text-gray-800 px-1 text-center truncate">
                     {islamicDate}
                   </span>
                 </div>
-                <div className="flex items-center gap-1 col-span-1">
+                <div className="flex items-center gap-1 col-span-1 min-w-0">
                   <span className="font-bold whitespace-nowrap">અંગ્રેજી તા.:</span>
                   <span className="border-b border-dotted border-gray-600 flex-1 font-semibold text-gray-800 px-1 text-center truncate">
                     {englishDate}
@@ -3177,13 +4223,13 @@ function MarksheetScreen({ onBack, onNav }: { onBack: () => void; onNav?: (s: Sc
 
             {/* ─── SIDE-BY-SIDE TABLES: 10 SUBJECTS + 6-TIER GRADING SYSTEM ─── */}
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse border border-gray-800 text-[11px]">
+              <table className="w-full text-left border-collapse border border-gray-800 text-[10px] leading-tight">
                 <thead>
                   <tr className="bg-gray-100 text-gray-900 border-b border-gray-800 text-center font-bold">
                     <th className="border border-gray-800 p-1 w-7">ક્રમાંક</th>
-                    <th className="border border-gray-800 p-1 text-left min-w-[140px]">વિષય</th>
-                    <th className="border border-gray-800 p-1 w-12">કુલ ગુણ</th>
-                    <th className="border border-gray-800 p-1 w-12">મેળવેલ ગુણ</th>
+                    <th className="border border-gray-800 p-1 text-left min-w-[76px]">વિષય</th>
+                    <th className="border border-gray-800 p-0.5 w-9">કુલ ગુણ</th>
+                    <th className="border border-gray-800 p-0.5 w-10">મેળવેલ ગુણ</th>
                     {/* Header spanning the right grading table */}
                     <th colSpan={3} className="border border-gray-800 p-1 bg-gray-200 text-center font-black">
                       ગ્રેડિંગ સિસ્ટમ
@@ -3191,9 +4237,9 @@ function MarksheetScreen({ onBack, onNav }: { onBack: () => void; onNav?: (s: Sc
                   </tr>
                   <tr className="bg-gray-50 text-gray-800 border-b border-gray-800 text-[10px] text-center font-bold">
                     <th colSpan={4} className="border-r border-gray-800"></th>
-                    <th className="border border-gray-800 p-1 w-16">ટકા રેન્જ</th>
-                    <th className="border border-gray-800 p-1 w-20">દરજ્જો</th>
-                    <th className="border border-gray-800 p-1 w-10">ગ્રેડ</th>
+                    <th className="border border-gray-800 p-0.5 w-10">ટકા રેન્જ</th>
+                    <th className="border border-gray-800 p-0.5 w-12">દરજ્જો</th>
+                    <th className="border border-gray-800 p-0.5 w-7">ગ્રેડ</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -3554,7 +4600,7 @@ function MarksEntryScreen({ onBack, onNav }: { onBack: () => void; onNav: (s: Sc
           <div className="flex justify-between items-start">
             <div>
               <span className="text-[10px] font-black uppercase tracking-wider text-amber-300 block">
-                {language === "gu" ? "મરકઝ મદ્રસા · વાર્ષિક મૂલ્યાંકન" : "MARKAZ MADRASA · ANNUAL EVALUATION"}
+                {language === "gu" ? "મરકઝ મક્તબ · વાર્ષિક મૂલ્યાંકન" : "MARKAZ MAKTAB · ANNUAL EVALUATION"}
               </span>
               <h2 className="text-lg font-black text-white mt-0.5">
                 {language === "gu" ? "વાર્ષિક પરીક્ષા ગુણ પત્રક (2026)" : "Annual Examination Marks Entry"}
@@ -3710,466 +4756,143 @@ function MarksEntryScreen({ onBack, onNav }: { onBack: () => void; onNav: (s: Sc
   );
 }
 
-// ─── QUESTION-WISE PROGRESS & EVALUATION (ADMIN & PRINCIPAL) ──────────────────
-
-function QuestionProgressScreen({ onBack, onNav }: { onBack: () => void; onNav: (s: Screen) => void }) {
-  const { t, language } = useLanguage();
-  const [items, setItems] = useState<QuestionProgressItem[]>(initialQuestionProgressData);
-  const [classFilter, setClassFilter] = useState("All");
-  const [statusFilter, setStatusFilter] = useState("All");
-  const [search, setSearch] = useState("");
-  const [isExporting, setIsExporting] = useState(false);
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  // New question form state
-  const [newTitle, setNewTitle] = useState("");
-  const [newClass, setNewClass] = useState("Takhti");
-  const [newCategory, setNewCategory] = useState("Tajweed & Makharij");
-  const [newMarks, setNewMarks] = useState("10");
-  const [newDifficulty, setNewDifficulty] = useState<"Easy" | "Medium" | "Hard">("Medium");
-
-  const classes = ["All", "Takhti", "Qaida 1", "Qaida 2", "Amma", "Quran Para 4–10"];
-  const statuses = ["All", "Done", "In Progress", "Pending"];
-
-  const filtered = items.filter(q => {
-    const matchClass = classFilter === "All" || q.classLevel === classFilter;
-    const matchStatus =
-      statusFilter === "All" ||
-      (statusFilter === "Done" && q.status === "done") ||
-      (statusFilter === "In Progress" && q.status === "in_progress") ||
-      (statusFilter === "Pending" && q.status === "pending");
-    const matchSearch =
-      q.title.toLowerCase().includes(search.toLowerCase()) ||
-      q.code.toLowerCase().includes(search.toLowerCase()) ||
-      q.category.toLowerCase().includes(search.toLowerCase());
-    return matchClass && matchStatus && matchSearch;
-  });
-
-  const totalQuestions = items.length;
-  const doneCount = items.filter(i => i.status === "done").length;
-  const inProgressCount = items.filter(i => i.status === "in_progress").length;
-  const pendingCount = items.filter(i => i.status === "pending").length;
-  const avgPassRate = Math.round(items.reduce((acc, i) => acc + i.passRate, 0) / (totalQuestions || 1));
-  const completionPercentage = Math.round((doneCount / (totalQuestions || 1)) * 100);
-
-  const toggleItemStatus = (id: number) => {
-    setItems(prev => prev.map(item => {
-      if (item.id === id) {
-        const nextStatus = item.status === "done" ? "in_progress" : "done";
-        return {
-          ...item,
-          status: nextStatus,
-          completedDate: nextStatus === "done" ? "Today (Verified)" : "In Progress",
-          verifiedBy: nextStatus === "done" ? "Principal Maulana Zubair" : "Under Review",
-        };
-      }
-      return item;
-    }));
-  };
-
-  const handleExportPDF = () => {
-    setIsExporting(true);
-    setTimeout(() => {
-      setIsExporting(false);
-      setToastMessage(language === "gu" ? "સત્તાવાર PDF અહેવાલ સફળતાપૂર્વક જનરેટ થયો!" : "Official Question Progress PDF Generated!");
-      setTimeout(() => setToastMessage(null), 2500);
-    }, 1200);
-  };
-
-  const handleAddQuestion = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newTitle.trim()) return;
-    const newItem: QuestionProgressItem = {
-      id: Date.now(),
-      code: `Q-${100 + items.length + 1}`,
-      title: newTitle.trim(),
-      category: newCategory,
-      classLevel: newClass,
-      weightage: Number(newMarks) || 10,
-      passRate: 85,
-      difficulty: newDifficulty,
-      status: "in_progress",
-      completedDate: "In Progress",
-      verifiedBy: "Approved by Principal & Admin",
-    };
-    setItems(prev => [newItem, ...prev]);
-    setNewTitle("");
-    setShowAddModal(false);
-    setToastMessage(language === "gu" ? "નવો પ્રશ્ન સફળતાપૂર્વક ઉમેરાયો!" : "New question added successfully!");
-    setTimeout(() => setToastMessage(null), 2000);
-  };
-
-  return (
-    <div className="absolute inset-0 flex flex-col bg-background">
-      <AppBar
-        title={language === "gu" ? "પ્રશ્નવાર પ્રગતિ અહેવાલ" : "Question-Wise Progress"}
-        onBack={onBack}
-        right={
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={handleExportPDF}
-              className="p-2 rounded-full bg-muted text-foreground hover:bg-muted/80 active:scale-95"
-              title="Export Official PDF"
-            >
-              {isExporting ? (
-                <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }} className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full" />
-              ) : (
-                <Download size={17} />
-              )}
-            </button>
-            <button
-              onClick={() => setShowAddModal(true)}
-              className="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center active:scale-95 shadow-sm"
-              title="Add Question"
-            >
-              <Plus size={18} />
-            </button>
-          </div>
-        }
-      />
-
-      <div className="flex-1 overflow-y-auto px-4 pt-3 pb-24 space-y-4">
-        {/* Toast Alert */}
-        <AnimatePresence>
-          {toastMessage && (
-            <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="bg-emerald-600 text-white font-bold text-xs p-3 rounded-xl flex items-center justify-center gap-2 shadow-lg">
-              <CheckCircle size={16} /> {toastMessage}
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Official Certification Card */}
-        <div className="bg-gradient-to-br from-emerald-800 to-teal-900 rounded-3xl p-4 text-white shadow-xl relative overflow-hidden">
-          <div className="absolute -right-6 -bottom-6 w-28 h-28 bg-white/10 rounded-full blur-xl pointer-events-none" />
-          <div className="flex items-start justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300">
-                <Shield size={18} />
-              </div>
-              <div>
-                <span className="text-[10px] font-black tracking-widest text-amber-300 uppercase">
-                  {language === "gu" ? "સત્તાવાર પ્રમાણિત અહેવાલ" : "OFFICIAL EVALUATION RECORD"}
-                </span>
-                <h3 className="text-sm font-bold text-white">
-                  {language === "gu" ? "પ્રશ્નવાર પ્રગતિ અને અભ્યાસક્રમ પરિણામ" : "Question-Wise Progress Assessment"}
-                </h3>
-              </div>
-            </div>
-            <span className="bg-white/15 text-white/90 text-[10px] font-semibold px-2.5 py-0.5 rounded-full border border-white/20">
-              2026–2027
-            </span>
-          </div>
-
-          <div className="bg-white/10 rounded-2xl p-3 border border-white/15 mb-3 flex items-center justify-between text-xs">
-            <div>
-              <p className="text-white/70 text-[10px] uppercase font-bold">{language === "gu" ? "જનરેટ અને ચકાસનાર" : "Generated & Certified By"}</p>
-              <p className="text-white font-bold mt-0.5">Mufti Salman (Admin) & Maulana Zubair (Principal)</p>
-            </div>
-            <div className="w-7 h-7 rounded-full bg-emerald-500/30 border border-emerald-300/50 flex items-center justify-center text-emerald-200">
-              <CheckCheck size={16} />
-            </div>
-          </div>
-
-          {/* Progress Bar */}
-          <div>
-            <div className="flex justify-between text-xs font-semibold mb-1 text-white/90">
-              <span>{language === "gu" ? "સમગ્ર પ્રશ્ન નિપુણતા પ્રગતિ" : "Total Questions Mastered"}</span>
-              <span className="text-amber-300 font-bold">{doneCount} / {totalQuestions} ({completionPercentage}%)</span>
-            </div>
-            <div className="w-full bg-white/20 rounded-full h-2.5 overflow-hidden">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${completionPercentage}%` }}
-                transition={{ duration: 0.8 }}
-                className="bg-amber-400 h-full rounded-full"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* 4 Summary Stats */}
-        <div className="grid grid-cols-4 gap-2">
-          <div className="bg-card rounded-2xl p-2.5 text-center border border-border shadow-sm">
-            <p className="text-base font-black text-foreground">{totalQuestions}</p>
-            <p className="text-[9px] text-muted-foreground font-semibold">{language === "gu" ? "કુલ પ્રશ્નો" : "Total"}</p>
-          </div>
-          <div className="bg-card rounded-2xl p-2.5 text-center border border-border shadow-sm">
-            <p className="text-base font-black text-emerald-600">{doneCount}</p>
-            <p className="text-[9px] text-muted-foreground font-semibold">{language === "gu" ? "પૂર્ણ" : "Done"}</p>
-          </div>
-          <div className="bg-card rounded-2xl p-2.5 text-center border border-border shadow-sm">
-            <p className="text-base font-black text-amber-600">{inProgressCount}</p>
-            <p className="text-[9px] text-muted-foreground font-semibold">{language === "gu" ? "ચાલુ" : "Active"}</p>
-          </div>
-          <div className="bg-card rounded-2xl p-2.5 text-center border border-border shadow-sm">
-            <p className="text-base font-black text-primary">{avgPassRate}%</p>
-            <p className="text-[9px] text-muted-foreground font-semibold">{language === "gu" ? "સરેરાશ" : "Avg Pass"}</p>
-          </div>
-        </div>
-
-        {/* Search & Filters */}
-        <div className="space-y-2.5">
-          <SearchBar
-            placeholder={language === "gu" ? "પ્રશ્ન કોડ, શીર્ષક અથવા વિષય શોધો..." : "Search question code, title, topic..."}
-            value={search}
-            onChange={setSearch}
-          />
-
-          {/* Class Chips */}
-          <div className="flex gap-1.5 overflow-x-auto pb-0.5">
-            {classes.map(c => (
-              <Chip key={c} label={c} active={classFilter === c} onClick={() => setClassFilter(c)} />
-            ))}
-          </div>
-
-          {/* Status Chips */}
-          <div className="flex gap-1.5 overflow-x-auto pb-0.5">
-            {statuses.map(s => (
-              <Chip key={s} label={s} active={statusFilter === s} onClick={() => setStatusFilter(s)} />
-            ))}
-          </div>
-        </div>
-
-        {/* Question Item List */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between px-1">
-            <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-              {language === "gu" ? `પ્રશ્નોની યાદી (${filtered.length})` : `Question Items (${filtered.length})`}
-            </h4>
-            <span className="text-[10px] text-primary font-semibold">
-              {language === "gu" ? "સ્થિતિ બદલવા ક્લિક કરો" : "Tap status to toggle"}
-            </span>
-          </div>
-
-          {filtered.length === 0 ? (
-            <EmptyState
-              icon={FileText}
-              title={language === "gu" ? "કોઈ પ્રશ્ન મળ્યા નથી" : "No question items found"}
-              desc={language === "gu" ? "તમારી શોધ અથવા ફિલ્ટર્સ બદલીને પ્રયાસ કરો" : "Try changing your search or filters"}
-              action={language === "gu" ? "બધું બતાવો" : "Reset Filters"}
-              onAction={() => { setClassFilter("All"); setStatusFilter("All"); setSearch(""); }}
-            />
-          ) : (
-            filtered.map((q, idx) => (
-              <motion.div
-                key={q.id}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: idx * 0.03 }}
-                className="bg-card rounded-2xl p-4 border border-border shadow-sm space-y-3"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-[11px] font-black px-2 py-0.5 rounded-lg bg-primary/10 text-primary border border-primary/20">
-                      {q.code}
-                    </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-muted text-muted-foreground">
-                      {t(q.classLevel)}
-                    </span>
-                    <span className="text-[10px] font-medium text-muted-foreground">
-                      • {t(q.category)}
-                    </span>
-                  </div>
-
-                  <button
-                    onClick={() => toggleItemStatus(q.id)}
-                    className={`text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 active:scale-95 transition-all ${
-                      q.status === "done"
-                        ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 border border-emerald-300"
-                        : q.status === "in_progress"
-                        ? "bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-300"
-                        : "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300 border border-gray-300"
-                    }`}
-                  >
-                    {q.status === "done" && <CheckCircle size={12} />}
-                    {q.status === "in_progress" && <Clock size={12} />}
-                    <span>{q.status === "done" ? (language === "gu" ? "પૂર્ણ ✓" : "Done ✓") : q.status === "in_progress" ? (language === "gu" ? "ચાલુ ⏳" : "In Progress ⏳") : (language === "gu" ? "બાકી ⚪" : "Pending ⚪")}</span>
-                  </button>
-                </div>
-
-                <h3 className="font-bold text-sm text-foreground leading-snug">
-                  {q.title}
-                </h3>
-
-                {/* Metrics row */}
-                <div className="grid grid-cols-3 gap-2 bg-muted/40 rounded-xl p-2 text-xs">
-                  <div>
-                    <span className="text-[9px] text-muted-foreground block">{language === "gu" ? "ગુણ ભાર" : "Weightage"}</span>
-                    <span className="font-bold text-foreground">{q.weightage} {language === "gu" ? "ગુણ" : "Marks"}</span>
-                  </div>
-                  <div>
-                    <span className="text-[9px] text-muted-foreground block">{language === "gu" ? "વિદ્યાર્થી પાસ દર" : "Pass Rate"}</span>
-                    <span className={`font-bold ${q.passRate >= 90 ? "text-emerald-600" : q.passRate >= 80 ? "text-primary" : "text-amber-600"}`}>
-                      {q.passRate}%
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-[9px] text-muted-foreground block">{language === "gu" ? "કાઠિન્ય" : "Difficulty"}</span>
-                    <span className="font-bold text-foreground">{t(q.difficulty)}</span>
-                  </div>
-                </div>
-
-                {/* Verification Footer */}
-                <div className="flex items-center justify-between text-[11px] pt-1 border-t border-border/50 text-muted-foreground">
-                  <div className="flex items-center gap-1.5 text-primary font-medium">
-                    <Shield size={13} />
-                    <span className="truncate max-w-[200px]">{q.verifiedBy}</span>
-                  </div>
-                  {q.completedDate && (
-                    <span className="text-[10px] text-muted-foreground/70">
-                      {q.completedDate}
-                    </span>
-                  )}
-                </div>
-              </motion.div>
-            ))
-          )}
-        </div>
-
-        {/* Generate Official PDF Button */}
-        <div className="pt-2">
-          <PrimaryBtn
-            label={language === "gu" ? "સત્તાવાર PDF અહેવાલ જનરેટ અને ડાઉનલોડ કરો" : "Generate Official PDF Report"}
-            icon={FileText}
-            onClick={handleExportPDF}
-            loading={isExporting}
-          />
-        </div>
-      </div>
-
-      {/* Add Question Modal */}
-      {showAddModal && (
-        <div className="absolute inset-0 z-50 bg-black/60 backdrop-blur-xs flex flex-col justify-end animate-in fade-in duration-200">
-          <div className="bg-background rounded-t-[32px] p-6 border-t border-border shadow-2xl space-y-4 max-h-[85%] overflow-y-auto">
-            <div className="w-10 h-1 bg-muted-foreground/30 rounded-full mx-auto" />
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-lg font-bold text-foreground">
-                  {language === "gu" ? "નવો પ્રશ્ન / વિષય ઉમેરો" : "Add Evaluation Question"}
-                </h3>
-                <p className="text-xs text-muted-foreground">
-                  {language === "gu" ? "સંચાલક અને આચાર્ય દ્વારા મૂલ્યાંકન માળખું" : "Admin & Principal Syllabus Framework"}
-                </p>
-              </div>
-              <button onClick={() => setShowAddModal(false)} className="p-1.5 rounded-full bg-muted">
-                <X size={17} />
-              </button>
-            </div>
-
-            <form onSubmit={handleAddQuestion} className="space-y-3 pt-2">
-              <FormGroup label={language === "gu" ? "પ્રશ્ન / વિષય શીર્ષક" : "Question / Topic Title"}>
-                <input
-                  required
-                  placeholder={language === "gu" ? "દા.ત. સુરહ અલ-બકરહ 1–10 તજવીદ સાથે..." : "e.g. Surah Al-Baqarah 1-10 with Tajweed..."}
-                  value={newTitle}
-                  onChange={e => setNewTitle(e.target.value)}
-                  className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm font-medium text-foreground outline-none focus:border-primary"
-                />
-              </FormGroup>
-
-              <div className="grid grid-cols-2 gap-3">
-                <FormGroup label={language === "gu" ? "વર્ગ" : "Class Level"}>
-                  <select
-                    value={newClass}
-                    onChange={e => setNewClass(e.target.value)}
-                    className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm font-medium text-foreground outline-none focus:border-primary"
-                  >
-                    {classes.filter(c => c !== "All").map(c => (
-                      <option key={c} value={c}>{c}</option>
-                    ))}
-                  </select>
-                </FormGroup>
-
-                <FormGroup label={language === "gu" ? "ગુણ ભાર" : "Marks Weightage"}>
-                  <input
-                    type="number"
-                    value={newMarks}
-                    onChange={e => setNewMarks(e.target.value)}
-                    className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm font-medium text-foreground outline-none focus:border-primary"
-                  />
-                </FormGroup>
-              </div>
-
-              <FormGroup label={language === "gu" ? "વિષય / કેટેગરી" : "Subject Category"}>
-                <select
-                  value={newCategory}
-                  onChange={e => setNewCategory(e.target.value)}
-                  className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm font-medium text-foreground outline-none focus:border-primary"
-                >
-                  <option>Tajweed & Makharij</option>
-                  <option>Hifz Recitation</option>
-                  <option>Islamic Duas & Sunnah</option>
-                  <option>Fiqh & Deeniyat</option>
-                  <option>Arabic Grammar</option>
-                </select>
-              </FormGroup>
-
-              <FormGroup label={language === "gu" ? "કાઠિન્ય સ્તર" : "Difficulty"}>
-                <div className="grid grid-cols-3 gap-2">
-                  {(["Easy", "Medium", "Hard"] as const).map(d => (
-                    <button
-                      type="button"
-                      key={d}
-                      onClick={() => setNewDifficulty(d)}
-                      className={`py-2 rounded-xl text-xs font-bold border transition-all ${
-                        newDifficulty === d
-                          ? "bg-primary text-white border-primary"
-                          : "bg-card text-foreground border-border"
-                      }`}
-                    >
-                      {t(d)}
-                    </button>
-                  ))}
-                </div>
-              </FormGroup>
-
-              <div className="pt-2">
-                <PrimaryBtn
-                  label={language === "gu" ? "પ્રશ્ન સાચવો અને મંજૂર કરો" : "Save & Certify Question"}
-                  type="submit"
-                  icon={CheckCircle}
-                />
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
 
 // ─── MADRASA ACADEMIC CALENDAR ───────────────────────────────────────────────
 
 function AcademicCalendarScreen({ onBack, onNav }: { onBack: () => void; onNav: (s: Screen) => void }) {
   const { t, language } = useLanguage();
-  const [events, setEvents] = useState<CalendarEvent[]>(initialAcademicCalendarData);
+
+  // Dynamic Categories with localStorage persistence
+  const [categories, setCategories] = useState<CustomEventCategory[]>(() => {
+    try {
+      const saved = localStorage.getItem("markaz_calendar_categories");
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return initialCalendarCategories;
+  });
+
+  // Events with localStorage persistence
+  const [events, setEvents] = useState<CalendarEvent[]>(() => {
+    try {
+      const saved = localStorage.getItem("markaz_calendar_events");
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return initialAcademicCalendarData;
+  });
+
   const [viewMode, setViewMode] = useState<"calendar" | "timeline">("timeline");
   const [selectedMonth, setSelectedMonth] = useState("August 2026");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedDate, setSelectedDate] = useState<number | null>(15);
   const [showAddEventModal, setShowAddEventModal] = useState(false);
+  const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  // New Category Creation State (Admin)
+  const [newCatName, setNewCatName] = useState("");
+  const [newCatNameGu, setNewCatNameGu] = useState("");
+  const [newCatIsHoliday, setNewCatIsHoliday] = useState(true);
+  const [newCatColorId, setNewCatColorId] = useState("rose");
 
   // New Event State
   const [newTitle, setNewTitle] = useState("");
   const [newDate, setNewDate] = useState("10 Sep 2026");
-  const [newCategory, setNewCategory] = useState<"Exams" | "Islamic Events" | "Holidays" | "Madrasa Events">("Islamic Events");
+  const [newCategory, setNewCategory] = useState<string>("General Holidays");
   const [newDesc, setNewDesc] = useState("");
   const [newLoc, setNewLoc] = useState("Main Campus");
 
   const months = ["August 2026", "September 2026", "October 2026", "November 2026", "All Year"];
-  const categories = ["All", "Exams", "Islamic Events", "Holidays", "Madrasa Events"];
+
+  // Helper to persist categories
+  const saveCategories = (cats: CustomEventCategory[]) => {
+    setCategories(cats);
+    try {
+      localStorage.setItem("markaz_calendar_categories", JSON.stringify(cats));
+    } catch (e) {}
+  };
+
+  // Helper to persist events
+  const saveEvents = (evs: CalendarEvent[]) => {
+    setEvents(evs);
+    try {
+      localStorage.setItem("markaz_calendar_events", JSON.stringify(evs));
+    } catch (e) {}
+  };
+
+  const handleCreateCategory = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newCatName.trim()) return;
+
+    // Check if name already exists
+    if (categories.some(c => c.name.toLowerCase() === newCatName.trim().toLowerCase())) {
+      setToastMsg(language === "gu" ? "આ કેટેગરી પહેલેથી જ હાજર છે!" : "Category already exists!");
+      setTimeout(() => setToastMsg(null), 2000);
+      return;
+    }
+
+    const palette = categoryColorPalettes.find(p => p.id === newCatColorId) || categoryColorPalettes[0];
+    const newCat: CustomEventCategory = {
+      id: "cat_custom_" + Date.now(),
+      name: newCatName.trim(),
+      nameGu: newCatNameGu.trim() || newCatName.trim(),
+      isHoliday: newCatIsHoliday,
+      colorId: newCatColorId,
+      badgeColor: palette.badge,
+      colorDot: palette.dot,
+      isDefault: false,
+    };
+
+    const updated = [...categories, newCat];
+    saveCategories(updated);
+    setNewCategory(newCat.name);
+    setNewCatName("");
+    setNewCatNameGu("");
+    setToastMsg(
+      language === "gu"
+        ? `નવી કેટેગરી "${newCat.nameGu || newCat.name}" સફળતાપૂર્વક ઉમેરાઈ!`
+        : `Category "${newCat.name}" created successfully!`
+    );
+    setTimeout(() => setToastMsg(null), 2500);
+  };
+
+  const handleDeleteCategory = (catId: string, catName: string) => {
+    if (categories.length <= 1) return;
+    const updated = categories.filter(c => c.id !== catId);
+    saveCategories(updated);
+    if (selectedCategory === catName) setSelectedCategory("All");
+    if (newCategory === catName) setNewCategory(updated[0]?.name || "General Holidays");
+    setToastMsg(
+      language === "gu"
+        ? `કેટેગરી "${catName}" હટાવી દેવામાં આવી.`
+        : `Category "${catName}" removed.`
+    );
+    setTimeout(() => setToastMsg(null), 2500);
+  };
 
   const filteredEvents = events.filter(e => {
     const matchMonth = selectedMonth === "All Year" || e.month === selectedMonth;
-    const matchCat = selectedCategory === "All" || e.category === selectedCategory;
+    let matchCat = true;
+    if (selectedCategory === "All") {
+      matchCat = true;
+    } else if (selectedCategory === "__ALL_HOLIDAYS__") {
+      const holidayCatNames = categories.filter(c => c.isHoliday).map(c => c.name);
+      matchCat = holidayCatNames.includes(e.category) || e.category === "Holidays" || e.category.toLowerCase().includes("holiday");
+    } else {
+      matchCat = e.category === selectedCategory || (selectedCategory === "General Holidays" && e.category === "Holidays");
+    }
     return matchMonth && matchCat;
   });
 
   const handleAddEvent = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim()) return;
+
+    const matchedCat = categories.find(c => c.name === newCategory);
+    const badgeColor = matchedCat
+      ? matchedCat.badgeColor
+      : newCategory.toLowerCase().includes("holiday")
+      ? "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800"
+      : "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800";
 
     const newEv: CalendarEvent = {
       id: Date.now(),
@@ -4178,19 +4901,12 @@ function AcademicCalendarScreen({ onBack, onNav }: { onBack: () => void; onNav: 
       day: "Mon",
       month: selectedMonth === "All Year" ? "August 2026" : selectedMonth,
       category: newCategory,
-      description: newDesc.trim() || "Academic Madrasa scheduled program.",
-      location: newLoc.trim() || "Main Campus",
-      badgeColor:
-        newCategory === "Holidays"
-          ? "bg-rose-50 text-rose-700 border-rose-200"
-          : newCategory === "Exams"
-          ? "bg-purple-50 text-purple-700 border-purple-200"
-          : newCategory === "Islamic Events"
-          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-          : "bg-blue-50 text-blue-700 border-blue-200",
+      description: newDesc.trim() || (language === "gu" ? "મદરેસા શૈક્ષણિક કાર્યક્રમ." : "Madrasa scheduled program."),
+      location: newLoc.trim() || (language === "gu" ? "મુખ્ય પરિસર" : "Main Campus"),
+      badgeColor,
     };
 
-    setEvents(prev => [newEv, ...prev]);
+    saveEvents([newEv, ...events]);
     setNewTitle("");
     setNewDesc("");
     setShowAddEventModal(false);
@@ -4201,6 +4917,10 @@ function AcademicCalendarScreen({ onBack, onNav }: { onBack: () => void; onNav: 
   // 31 days for current month grid
   const daysInMonth = Array.from({ length: 31 }, (_, i) => i + 1);
 
+  const selectedColorPalette = categoryColorPalettes.find(p => p.id === newCatColorId) || categoryColorPalettes[0];
+  const holidayCategoriesCount = categories.filter(c => c.isHoliday).length;
+  const eventCategoriesCount = categories.filter(c => !c.isHoliday).length;
+
   return (
     <div className="absolute inset-0 flex flex-col bg-background">
       <AppBar
@@ -4210,14 +4930,24 @@ function AcademicCalendarScreen({ onBack, onNav }: { onBack: () => void; onNav: 
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => setViewMode(v => v === "timeline" ? "calendar" : "timeline")}
-              className="p-2 rounded-full bg-muted text-foreground active:scale-95"
+              className="p-2 rounded-full bg-muted text-foreground active:scale-95 transition-transform"
               title="Toggle View"
             >
               {viewMode === "timeline" ? <Calendar size={17} /> : <List size={17} />}
             </button>
             <button
+              onClick={() => setShowCategoryModal(true)}
+              className="p-2 rounded-full bg-muted text-foreground active:scale-95 transition-transform relative"
+              title="Manage Categories"
+            >
+              <Tag size={17} className="text-primary" />
+              {categories.some(c => !c.isDefault) && (
+                <span className="absolute 1 top-1 right-1 w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+              )}
+            </button>
+            <button
               onClick={() => setShowAddEventModal(true)}
-              className="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center active:scale-95 shadow-sm"
+              className="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center active:scale-95 shadow-sm transition-transform"
               title="Add Event"
             >
               <Plus size={18} />
@@ -4226,11 +4956,16 @@ function AcademicCalendarScreen({ onBack, onNav }: { onBack: () => void; onNav: 
         }
       />
 
-      <div className="flex-1 overflow-y-auto px-4 pt-3 pb-24 space-y-4">
+      <div className="flex-1 overflow-y-auto px-4 pt-3 pb-24 space-y-3.5">
         {/* Toast Alert */}
         <AnimatePresence>
           {toastMsg && (
-            <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="bg-emerald-600 text-white font-bold text-xs p-3 rounded-xl flex items-center justify-center gap-2 shadow-lg">
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="bg-emerald-600 text-white font-bold text-xs p-3 rounded-xl flex items-center justify-center gap-2 shadow-lg"
+            >
               <CheckCircle size={16} /> {toastMsg}
             </motion.div>
           )}
@@ -4260,7 +4995,9 @@ function AcademicCalendarScreen({ onBack, onNav }: { onBack: () => void; onNav: 
           <div className="mt-3 flex items-center justify-between text-xs pt-3 border-t border-white/15">
             <div className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-amber-400" />
-              <span className="text-[11px] font-medium text-white/80">{filteredEvents.length} {language === "gu" ? "કાર્યક્રમો નોંધાયેલ" : "Events Scheduled"}</span>
+              <span className="text-[11px] font-medium text-white/80">
+                {filteredEvents.length} {language === "gu" ? "કાર્યક્રમો નોંધાયેલ" : "Events Scheduled"}
+              </span>
             </div>
             <span className="text-[10px] font-bold bg-white/15 px-2.5 py-0.5 rounded-full">
               {getIslamicDate()}
@@ -4268,18 +5005,69 @@ function AcademicCalendarScreen({ onBack, onNav }: { onBack: () => void; onNav: 
           </div>
         </div>
 
+        {/* Admin Quick Action: Custom Holiday & Event Categories Bar */}
+        <div className="bg-card rounded-2xl p-3 border border-border/80 shadow-xs flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0 text-primary">
+              <Tag size={16} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-foreground truncate">
+                {language === "gu" ? "કસ્ટમ રજા કેટેગરીઝ" : "Custom Holiday Categories"}
+              </p>
+              <p className="text-[10px] text-muted-foreground truncate">
+                {holidayCategoriesCount} {language === "gu" ? "રજાઓની કેટેગરી" : "Holiday types"} · {eventCategoriesCount} {language === "gu" ? "કાર્યક્રમ કેટેગરી" : "Event types"}
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => setShowCategoryModal(true)}
+            className="flex items-center gap-1 text-[11px] font-bold px-3 py-1.5 rounded-xl bg-primary text-white shadow-xs active:scale-95 transition-transform flex-shrink-0"
+          >
+            <Plus size={13} />
+            <span>{language === "gu" ? "કેટેગરી બનાવો" : "Manage / Add"}</span>
+          </button>
+        </div>
+
         {/* Month Selector Pills */}
-        <div className="flex gap-1.5 overflow-x-auto pb-0.5">
+        <div className="flex gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
           {months.map(m => (
             <Chip key={m} label={m} active={selectedMonth === m} onClick={() => setSelectedMonth(m)} />
           ))}
         </div>
 
-        {/* Category Filters */}
-        <div className="flex gap-1.5 overflow-x-auto pb-0.5">
-          {categories.map(c => (
-            <Chip key={c} label={c} active={selectedCategory === c} onClick={() => setSelectedCategory(c)} />
-          ))}
+        {/* Dynamic Category Filters (including All Holidays & Custom Categories) */}
+        <div className="flex gap-1.5 overflow-x-auto pb-1 items-center scrollbar-none">
+          <Chip label="All" active={selectedCategory === "All"} onClick={() => setSelectedCategory("All")} />
+          <Chip
+            label={language === "gu" ? "🌴 બધી રજાઓ" : "🌴 All Holidays"}
+            active={selectedCategory === "__ALL_HOLIDAYS__"}
+            onClick={() => setSelectedCategory("__ALL_HOLIDAYS__")}
+          />
+          {categories.map(c => {
+            const label = language === "gu" && c.nameGu ? c.nameGu : c.name;
+            const isAct = selectedCategory === c.name || (selectedCategory === "General Holidays" && c.name === "General Holidays");
+            return (
+              <button
+                key={c.id}
+                onClick={() => setSelectedCategory(c.name)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all border ${
+                  isAct
+                    ? "bg-primary text-white border-primary shadow-xs"
+                    : "bg-card text-foreground border-border hover:bg-muted"
+                }`}
+              >
+                <span className={`w-2 h-2 rounded-full ${c.colorDot}`} />
+                <span>{c.isHoliday ? `🌴 ${label}` : label}</span>
+              </button>
+            );
+          })}
+          <button
+            onClick={() => setShowCategoryModal(true)}
+            className="flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-full bg-secondary text-primary border border-primary/20 whitespace-nowrap active:scale-95 hover:bg-primary/10 transition-colors"
+          >
+            <Plus size={13} /> {language === "gu" ? "નવી કેટેગરી" : "New Category"}
+          </button>
         </div>
 
         {/* Interactive Calendar Month Grid (if in calendar view) */}
@@ -4305,7 +5093,6 @@ function AcademicCalendarScreen({ onBack, onNav }: { onBack: () => void; onNav: 
             <div className="grid grid-cols-7 gap-1">
               {daysInMonth.map(dayNum => {
                 const isSelected = selectedDate === dayNum;
-                // Check if any event has this date
                 const hasEvent = events.some(e => e.date.startsWith(`${dayNum < 10 ? "0" + dayNum : dayNum}`));
                 return (
                   <button
@@ -4343,68 +5130,281 @@ function AcademicCalendarScreen({ onBack, onNav }: { onBack: () => void; onNav: 
             <EmptyState
               icon={Calendar}
               title={language === "gu" ? "કોઈ કાર્યક્રમ મળ્યા નથી" : "No events scheduled"}
-              desc={language === "gu" ? "આ મહિના માટે કોઈ કાર્યક્રમ નથી" : "No scheduled events match your current filter."}
+              desc={language === "gu" ? "આ ફિલ્ટર માટે કોઈ કાર્યક્રમ નથી" : "No scheduled events match your current filter."}
               action={language === "gu" ? "બધા કાર્યક્રમો જુઓ" : "View All Events"}
               onAction={() => { setSelectedMonth("All Year"); setSelectedCategory("All"); }}
             />
           ) : (
-            filteredEvents.map((ev, i) => (
-              <motion.div
-                key={ev.id}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.04 }}
-                className="bg-card rounded-2xl p-4 border border-border shadow-sm flex gap-3.5"
-              >
-                {/* Date Badge */}
-                <div className="w-13 h-14 rounded-2xl bg-secondary border border-border flex flex-col items-center justify-center flex-shrink-0 text-center">
-                  <span className="text-sm font-black text-primary leading-tight">
-                    {ev.date.split(" ")[0]}
-                  </span>
-                  <span className="text-[10px] font-bold text-muted-foreground uppercase">
-                    {ev.date.split(" ")[1]}
-                  </span>
-                  <span className="text-[9px] text-primary/70 font-semibold">
-                    {t(ev.day)}
-                  </span>
-                </div>
-
-                <div className="flex-1 min-w-0 space-y-1">
-                  <div className="flex items-center justify-between gap-1">
-                    <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${ev.badgeColor}`}>
-                      {t(ev.category)}
+            filteredEvents.map((ev, i) => {
+              const catObj = categories.find(c => c.name === ev.category);
+              const isHoliday = catObj ? catObj.isHoliday : ev.category.toLowerCase().includes("holiday");
+              return (
+                <motion.div
+                  key={ev.id}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.04 }}
+                  className="bg-card rounded-2xl p-4 border border-border shadow-sm flex gap-3.5"
+                >
+                  {/* Date Badge */}
+                  <div className="w-13 h-14 rounded-2xl bg-secondary border border-border flex flex-col items-center justify-center flex-shrink-0 text-center">
+                    <span className="text-sm font-black text-primary leading-tight">
+                      {ev.date.split(" ")[0]}
                     </span>
-                    {ev.location && (
-                      <span className="text-[10px] text-muted-foreground truncate">
-                        📍 {ev.location}
-                      </span>
-                    )}
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase">
+                      {ev.date.split(" ")[1]}
+                    </span>
+                    <span className="text-[9px] text-primary/70 font-semibold">
+                      {t(ev.day)}
+                    </span>
                   </div>
 
-                  <h3 className="font-bold text-sm text-foreground leading-snug">
-                    {t(ev.title)}
-                  </h3>
+                  <div className="flex-1 min-w-0 space-y-1">
+                    <div className="flex items-center justify-between gap-1 flex-wrap">
+                      <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${ev.badgeColor || "bg-primary/10 text-primary border-primary/20"} flex items-center gap-1`}>
+                        {isHoliday && <span>🌴</span>}
+                        <span>{t(ev.category)}</span>
+                      </span>
+                      {ev.location && (
+                        <span className="text-[10px] text-muted-foreground truncate">
+                          📍 {ev.location}
+                        </span>
+                      )}
+                    </div>
 
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    {t(ev.description)}
-                  </p>
-                </div>
-              </motion.div>
-            ))
+                    <h3 className="font-bold text-sm text-foreground leading-snug">
+                      {t(ev.title)}
+                    </h3>
+
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      {t(ev.description)}
+                    </p>
+                  </div>
+                </motion.div>
+              );
+            })
           )}
         </div>
 
         {/* Add Event Action Button */}
-        <div className="pt-2">
-          <PrimaryBtn
-            label={language === "gu" ? "નવો શૈક્ષણિક કાર્યક્રમ ઉમેરો" : "Schedule New Academic Event"}
-            icon={Calendar}
-            onClick={() => setShowAddEventModal(true)}
-          />
+        <div className="pt-2 flex gap-2">
+          <button
+            onClick={() => setShowCategoryModal(true)}
+            className="flex-1 py-3 px-3 bg-secondary text-primary border border-primary/20 rounded-2xl font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-transform"
+          >
+            <Tag size={16} />
+            <span>{language === "gu" ? "રજાઓની કેટેગરીઝ" : "Holiday Categories"}</span>
+          </button>
+          <div className="flex-[1.5]">
+            <PrimaryBtn
+              label={language === "gu" ? "નવો કાર્યક્રમ ઉમેરો" : "Schedule New Event"}
+              icon={Calendar}
+              onClick={() => setShowAddEventModal(true)}
+            />
+          </div>
         </div>
       </div>
 
-      {/* Add Event Modal */}
+      {/* ─── MODAL 1: Admin Custom Category Management Modal ─── */}
+      {showCategoryModal && (
+        <div className="absolute inset-0 z-50 bg-black/60 backdrop-blur-xs flex flex-col justify-end animate-in fade-in duration-200">
+          <div className="bg-background rounded-t-[32px] p-6 border-t border-border shadow-2xl space-y-4 max-h-[88%] overflow-y-auto">
+            <div className="w-10 h-1 bg-muted-foreground/30 rounded-full mx-auto" />
+            
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+                  <Tag size={18} className="text-primary" />
+                  <span>{language === "gu" ? "રજા અને કાર્યક્રમ કેટેગરીઝ" : "Holiday & Event Categories"}</span>
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  {language === "gu"
+                    ? "એડમિન પોતાની જરૂરિયાત મુજબ નવી રજા કેટેગરીઝ બનાવી શકે છે"
+                    : "Create and customize holiday & academic categories for the Madrasa"}
+                </p>
+              </div>
+              <button
+                onClick={() => setShowCategoryModal(false)}
+                className="p-1.5 rounded-full bg-muted text-muted-foreground hover:text-foreground"
+              >
+                <X size={17} />
+              </button>
+            </div>
+
+            {/* Create New Category Form */}
+            <form onSubmit={handleCreateCategory} className="bg-card rounded-2xl p-4 border border-border shadow-sm space-y-3">
+              <div className="flex items-center justify-between border-b border-border/60 pb-2">
+                <span className="text-xs font-bold text-primary flex items-center gap-1">
+                  <Plus size={14} /> {language === "gu" ? "નવી કસ્ટમ કેટેગરી ઉમેરો" : "Create New Custom Category"}
+                </span>
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${selectedColorPalette.badge}`}>
+                  {newCatName || (language === "gu" ? "પ્રિવ્યૂ બેજ" : "Preview Badge")}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <FormGroup label={language === "gu" ? "કેટેગરી નામ (English)" : "Category Name (English)"}>
+                  <input
+                    required
+                    placeholder="e.g. Summer Vacation, Urs Holiday"
+                    value={newCatName}
+                    onChange={e => setNewCatName(e.target.value)}
+                    className="w-full bg-input-background border border-border rounded-xl px-3 py-2 text-xs font-medium text-foreground outline-none focus:border-primary"
+                  />
+                </FormGroup>
+
+                <FormGroup label={language === "gu" ? "ગુજરાતી નામ (વૈકલ્પિક)" : "Gujarati Name (Optional)"}>
+                  <input
+                    placeholder="દા.ત. ઉનાળુ વેકેશન, ઉર્સ રજા"
+                    value={newCatNameGu}
+                    onChange={e => setNewCatNameGu(e.target.value)}
+                    className="w-full bg-input-background border border-border rounded-xl px-3 py-2 text-xs font-medium text-foreground outline-none focus:border-primary"
+                  />
+                </FormGroup>
+              </div>
+
+              {/* Holiday vs Event Switch */}
+              <div className="space-y-1">
+                <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest block">
+                  {language === "gu" ? "કેટેગરી પ્રકાર" : "Category Type"}
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setNewCatIsHoliday(true)}
+                    className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                      newCatIsHoliday
+                        ? "bg-rose-50 border-rose-300 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800 shadow-xs"
+                        : "bg-card border-border text-muted-foreground hover:bg-muted"
+                    }`}
+                  >
+                    <span>🌴</span>
+                    <span>{language === "gu" ? "રજા / વેકેશન" : "Holiday / Vacation"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setNewCatIsHoliday(false)}
+                    className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                      !newCatIsHoliday
+                        ? "bg-blue-50 border-blue-300 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800 shadow-xs"
+                        : "bg-card border-border text-muted-foreground hover:bg-muted"
+                    }`}
+                  >
+                    <span>📅</span>
+                    <span>{language === "gu" ? "કાર્યક્રમ / શૈક્ષણિક" : "Madrasa / Event"}</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Color Theme Selector */}
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest block">
+                  {language === "gu" ? "કલર થીમ બેજ પસંદ કરો" : "Badge Color Theme"}
+                </label>
+                <div className="flex gap-2 flex-wrap">
+                  {categoryColorPalettes.map(palette => (
+                    <button
+                      key={palette.id}
+                      type="button"
+                      onClick={() => setNewCatColorId(palette.id)}
+                      className={`w-7 h-7 rounded-full ${palette.dot} flex items-center justify-center transition-transform ${
+                        newCatColorId === palette.id ? "ring-2 ring-offset-2 ring-primary scale-110 shadow-sm" : "opacity-75 hover:opacity-100"
+                      }`}
+                      title={palette.name}
+                    >
+                      {newCatColorId === palette.id && <CheckCircle size={13} className="text-white" />}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="pt-1">
+                <button
+                  type="submit"
+                  className="w-full bg-primary text-white py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 active:scale-95 shadow-sm transition-transform"
+                >
+                  <Plus size={15} />
+                  <span>{language === "gu" ? "આ કેટેગરી કેલેન્ડરમાં ઉમેરો" : "Add Category to Calendar"}</span>
+                </button>
+              </div>
+            </form>
+
+            {/* List of Existing Categories */}
+            <div className="space-y-2 pt-2">
+              <div className="flex items-center justify-between px-1">
+                <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                  {language === "gu" ? `હાજર કેટેગરીઝ (${categories.length})` : `Existing Categories (${categories.length})`}
+                </h4>
+                <span className="text-[10px] text-muted-foreground">
+                  {language === "gu" ? "કસ્ટમ કેટેગરીઝ ડિલીટ કરી શકાય છે" : "Custom categories can be deleted"}
+                </span>
+              </div>
+
+              <div className="space-y-2">
+                {categories.map(c => {
+                  const evCount = events.filter(e => e.category === c.name || (c.name === "General Holidays" && e.category === "Holidays")).length;
+                  return (
+                    <div
+                      key={c.id}
+                      className="bg-card rounded-2xl p-3 border border-border/80 shadow-xs flex items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className={`w-3 h-3 rounded-full ${c.colorDot} flex-shrink-0`} />
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="font-bold text-xs text-foreground truncate">{c.name}</span>
+                            {c.nameGu && c.nameGu !== c.name && (
+                              <span className="text-[10px] text-muted-foreground">({c.nameGu})</span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2 mt-0.5">
+                            <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded-full border ${c.badgeColor}`}>
+                              {c.isHoliday ? "🌴 Holiday" : "📅 Event"}
+                            </span>
+                            <span className="text-[10px] text-muted-foreground">
+                              {evCount} {language === "gu" ? "કાર્યક્રમો" : "events"}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div>
+                        {c.isDefault ? (
+                          <span className="text-[10px] font-semibold text-muted-foreground/60 px-2 py-1 bg-muted rounded-lg">
+                            Default
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteCategory(c.id, c.name)}
+                            className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg active:scale-90 transition-transform"
+                            title="Delete category"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => setShowCategoryModal(false)}
+                className="w-full py-2.5 rounded-xl border border-border text-foreground font-bold text-xs hover:bg-muted transition-colors"
+              >
+                {language === "gu" ? "બંધ કરો" : "Done / Close"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ─── MODAL 2: Add Event Modal with Dynamic Category Selector ─── */}
       {showAddEventModal && (
         <div className="absolute inset-0 z-50 bg-black/60 backdrop-blur-xs flex flex-col justify-end animate-in fade-in duration-200">
           <div className="bg-background rounded-t-[32px] p-6 border-t border-border shadow-2xl space-y-4 max-h-[85%] overflow-y-auto">
@@ -4427,7 +5427,7 @@ function AcademicCalendarScreen({ onBack, onNav }: { onBack: () => void; onNav: 
               <FormGroup label={language === "gu" ? "કાર્યક્રમનું નામ" : "Event Title"}>
                 <input
                   required
-                  placeholder={language === "gu" ? "દા.ત. વાર્ષિક જલસા અને દીક્ષાંત સમારોહ..." : "e.g. Annual Jalsa & Convocation..."}
+                  placeholder={language === "gu" ? "દા.ત. ઈદ-ઉલ-અઝહા રજા, વાર્ષિક જલસો..." : "e.g. Eid-ul-Adha Holidays, Annual Jalsa..."}
                   value={newTitle}
                   onChange={e => setNewTitle(e.target.value)}
                   className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm font-medium text-foreground outline-none focus:border-primary"
@@ -4447,7 +5447,7 @@ function AcademicCalendarScreen({ onBack, onNav }: { onBack: () => void; onNav: 
 
                 <FormGroup label={language === "gu" ? "સ્થળ" : "Location"}>
                   <input
-                    placeholder="e.g. Auditorium Hall"
+                    placeholder="e.g. Main Campus / Campus Wide"
                     value={newLoc}
                     onChange={e => setNewLoc(e.target.value)}
                     className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm font-medium text-foreground outline-none focus:border-primary"
@@ -4455,23 +5455,50 @@ function AcademicCalendarScreen({ onBack, onNav }: { onBack: () => void; onNav: 
                 </FormGroup>
               </div>
 
-              <FormGroup label={language === "gu" ? "કાર્યક્રમ વર્ગ" : "Event Category"}>
+              {/* Dynamic Category Selector */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest block">
+                    {language === "gu" ? "કાર્યક્રમ / રજા કેટેગરી" : "Event / Holiday Category"}
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowAddEventModal(false);
+                      setShowCategoryModal(true);
+                    }}
+                    className="text-[10px] text-primary font-bold hover:underline flex items-center gap-0.5"
+                  >
+                    <Plus size={11} /> {language === "gu" ? "+ નવી કેટેગરી બનાવો" : "+ New Custom Category"}
+                  </button>
+                </div>
+
                 <select
                   value={newCategory}
-                  onChange={e => setNewCategory(e.target.value as any)}
+                  onChange={e => setNewCategory(e.target.value)}
                   className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm font-medium text-foreground outline-none focus:border-primary"
                 >
-                  <option value="Exams">Exams</option>
-                  <option value="Islamic Events">Islamic Events</option>
-                  <option value="Holidays">Holidays</option>
-                  <option value="Madrasa Events">Madrasa Events</option>
+                  <optgroup label={language === "gu" ? "🌴 રજાઓ (Holidays)" : "🌴 Holidays & Vacations"}>
+                    {categories.filter(c => c.isHoliday).map(c => (
+                      <option key={c.id} value={c.name}>
+                        {language === "gu" && c.nameGu ? c.nameGu : c.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label={language === "gu" ? "📅 શૈક્ષણિક / કાર્યક્રમો (Events)" : "📅 Madrasa Events & Exams"}>
+                    {categories.filter(c => !c.isHoliday).map(c => (
+                      <option key={c.id} value={c.name}>
+                        {language === "gu" && c.nameGu ? c.nameGu : c.name}
+                      </option>
+                    ))}
+                  </optgroup>
                 </select>
-              </FormGroup>
+              </div>
 
               <FormGroup label={language === "gu" ? "વિગત / સૂચના" : "Description"}>
                 <textarea
                   rows={3}
-                  placeholder={language === "gu" ? "કાર્યક્રમની વિગતવાર માહિતી..." : "Detailed instructions or description..."}
+                  placeholder={language === "gu" ? "કાર્યક્રમ અથવા રજાની વિગતવાર માહિતી..." : "Detailed instructions or holiday note..."}
                   value={newDesc}
                   onChange={e => setNewDesc(e.target.value)}
                   className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm font-medium text-foreground outline-none focus:border-primary resize-none"
@@ -4542,13 +5569,26 @@ function AnnouncementsScreen({ onNav, onBack, role }: { onNav: (s: Screen) => vo
 
 function ComposeAnnouncementScreen({ onBack }: { onBack: () => void }) {
   const [audience, setAudience] = useState<string[]>(["All"]);
+  const [category, setCategory] = useState("Info");
+  const [title, setTitle] = useState("");
+  const [message, setMessage] = useState("");
+  const [channels, setChannels] = useState<Record<string, boolean>>({ "Push Notification": true, SMS: true, "In-App": true });
+  const [error, setError] = useState("");
+  const [toast, showToast] = useToast();
   const [sent, setSent] = useState(false);
+  const send = () => {
+    if (!title.trim() || !message.trim()) return setError("Please write a title and a message.");
+    if (audience.length === 0) return setError("Please choose who to send it to.");
+    if (!Object.values(channels).some(Boolean)) return setError("Please choose at least one way to notify.");
+    setError("");
+    setSent(true);
+  };
   const toggleAudience = (a: string) => setAudience(prev => prev.includes(a) ? prev.filter(x => x !== a) : [...prev, a]);
   if (sent) return (
     <div className="absolute inset-0 flex flex-col items-center justify-center bg-background px-6 text-center">
       <motion.div initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring" }} className="flex flex-col items-center gap-5">
         <div className="w-24 h-24 bg-primary rounded-full flex items-center justify-center shadow-2xl shadow-primary/30"><Send size={44} className="text-white" /></div>
-        <div><h2 className="text-2xl font-bold text-foreground mb-2">Sent!</h2><p className="text-muted-foreground text-sm">Announcement delivered to all selected users via SMS, push notification & in-app.</p></div>
+        <div><h2 className="text-2xl font-bold text-foreground mb-2">Sent!</h2><p className="text-muted-foreground text-sm">"{title}" sent to {audience.join(", ")} via {Object.keys(channels).filter(k => channels[k]).join(", ")}.</p></div>
         <PrimaryBtn label="Done" onClick={onBack} icon={CheckCircle} />
       </motion.div>
     </div>
@@ -4559,19 +5599,19 @@ function ComposeAnnouncementScreen({ onBack }: { onBack: () => void }) {
       <div className="flex-1 overflow-y-auto px-4 pt-4 pb-4 space-y-4">
         <div>
           <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">Title</label>
-          <input placeholder="Announcement title..." className="w-full bg-input-background rounded-2xl px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground outline-none" />
+          <input value={title} onChange={e => setTitle(e.target.value)} placeholder="Announcement title..." className="w-full bg-input-background rounded-2xl px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground outline-none" />
         </div>
         <div>
           <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">Category</label>
           <div className="flex gap-2 flex-wrap">
             {["Holiday", "Event", "Meeting", "Info", "Urgent"].map(c => (
-              <button key={c} className="px-3 py-2 rounded-xl text-xs font-semibold border border-border text-muted-foreground bg-card">{c}</button>
+              <button key={c} onClick={() => setCategory(c)} className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${category === c ? "bg-primary text-white border-primary" : "border-border text-muted-foreground bg-card"}`}>{c}</button>
             ))}
           </div>
         </div>
         <div>
           <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">Message</label>
-          <textarea placeholder="Write your announcement here..." rows={5} className="w-full bg-input-background rounded-2xl px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground outline-none resize-none" />
+          <textarea value={message} onChange={e => setMessage(e.target.value)} placeholder="Write your announcement here..." rows={5} className="w-full bg-input-background rounded-2xl px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground outline-none resize-none" />
         </div>
         <div>
           <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">Send To</label>
@@ -4589,23 +5629,38 @@ function ComposeAnnouncementScreen({ onBack }: { onBack: () => void }) {
                 {/* @ts-ignore */}
                 <Icon size={16} className="text-primary" />
                 <span className="text-sm text-foreground flex-1">{l as string}</span>
-                <div className="w-11 h-6 bg-primary rounded-full flex items-end p-0.5"><div className="w-5 h-5 bg-white rounded-full shadow-sm" /></div>
+                <Toggle on={channels[l as string]} onToggle={() => setChannels({ ...channels, [l as string]: !channels[l as string] })} />
               </div>
             ))}
           </div>
         </div>
+        {error && <p className="text-xs text-red-600 font-semibold">{error}</p>}
         <div className="flex gap-3 pt-2">
-          <OutlineBtn label="Save Draft" onClick={onBack} />
-          <button onClick={() => setSent(true)} className="flex-1 bg-primary text-white rounded-2xl py-3.5 text-sm font-semibold flex items-center justify-center gap-2">
+          <OutlineBtn label="Save Draft" onClick={() => { showToast("Draft saved"); setTimeout(onBack, 900); }} />
+          <button onClick={send} className="flex-1 bg-primary text-white rounded-2xl py-3.5 text-sm font-semibold flex items-center justify-center gap-2">
             <Send size={16} />Send Now
           </button>
         </div>
       </div>
+      {toast}
     </div>
   );
 }
 
+// CSV content for each downloadable report, built from the app's data
+function buildReport(name: string): string[][] {
+  if (name.startsWith("Monthly Attendance")) return [["Roll", "Name", "Class", "Shift", "Attendance %"], ...students.map(s => [s.roll, s.name, s.class, s.shift, String(s.attendance)])];
+  if (name.startsWith("Student Progress")) return [["Roll", "Name", "Class", "Attendance %", "Status"], ...students.map(s => [s.roll, s.name, s.class, String(s.attendance), s.status])];
+  if (name.startsWith("Teacher Attendance")) return [["Name", "Subject", "Shift", "Attendance %"], ...teachers.map(t => [t.name, t.subject, t.shift, String(t.attendance)])];
+  if (name.startsWith("Exam Results")) return [["Subject", "Marks", "Total"], ...examResults.map(r => [r.subject, String(r.marks), String(r.total)])];
+  return [["Roll", "Name", "Class", "Month", "Amount", "Status", "Receipt"], ...feeRecordsData.map(withDueStatus).map(f => [f.roll, f.name, f.class, f.month, String(f.amount), f.status, f.receiptNo])];
+}
+const toCsv = (rows: string[][]) => rows.map(r => r.map(c => `"${c.replace(/"/g, '""')}"`).join(",")).join("\n");
+
 function ReportsScreen({ onNav, onBack }: { onNav: (s: Screen) => void; onBack: () => void }) {
+  const [preview, setPreview] = useState<string | null>(null);
+  const [toast, showToast] = useToast();
+  const download = (name: string) => { downloadFile(`${name.replace(/\s+/g, "_")}.csv`, toCsv(buildReport(name))); showToast(`Downloaded ${name}`); };
   return (
     <div className="absolute inset-0 flex flex-col bg-background">
       <AppBar title="Reports" onBack={onBack} right={<button onClick={() => onNav("analytics")} className="flex items-center gap-1.5 bg-secondary px-3 py-1.5 rounded-full"><Activity size={13} className="text-primary" /><span className="text-primary text-xs font-semibold">Analytics</span></button>} />
@@ -4626,7 +5681,7 @@ function ReportsScreen({ onNav, onBack }: { onNav: (s: Screen) => void; onBack: 
         <div className="bg-card rounded-2xl p-4 shadow-sm border border-border">
           <SectionHeader title="Class-wise Student Count" />
           <ResponsiveContainer width="100%" height={130}>
-            <BarChart data={classSizes.slice(0, 6)} barSize={16}>
+            <BarChart data={classesData.map(c => ({ name: c.name.replace("Quran ", ""), students: c.students }))} barSize={12}>
               <XAxis dataKey="name" tick={{ fontSize: 9, fill: "#5E7268" }} axisLine={false} tickLine={false} />
               <YAxis hide />
               <Tooltip contentStyle={{ borderRadius: 10, fontSize: 11 }} />
@@ -4648,14 +5703,27 @@ function ReportsScreen({ onNav, onBack }: { onNav: (s: Screen) => void; onBack: 
                   <p className="text-[11px] text-muted-foreground">{desc as string}</p>
                 </div>
                 <div className="flex gap-1.5">
-                  <button className="p-1.5 rounded-lg bg-muted"><Eye size={14} className="text-muted-foreground" /></button>
-                  <button className="p-1.5 rounded-lg bg-primary"><Download size={14} className="text-white" /></button>
+                  <button onClick={() => setPreview(name as string)} className="p-1.5 rounded-lg bg-muted"><Eye size={14} className="text-muted-foreground" /></button>
+                  <button onClick={() => download(name as string)} className="p-1.5 rounded-lg bg-primary"><Download size={14} className="text-white" /></button>
                 </div>
               </div>
             ))}
           </div>
         </div>
       </div>
+      {preview && (
+        <Sheet title={preview} onClose={() => setPreview(null)}>
+          <div className="overflow-x-auto">
+            <table className="w-full text-[11px] border-collapse">
+              <thead><tr>{buildReport(preview)[0].map(h => <th key={h} className="text-left p-1.5 bg-muted font-semibold text-foreground whitespace-nowrap">{h}</th>)}</tr></thead>
+              <tbody>{buildReport(preview).slice(1, 11).map((r, i) => <tr key={i} className="border-b border-border/50">{r.map((c, j) => <td key={j} className="p-1.5 text-foreground whitespace-nowrap">{c}</td>)}</tr>)}</tbody>
+            </table>
+          </div>
+          <p className="text-[10px] text-muted-foreground">Showing up to 10 of {buildReport(preview).length - 1} rows</p>
+          <PrimaryBtn label="Download CSV" icon={Download} onClick={() => { download(preview); setPreview(null); }} />
+        </Sheet>
+      )}
+      {toast}
     </div>
   );
 }
@@ -4718,12 +5786,92 @@ function AnalyticsDashboard({ onBack }: { onBack: () => void }) {
 
 // ─── TEACHER SCREENS ──────────────────────────────────────────────────────
 
-function TeacherDashboard({ onNav }: { onNav: (s: Screen) => void }) {
+// Sample absences with reasons; used to seed the shared attendance record
+const studentAbsenceLog = [
+  { id: 1, date: "2026-08-04", studentId: 4, shift: "Afternoon", reason: "No information from guardian" },
+  { id: 2, date: "2026-08-03", studentId: 17, shift: "Afternoon", reason: "Sick leave (informed)" },
+  { id: 3, date: "2026-08-03", studentId: 1, shift: "Morning", reason: "Family function (informed)" },
+  { id: 4, date: "2026-07-31", studentId: 18, shift: "Morning", reason: "No information from guardian" },
+  { id: 5, date: "2026-07-30", studentId: 1, shift: "Morning", reason: "Sick leave (informed)" },
+  { id: 6, date: "2026-08-01", studentId: 4, shift: "Afternoon", reason: "Travelling out of town" },
+  { id: 7, date: "2026-08-01", studentId: 17, shift: "Afternoon", reason: "No information from guardian" },
+  { id: 8, date: "2026-07-28", studentId: 18, shift: "Morning", reason: "Fever (informed)" },
+];
+
+function TeacherAbsentListScreen({ onBack }: { onBack: () => void }) {
+  const { language } = useLanguage();
+  const [date, setDate] = useState("2026-08-04");
+  const [shift, setShift] = useState("All");
+  const [search, setSearch] = useState("");
+  const { records } = useAttendance();
+  const fmt = (d: string) => new Date(d + "T00:00:00").toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  const absences = Object.entries(records)
+    .flatMap(([d, day]) => students
+      .filter(st => teacherClasses.includes(st.class) && day[st.id]?.status === "Absent")
+      .map(st => ({ id: `${d}-${st.id}`, date: d, studentId: st.id, shift: st.shift, reason: day[st.id].reason ?? "Absent" })))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const rows = absences
+    .filter(a => (!date || a.date === date) && (shift === "All" || a.shift === shift))
+    .map(a => ({ ...a, student: students.find(s => s.id === a.studentId)! }))
+    .filter(a => a.student && (a.student.name.toLowerCase().includes(search.toLowerCase()) || a.student.roll.toLowerCase().includes(search.toLowerCase())));
+  return (
+    <div className="absolute inset-0 flex flex-col bg-background">
+      <AppBar title={language === "gu" ? "ગેરહાજર વિદ્યાર્થીઓ" : "Absent Students"} onBack={onBack} />
+      <div className="px-4 py-3 flex-shrink-0 space-y-3">
+        <div className="flex gap-2">
+          <div className="flex-1 bg-card border border-border rounded-xl px-3 py-2 flex items-center gap-2">
+            <Calendar size={15} className="text-muted-foreground flex-shrink-0" />
+            <input type="date" value={date} onChange={e => setDate(e.target.value)} className="flex-1 bg-transparent text-sm font-medium text-foreground outline-none min-w-0" />
+          </div>
+          <button onClick={() => setDate("")} className={`px-3 rounded-xl text-xs font-semibold transition-colors ${!date ? "bg-primary text-white" : "bg-card border border-border text-muted-foreground"}`}>
+            {language === "gu" ? "બધી તારીખો" : "All dates"}
+          </button>
+        </div>
+        <div className="flex gap-2">
+          {["All", "Morning", "Afternoon", "Evening"].map(s => (
+            <button key={s} onClick={() => setShift(s)} className={`flex-1 py-2 rounded-xl text-xs font-semibold transition-colors ${shift === s ? "bg-primary text-white" : "bg-card border border-border text-muted-foreground"}`}>{s}</button>
+          ))}
+        </div>
+        <SearchBar placeholder="Search by name or roll no..." value={search} onChange={setSearch} />
+      </div>
+      <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-2">
+        <p className="text-xs text-muted-foreground font-medium">
+          {date
+            ? `${fmt(date)} · ${rows.length} ${rows.length === 1 ? "student" : "students"} absent`
+            : `${language === "gu" ? "બધી તારીખો" : "All dates"} · ${rows.length} ${rows.length === 1 ? "absence" : "absences"}`}
+        </p>
+        {rows.length === 0 && <EmptyState icon={CheckCircle} title="No absent students" desc="Everyone was present for this date and shift" />}
+        {rows.map(a => (
+          <div key={a.id} className="bg-card rounded-2xl p-3.5 shadow-sm border border-border flex items-center gap-3">
+            <Avatar initials={a.student.photo} />
+            <div className="flex-1 min-w-0">
+              <p className="font-semibold text-foreground text-sm truncate">{a.student.name}</p>
+              <p className="text-[11px] text-muted-foreground">{a.student.roll} · {a.student.class}</p>
+              <p className="text-[10px] font-semibold text-red-600 mt-0.5">{a.reason}</p>
+            </div>
+            <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-600">{fmt(a.date).slice(0, 6)}</span>
+              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${a.shift === "Morning" ? "bg-amber-50 text-amber-700" : a.shift === "Afternoon" ? "bg-blue-50 text-blue-700" : "bg-purple-50 text-purple-700"}`}>{a.shift}</span>
+            </div>
+            <a href={`tel:${a.student.phone.replace(/\s/g, "")}`} className="w-9 h-9 bg-secondary rounded-full flex items-center justify-center flex-shrink-0"><Phone size={15} className="text-primary" /></a>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const shiftTimes: Record<string, string> = { Morning: "7:00–9:00 AM", Afternoon: "2:30–4:30 PM", Evening: "7:30–9:30 PM" };
+
+function TeacherDashboard({ onNav, pendingLeaves = 0, onViewStudents }: { onNav: (s: Screen) => void; pendingLeaves?: number; onViewStudents: (className: string) => void }) {
   const { t, language } = useLanguage();
-  const todayClasses = [
-    { time: "7:00–9:00 AM", class: "Quran Para 4–10", students: 42, shift: "Morning", room: "Hall B" },
-    { time: "2:30–4:30 PM", class: "Amma", students: 38, shift: "Afternoon", room: "Hall A" },
-  ];
+  const { records } = useAttendance();
+  const absentToday = students.filter(st => teacherClasses.includes(st.class) && records[APP_TODAY]?.[st.id]?.status === "Absent").length;
+  const todayClasses = classesData
+    .filter(c => teacherClasses.includes(c.name))
+    .map(c => ({ time: shiftTimes[c.shift], class: c.name, students: c.students, shift: c.shift, room: c.room }))
+    .sort((a, b) => ["Morning", "Afternoon", "Evening"].indexOf(a.shift) - ["Morning", "Afternoon", "Evening"].indexOf(b.shift));
+  const assigned = todayClasses.reduce((sum, c) => sum + c.students, 0);
   return (
     <div className="absolute inset-0 flex flex-col bg-background">
       <div className="bg-primary px-4 pt-2 pb-7 flex-shrink-0">
@@ -4778,8 +5926,39 @@ function TeacherDashboard({ onNav }: { onNav: (s: Screen) => void }) {
           </div>
           <ArrowRight size={18} className="text-white/50" />
         </motion.button>
-        {/* Academic Calendar & Question Progress Quick Access for Teachers */}
-        <div className="grid grid-cols-2 gap-3">
+
+        {/* Rapid daily Quran entry for the teacher's students */}
+        <motion.button whileTap={{ scale: 0.98 }} onClick={() => onNav("today_quran_teacher")} className="w-full bg-card rounded-2xl p-4 flex items-center gap-4 border border-border shadow-sm">
+          <div className="w-12 h-12 bg-emerald-50 text-emerald-700 rounded-2xl flex items-center justify-center flex-shrink-0"><BookOpen size={22} /></div>
+          <div className="text-left flex-1">
+            <p className="text-foreground font-bold text-sm">{language === "gu" ? "આજનો કુરાન વર્ગ" : "Today's Quran Class"}</p>
+            <p className="text-muted-foreground text-xs mt-0.5">{language === "gu" ? "દરેક વિદ્યાર્થીની પ્રગતિ ઝડપથી નોંધો" : "Quickly record each student's progress"}</p>
+          </div>
+          <ChevronRight size={18} className="text-muted-foreground" />
+        </motion.button>
+
+        {/* Fee collection for the teacher's own classes */}
+        <motion.button whileTap={{ scale: 0.98 }} onClick={() => onNav("teacher_fees")} className="w-full bg-card rounded-2xl p-4 flex items-center gap-4 border border-border shadow-sm">
+          <div className="w-12 h-12 bg-amber-50 text-amber-700 rounded-2xl flex items-center justify-center flex-shrink-0"><Wallet size={22} /></div>
+          <div className="text-left flex-1">
+            <p className="text-foreground font-bold text-sm">{language === "gu" ? "ફી વ્યવસ્થાપન" : "Fee Management"}</p>
+            <p className="text-muted-foreground text-xs mt-0.5">{language === "gu" ? "તમારા વર્ગના વિદ્યાર્થીઓની ફી વસૂલ કરો" : "Collect & track fees of your class students"}</p>
+          </div>
+          <ChevronRight size={18} className="text-muted-foreground" />
+        </motion.button>
+
+        {/* Student leave requests waiting for the class teacher */}
+        <motion.button whileTap={{ scale: 0.98 }} onClick={() => onNav("teacher_leave_requests")} className="w-full bg-card rounded-2xl p-4 flex items-center gap-4 border border-border shadow-sm">
+          <div className="w-12 h-12 bg-blue-50 text-blue-700 rounded-2xl flex items-center justify-center flex-shrink-0"><Calendar size={22} /></div>
+          <div className="text-left flex-1">
+            <p className="text-foreground font-bold text-sm">{language === "gu" ? "વિદ્યાર્થી રજા અરજીઓ" : "Student Leave Requests"}</p>
+            <p className="text-muted-foreground text-xs mt-0.5">{language === "gu" ? "રજા મંજૂર અથવા નામંજૂર કરો" : "Approve or decline your students' leave"}</p>
+          </div>
+          {pendingLeaves > 0 && <span className="bg-red-500 text-white text-[10px] font-bold min-w-5 h-5 px-1.5 rounded-full flex items-center justify-center">{pendingLeaves}</span>}
+          <ChevronRight size={18} className="text-muted-foreground" />
+        </motion.button>
+        {/* Academic Calendar Quick Access for Teachers */}
+        <div className="grid grid-cols-1 gap-3">
           <motion.button
             whileTap={{ scale: 0.97 }}
             onClick={() => onNav("academic_calendar")}
@@ -4797,35 +5976,22 @@ function TeacherDashboard({ onNav }: { onNav: (s: Screen) => void }) {
               </p>
             </div>
           </motion.button>
-
-          <motion.button
-            whileTap={{ scale: 0.97 }}
-            onClick={() => onNav("question_progress")}
-            className="bg-card rounded-2xl p-3.5 border border-border shadow-sm flex items-center gap-3 text-left active:scale-[0.98] transition-transform"
-          >
-            <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center flex-shrink-0">
-              <CheckCircle size={20} />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="font-bold text-xs text-foreground truncate">
-                {language === "gu" ? "પ્રશ્નવાર પ્રગતિ" : "Question Progress"}
-              </p>
-              <p className="text-[10px] text-muted-foreground truncate">
-                {language === "gu" ? "અભ્યાસક્રમ મૂલ્યાંકન" : "Syllabus Mastery"}
-              </p>
-            </div>
-          </motion.button>
         </div>
 
         {/* Stats */}
         <div className="grid grid-cols-3 gap-3">
-          {[["Today", "2 Classes", "Scheduled"], ["Students", "80", "Assigned"], ["Attend.", "96%", "This month"]].map(([k, v, s]) => (
+          {[["Today", `${todayClasses.length} Classes`, "Scheduled"], ["Students", String(assigned), "Assigned"]].map(([k, v, s]) => (
             <div key={k} className="bg-card rounded-2xl p-3 text-center shadow-sm border border-border">
               <p className="text-lg font-bold text-primary">{t(v)}</p>
               <p className="text-[10px] text-foreground font-semibold">{t(k)}</p>
               <p className="text-[10px] text-muted-foreground">{t(s)}</p>
             </div>
           ))}
+          <button onClick={() => onNav("teacher_absent_list")} className="bg-card rounded-2xl p-3 text-center shadow-sm border border-red-200 active:scale-95 transition-transform">
+            <p className="text-lg font-bold text-red-600">{absentToday}</p>
+            <p className="text-[10px] text-foreground font-semibold">{language === "gu" ? "ગેરહાજર" : "Absent"}</p>
+            <p className="text-[10px] text-muted-foreground flex items-center justify-center gap-0.5">{language === "gu" ? "યાદી જુઓ" : "View list"}<ChevronRight size={10} /></p>
+          </button>
         </div>
         {/* Today's Classes */}
         <div>
@@ -4845,7 +6011,7 @@ function TeacherDashboard({ onNav }: { onNav: (s: Screen) => void }) {
               </div>
               <div className="flex gap-2">
                 <button onClick={() => onNav("teacher_attendance")} className="flex-1 bg-primary text-white rounded-xl py-2.5 text-xs font-bold">{t("Mark Attendance")}</button>
-                <button className="flex-1 border border-border rounded-xl py-2.5 text-xs font-semibold text-foreground">{t("View Students")}</button>
+                <button onClick={() => onViewStudents(c.class)} className="flex-1 border border-border rounded-xl py-2.5 text-xs font-semibold text-foreground">{t("View Students")}</button>
                 <button onClick={() => onNav("teacher_homework")} className="flex-1 bg-secondary text-primary rounded-xl py-2.5 text-xs font-semibold">{t("Assign HW")}</button>
               </div>
             </div>
@@ -4878,18 +6044,52 @@ function TeacherDashboard({ onNav }: { onNav: (s: Screen) => void }) {
   );
 }
 
-function TeacherAttendanceScreen({ onBack }: { onBack: () => void }) {
-  const [marked, setMarked] = useState<Record<number, "present" | "absent" | "late">>({});
-  const presentCount = Object.values(marked).filter(v => v === "present").length;
-  const absentCount = Object.values(marked).filter(v => v === "absent").length;
+function TeacherAttendanceScreen({ onBack, classes = teacherClasses }: { onBack: () => void; classes?: string[] }) {
+  const { records, saveDay } = useAttendance();
+  const [date, setDate] = useState(APP_TODAY);
+  const [cls, setCls] = useState(classes[0]);
+  const roster = students.filter(st => st.class === cls);
+  const shift = classesData.find(c => c.name === cls)?.shift ?? "Morning";
+  // Start from whatever is already recorded for this class on this date
+  const loadMarks = (d: string, c: string) => {
+    const saved = records[d] ?? {};
+    const m: Record<number, AttendanceStatus> = {};
+    students.filter(st => st.class === c).forEach(st => { if (saved[st.id]) m[st.id] = saved[st.id].status; });
+    return m;
+  };
+  const [marked, setMarked] = useState<Record<number, AttendanceStatus>>(() => loadMarks(APP_TODAY, classes[0]));
+  const [reasons, setReasons] = useState<Record<number, string>>({});
+  const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const alreadySaved = roster.length > 0 && roster.every(st => records[date]?.[st.id]);
+  const unmarked = roster.filter(st => !marked[st.id]).length;
+  const count = (s: AttendanceStatus) => roster.filter(st => marked[st.id] === s).length;
+  const switchTo = (d: string, c: string) => { setDate(d); setCls(c); setMarked(loadMarks(d, c)); setReasons({}); setError(""); };
+
+  const submit = () => {
+    if (isHoliday(date)) return setError("Sunday is a holiday – no attendance to mark.");
+    if (unmarked > 0) return setError(`Please mark all students – ${unmarked} not marked yet.`);
+    const prev = records[date] ?? {};
+    const marks: Record<number, AttendanceMark> = {};
+    roster.forEach(st => {
+      const status = marked[st.id];
+      marks[st.id] = status === "Absent"
+        ? { status, reason: reasons[st.id]?.trim() || prev[st.id]?.reason || "No information from guardian" }
+        : { status, time: prev[st.id]?.status === status && prev[st.id]?.time ? prev[st.id].time : checkInTime(shift, st.id, status === "Late" ? 12 : 0) };
+    });
+    saveDay(date, marks);
+    setSubmitted(true);
+  };
 
   if (submitted) return (
     <div className="absolute inset-0 flex items-center justify-center bg-background px-6 text-center">
       <motion.div initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring" }} className="flex flex-col items-center gap-5">
         <div className="w-24 h-24 bg-primary rounded-full flex items-center justify-center shadow-2xl shadow-primary/30"><CheckCheck size={48} className="text-white" /></div>
-        <div><h2 className="text-2xl font-bold text-foreground mb-2">Attendance Submitted!</h2><p className="text-muted-foreground text-sm">{presentCount} present, {absentCount} absent. Parents of absent students have been notified.</p></div>
-        <PrimaryBtn label="Back to Dashboard" onClick={onBack} icon={Home} />
+        <div>
+          <h2 className="text-2xl font-bold text-foreground mb-2">Attendance Saved!</h2>
+          <p className="text-muted-foreground text-sm">{cls} · {fmtLongDate(date)}<br />{count("Present")} present, {count("Late")} late, {count("Absent")} absent. The admin dashboard is updated{count("Absent") ? " and parents of absent students have been notified" : ""}.</p>
+        </div>
+        <PrimaryBtn label="Back" onClick={onBack} icon={Home} />
       </motion.div>
     </div>
   );
@@ -4897,104 +6097,61 @@ function TeacherAttendanceScreen({ onBack }: { onBack: () => void }) {
   return (
     <div className="absolute inset-0 flex flex-col bg-background">
       <AppBar title="Mark Attendance" onBack={onBack} />
-      <div className="px-4 py-3 flex-shrink-0">
+      <div className="px-4 pt-3 flex-shrink-0 space-y-2">
+        <DateField value={date} onChange={d => switchTo(d, cls)} />
         <div className="bg-secondary rounded-2xl px-4 py-3 flex items-center gap-3">
-          <div className="flex-1"><p className="text-xs text-muted-foreground">Quran Para 4–10 · Morning Shift</p><p className="text-sm font-semibold text-foreground">Monday, 4 August 2026</p></div>
-          <div className="flex gap-4 text-center">
-            <div><p className="text-xl font-bold text-emerald-600">{presentCount}</p><p className="text-[10px] text-muted-foreground">Present</p></div>
-            <div><p className="text-xl font-bold text-red-500">{absentCount}</p><p className="text-[10px] text-muted-foreground">Absent</p></div>
+          <div className="flex-1 min-w-0">
+            <p className="text-xs text-muted-foreground">{cls} · {shift} Shift</p>
+            <p className="text-sm font-semibold text-foreground truncate">{fmtLongDate(date)}</p>
+            {alreadySaved && <p className="text-[10px] text-primary font-semibold mt-0.5">Already saved – changes will update it</p>}
+          </div>
+          <div className="flex gap-3 text-center">
+            <div><p className="text-lg font-bold text-emerald-600">{count("Present")}</p><p className="text-[10px] text-muted-foreground">Present</p></div>
+            <div><p className="text-lg font-bold text-amber-600">{count("Late")}</p><p className="text-[10px] text-muted-foreground">Late</p></div>
+            <div><p className="text-lg font-bold text-red-500">{count("Absent")}</p><p className="text-[10px] text-muted-foreground">Absent</p></div>
           </div>
         </div>
       </div>
-      <div className="flex gap-4 px-4 mb-2 flex-shrink-0">
-        <button onClick={() => { const nm: Record<number, "present" | "absent" | "late"> = {}; students.forEach(s => { nm[s.id] = "present"; }); setMarked(nm); }} className="flex-1 bg-emerald-50 text-emerald-700 rounded-xl py-2.5 text-xs font-bold">Mark All Present</button>
-        <button onClick={() => setMarked({})} className="flex-1 bg-muted text-muted-foreground rounded-xl py-2.5 text-xs font-bold">Clear All</button>
+      <div className="flex gap-2 px-4 py-2 flex-shrink-0 overflow-x-auto">
+        {classes.map(c => <Chip key={c} label={c} active={cls === c} onClick={() => switchTo(date, c)} />)}
       </div>
-      <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-2">
-        {students.map(s => {
-          const st = marked[s.id];
-          return (
-            <div key={s.id} className="bg-card rounded-2xl px-4 py-3 shadow-sm border border-border flex items-center gap-3">
-              <Avatar initials={s.photo} />
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-foreground">{s.name}</p>
-                <p className="text-xs text-muted-foreground">{s.roll}</p>
+      {isHoliday(date) ? (
+        <div className="flex-1 px-4"><EmptyState icon={Calendar} title="Holiday" desc="Sunday is the weekly holiday – no attendance is taken." /></div>
+      ) : <>
+        <div className="flex gap-4 px-4 mb-2 flex-shrink-0">
+          <button onClick={() => { const nm: Record<number, AttendanceStatus> = {}; roster.forEach(s => { nm[s.id] = "Present"; }); setMarked(nm); }} className="flex-1 bg-emerald-50 text-emerald-700 rounded-xl py-2.5 text-xs font-bold">Mark All Present</button>
+          <button onClick={() => setMarked({})} className="flex-1 bg-muted text-muted-foreground rounded-xl py-2.5 text-xs font-bold">Clear All</button>
+        </div>
+        <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-2">
+          {roster.map(s => {
+            const st = marked[s.id];
+            return (
+              <div key={s.id} className="bg-card rounded-2xl px-4 py-3 shadow-sm border border-border space-y-2">
+                <div className="flex items-center gap-3">
+                  <Avatar initials={s.photo} />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-foreground truncate">{s.name}</p>
+                    <p className="text-xs text-muted-foreground">{s.roll}</p>
+                  </div>
+                  <div className="flex gap-1.5">
+                    {(["Present", "Late", "Absent"] as const).map(status => (
+                      <button key={status} title={status} onClick={() => setMarked(m => ({ ...m, [s.id]: status }))} className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all active:scale-90 ${st === status ? (status === "Present" ? "bg-emerald-500 text-white" : status === "Late" ? "bg-amber-500 text-white" : "bg-red-500 text-white") : "bg-muted text-muted-foreground"}`}>
+                        {status === "Present" ? <CheckCircle size={17} /> : status === "Late" ? <Clock size={17} /> : <XCircle size={17} />}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {st === "Absent" && (
+                  <input value={reasons[s.id] ?? records[date]?.[s.id]?.reason ?? ""} onChange={e => setReasons(r => ({ ...r, [s.id]: e.target.value }))} placeholder="Reason (optional), e.g. Sick leave (informed)" className="w-full bg-muted/60 rounded-xl px-3 py-2 text-xs text-foreground outline-none" />
+                )}
               </div>
-              <div className="flex gap-1.5">
-                {(["present", "late", "absent"] as const).map(status => (
-                  <button key={status} onClick={() => setMarked(m => ({ ...m, [s.id]: status }))} className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all active:scale-90 ${st === status ? (status === "present" ? "bg-emerald-500 text-white" : status === "late" ? "bg-amber-500 text-white" : "bg-red-500 text-white") : "bg-muted text-muted-foreground"}`}>
-                    {status === "present" ? <CheckCircle size={17} /> : status === "late" ? <Clock size={17} /> : <XCircle size={17} />}
-                  </button>
-                ))}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      </>}
       <div className="px-4 py-4 bg-card border-t border-border flex-shrink-0">
-        <PrimaryBtn label={`Submit Attendance (${presentCount}/${students.length})`} onClick={() => setSubmitted(true)} icon={Send} />
-      </div>
-    </div>
-  );
-}
-
-function TeacherHomeworkScreen({ onBack }: { onBack: () => void }) {
-  const [tab, setTab] = useState<"active" | "create">("active");
-  return (
-    <div className="absolute inset-0 flex flex-col bg-background">
-      <AppBar title="Homework" onBack={onBack} />
-      <div className="flex gap-1 px-4 py-3 flex-shrink-0">
-        {(["active", "create"] as const).map(t => (
-          <button key={t} onClick={() => setTab(t)} className={`flex-1 py-2.5 rounded-xl text-sm font-semibold capitalize transition-colors ${tab === t ? "bg-primary text-white" : "text-muted-foreground"}`}>{t === "create" ? "Assign New" : "Active"}</button>
-        ))}
-      </div>
-      <div className="flex-1 overflow-y-auto px-4 pb-4">
-        {tab === "active" && (
-          <div className="space-y-3">
-            {homeworkList.map(h => (
-              <div key={h.id} className="bg-card rounded-2xl p-4 shadow-sm border border-border">
-                <div className="flex items-start justify-between gap-2 mb-2">
-                  <h4 className="font-semibold text-foreground text-sm flex-1">{h.title}</h4>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${h.status === "graded" ? "bg-blue-50 text-blue-700" : h.status === "submitted" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{h.status}</span>
-                </div>
-                <p className="text-xs text-muted-foreground mb-2">{h.class} · Due: {h.due}</p>
-                <div className="mb-2">
-                  <div className="flex justify-between text-[10px] mb-1"><span className="text-muted-foreground">Submissions</span><span className="font-bold text-primary">{h.submitted}/{h.total}</span></div>
-                  <div className="h-2 bg-muted rounded-full overflow-hidden"><div className="h-full bg-primary rounded-full" style={{ width: `${Math.round((h.submitted / h.total) * 100)}%` }} /></div>
-                </div>
-                <div className="flex gap-2">
-                  <button className="flex-1 bg-secondary text-primary rounded-xl py-2 text-xs font-semibold">View Submissions</button>
-                  {h.status !== "graded" && <button className="flex-1 border border-border rounded-xl py-2 text-xs font-semibold text-foreground">Grade</button>}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-        {tab === "create" && (
-          <div className="space-y-4">
-            <div>
-              <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">Homework Title</label>
-              <input placeholder="e.g. Surah Al-Baqarah – Verses 1–10" className="w-full bg-input-background rounded-2xl px-4 py-3.5 text-sm outline-none text-foreground placeholder:text-muted-foreground" />
-            </div>
-            <div>
-              <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">Select Class</label>
-              <div className="bg-input-background rounded-2xl px-4 py-3.5 flex items-center gap-3"><BookOpen size={16} className="text-muted-foreground" /><span className="text-sm text-muted-foreground flex-1">Choose class</span><ChevronDown size={16} className="text-muted-foreground" /></div>
-            </div>
-            <div>
-              <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">Description</label>
-              <textarea rows={4} placeholder="Detailed instructions..." className="w-full bg-input-background rounded-2xl px-4 py-3.5 text-sm outline-none text-foreground placeholder:text-muted-foreground resize-none" />
-            </div>
-            <div>
-              <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">Due Date</label>
-              <div className="bg-input-background rounded-2xl px-4 py-3.5 flex items-center gap-3"><Calendar size={16} className="text-muted-foreground" /><input placeholder="DD/MM/YYYY" className="flex-1 bg-transparent outline-none text-sm placeholder:text-muted-foreground" /></div>
-            </div>
-            <div>
-              <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">Attach Files</label>
-              <button className="w-full border-2 border-dashed border-border rounded-2xl py-6 flex items-center justify-center gap-2 text-muted-foreground"><UploadCloud size={20} /><span className="text-sm font-medium">Upload PDF or Image</span></button>
-            </div>
-            <PrimaryBtn label="Assign Homework" icon={Send} />
-          </div>
-        )}
+        {error && <p className="text-xs text-red-600 font-semibold mb-2">{error}</p>}
+        <PrimaryBtn label={`${alreadySaved ? "Update" : "Submit"} Attendance (${count("Present") + count("Late")}/${roster.length})`} onClick={submit} icon={Send} />
       </div>
     </div>
   );
@@ -5002,12 +6159,24 @@ function TeacherHomeworkScreen({ onBack }: { onBack: () => void }) {
 
 function LeaveRequestScreen({ onBack }: { onBack: () => void }) {
   const [type, setType] = useState("Sick Leave");
+  const [from, setFrom] = useState("2026-08-05");
+  const [to, setTo] = useState("2026-08-05");
+  const [reason, setReason] = useState("");
+  const [file, setFile] = useState<string | null>(null);
+  const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const days = from && to ? Math.round((new Date(to).getTime() - new Date(from).getTime()) / 86400000) + 1 : 0;
+  const submit = () => {
+    if (days < 1) return setError("Please choose a valid From and To date.");
+    if (!reason.trim()) return setError("Please explain the reason for leave.");
+    setError("");
+    setSubmitted(true);
+  };
   if (submitted) return (
     <div className="absolute inset-0 flex items-center justify-center bg-background px-6 text-center">
       <motion.div initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring" }} className="flex flex-col items-center gap-5">
         <div className="w-24 h-24 bg-amber-50 rounded-full flex items-center justify-center"><Clock size={52} className="text-amber-500" /></div>
-        <div><h2 className="text-2xl font-bold text-foreground mb-2">Request Submitted</h2><p className="text-muted-foreground text-sm">Your leave request has been sent to the principal for approval. You'll be notified within 24 hours.</p></div>
+        <div><h2 className="text-2xl font-bold text-foreground mb-2">Request Submitted</h2><p className="text-muted-foreground text-sm">Your {type.toLowerCase()} request for {days} {days === 1 ? "day" : "days"} has been sent to the principal for approval. You'll be notified within 24 hours.</p></div>
         <PrimaryBtn label="Back to Dashboard" onClick={onBack} icon={Home} />
       </motion.div>
     </div>
@@ -5025,28 +6194,25 @@ function LeaveRequestScreen({ onBack }: { onBack: () => void }) {
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">From</label>
-            <div className="bg-input-background rounded-2xl px-3 py-3 flex items-center gap-2"><Calendar size={15} className="text-muted-foreground" /><input placeholder="DD/MM/YYYY" className="flex-1 bg-transparent outline-none text-sm placeholder:text-muted-foreground" /></div>
-          </div>
-          <div>
-            <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">To</label>
-            <div className="bg-input-background rounded-2xl px-3 py-3 flex items-center gap-2"><Calendar size={15} className="text-muted-foreground" /><input placeholder="DD/MM/YYYY" className="flex-1 bg-transparent outline-none text-sm placeholder:text-muted-foreground" /></div>
-          </div>
+          <FormGroup label="From"><input type="date" value={from} onChange={e => { setFrom(e.target.value); if (to < e.target.value) setTo(e.target.value); }} className={inputCls} /></FormGroup>
+          <FormGroup label="To"><input type="date" value={to} min={from} onChange={e => setTo(e.target.value)} className={inputCls} /></FormGroup>
         </div>
-        <div>
-          <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">Reason</label>
-          <textarea rows={4} placeholder="Explain your reason for leave..." className="w-full bg-input-background rounded-2xl px-4 py-3.5 text-sm outline-none text-foreground placeholder:text-muted-foreground resize-none" />
-        </div>
-        <div>
-          <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">Supporting Document (Optional)</label>
-          <button className="w-full border-2 border-dashed border-border rounded-2xl py-5 flex items-center justify-center gap-2 text-muted-foreground"><Paperclip size={18} /><span className="text-sm font-medium">Attach Medical Certificate</span></button>
-        </div>
+        {days > 0 && <p className="text-xs text-primary font-semibold -mt-2">{days} {days === 1 ? "day" : "days"} of leave</p>}
+        <FormGroup label="Reason">
+          <textarea rows={4} value={reason} onChange={e => setReason(e.target.value)} placeholder="Explain your reason for leave..." className={`${inputCls} resize-none`} />
+        </FormGroup>
+        <FormGroup label="Supporting Document (Optional)">
+          <label className="w-full border-2 border-dashed border-border rounded-2xl py-5 flex items-center justify-center gap-2 text-muted-foreground cursor-pointer">
+            <Paperclip size={18} /><span className="text-sm font-medium truncate max-w-[240px]">{file ?? "Attach Medical Certificate"}</span>
+            <input type="file" accept="application/pdf,image/*" className="hidden" onChange={e => setFile(e.target.files?.[0]?.name ?? null)} />
+          </label>
+        </FormGroup>
         <div className="bg-amber-50 rounded-2xl p-3.5 flex gap-3">
           <AlertTriangle size={15} className="text-amber-600 flex-shrink-0 mt-0.5" />
           <p className="text-xs text-amber-700 font-medium leading-relaxed">Leave requests must be submitted at least 24 hours in advance unless it's an emergency. Principal Mufti Salman will review your request.</p>
         </div>
-        <PrimaryBtn label="Submit Request" onClick={() => setSubmitted(true)} icon={Send} />
+        {error && <p className="text-xs text-red-600 font-semibold">{error}</p>}
+        <PrimaryBtn label="Submit Request" onClick={submit} icon={Send} />
       </div>
     </div>
   );
@@ -5054,14 +6220,184 @@ function LeaveRequestScreen({ onBack }: { onBack: () => void }) {
 
 // ─── PARENT/STUDENT SCREENS ──────────────────────────────────────────────────
 
-function ParentDashboard({ onNav }: { onNav: (s: Screen) => void }) {
+type StudentLeave = { id: number; studentId: number; type: string; from: string; to: string; reason: string; status: "Pending" | "Approved" | "Rejected"; appliedOn: string; reviewedBy?: string };
+
+// Shared between the student portal (apply) and the class teacher (approve / decline)
+const initialStudentLeaves: StudentLeave[] = [
+  { id: 5, studentId: 4, type: "Travel / Out of Town", from: "2026-08-06", to: "2026-08-08", reason: "Going to Ahmedabad for grandmother's treatment.", status: "Pending", appliedOn: "2026-08-04" },
+  { id: 4, studentId: 2, type: "Family Function", from: "2026-08-07", to: "2026-08-07", reason: "Elder sister's wedding.", status: "Pending", appliedOn: "2026-08-03" },
+  { id: 3, studentId: 4, type: "Sick Leave", from: "2026-08-01", to: "2026-08-01", reason: "Stomach ache.", status: "Rejected", appliedOn: "2026-08-01", reviewedBy: "Qari Saeed Ahmed" },
+  { id: 2, studentId: 1, type: "Sick Leave", from: "2026-07-30", to: "2026-07-30", reason: "Fever and cold, doctor advised rest.", status: "Approved", appliedOn: "2026-07-29", reviewedBy: "Qari Saeed Ahmed" },
+  { id: 1, studentId: 1, type: "Family Function", from: "2026-07-18", to: "2026-07-19", reason: "Cousin's Nikah in Surat.", status: "Approved", appliedOn: "2026-07-15", reviewedBy: "Qari Saeed Ahmed" },
+];
+
+const fmtLeaveDate = (d: string) => new Date(d + "T00:00:00").toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+const leaveBadge = (st: string) => st === "Approved" ? "bg-emerald-50 text-emerald-700" : st === "Rejected" ? "bg-red-50 text-red-600" : "bg-amber-50 text-amber-700";
+const leaveDays = (from: string, to: string) => Math.round((new Date(to).getTime() - new Date(from).getTime()) / 86400000) + 1;
+
+function TeacherLeaveRequestsScreen({ leaves, onDecide, onBack }: { leaves: StudentLeave[]; onDecide: (id: number, status: "Approved" | "Rejected") => void; onBack: () => void }) {
+  const { language } = useLanguage();
+  const [filter, setFilter] = useState<"Pending" | "Approved" | "Rejected" | "All">("Pending");
+  // Only students in this teacher's classes
+  const mine = leaves.filter(l => teacherClasses.includes(students.find(s => s.id === l.studentId)?.class ?? ""));
+  const rows = filter === "All" ? mine : mine.filter(l => l.status === filter);
+  const label = (st: string) => st === "Rejected" ? "Declined" : st;
+  return (
+    <div className="absolute inset-0 flex flex-col bg-background">
+      <AppBar title={language === "gu" ? "વિદ્યાર્થી રજા અરજીઓ" : "Student Leave Requests"} onBack={onBack} />
+      <div className="px-4 py-3 flex-shrink-0">
+        <div className="flex gap-2">
+          {(["Pending", "Approved", "Rejected", "All"] as const).map(f => (
+            <button key={f} onClick={() => setFilter(f)} className={`flex-1 py-2 rounded-xl text-xs font-semibold transition-colors ${filter === f ? "bg-primary text-white" : "bg-card border border-border text-muted-foreground"}`}>
+              {label(f)}{f === "Pending" ? ` (${mine.filter(l => l.status === "Pending").length})` : ""}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-2.5">
+        {rows.length === 0 && <EmptyState icon={CheckCircle} title={filter === "Pending" ? "No pending requests" : "No requests"} desc="Leave requests from your class students will appear here" />}
+        {rows.map(l => {
+          const s = students.find(st => st.id === l.studentId)!;
+          return (
+            <div key={l.id} className="bg-card rounded-2xl p-3.5 border border-border shadow-sm space-y-2.5">
+              <div className="flex items-center gap-3">
+                <Avatar initials={s.photo} />
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold text-foreground text-sm truncate">{s.name}</p>
+                  <p className="text-[11px] text-muted-foreground">{s.roll} · {s.class} · {s.shift}</p>
+                </div>
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${leaveBadge(l.status)}`}>{label(l.status)}</span>
+              </div>
+              <div className="bg-muted/50 rounded-xl p-2.5 text-xs space-y-1">
+                <div className="flex justify-between">
+                  <span className="font-semibold text-foreground">{l.type}</span>
+                  <span className="text-muted-foreground">{leaveDays(l.from, l.to)} {leaveDays(l.from, l.to) === 1 ? "day" : "days"}</span>
+                </div>
+                <p className="text-muted-foreground">{l.from === l.to ? fmtLeaveDate(l.from) : `${fmtLeaveDate(l.from)} – ${fmtLeaveDate(l.to)}`}</p>
+                <p className="text-foreground">{l.reason}</p>
+                <p className="text-[10px] text-muted-foreground">Applied on {fmtLeaveDate(l.appliedOn)}</p>
+              </div>
+              {l.status === "Pending" ? (
+                <div className="flex gap-2">
+                  <button onClick={() => onDecide(l.id, "Rejected")} className="flex-1 border border-red-200 text-red-600 bg-red-50 rounded-xl py-2.5 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95"><XCircle size={14} />Decline</button>
+                  <button onClick={() => onDecide(l.id, "Approved")} className="flex-1 bg-primary text-white rounded-xl py-2.5 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95"><CheckCircle size={14} />Approve</button>
+                </div>
+              ) : (
+                <p className="text-[10px] text-muted-foreground">{label(l.status)} by {l.reviewedBy}</p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function StudentLeaveScreen({ leaves, onApply, onBack }: { leaves: StudentLeave[]; onApply: (l: StudentLeave) => void; onBack: () => void }) {
+  const { language } = useLanguage();
+  const s = students[0];
+  const [type, setType] = useState("Sick Leave");
+  const [from, setFrom] = useState("2026-08-05");
+  const [to, setTo] = useState("2026-08-05");
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const days = from && to ? leaveDays(from, to) : 0;
+  const myLeaves = leaves.filter(l => l.studentId === s.id);
+
+  const submit = () => {
+    if (!from || !to || days < 1) return setError(language === "gu" ? "કૃપા કરીને સાચી તારીખો પસંદ કરો" : "Please choose a valid From and To date.");
+    if (!reason.trim()) return setError(language === "gu" ? "કૃપા કરીને કારણ લખો" : "Please write the reason for leave.");
+    onApply({ id: Date.now(), studentId: s.id, type, from, to, reason: reason.trim(), status: "Pending", appliedOn: "2026-08-04" });
+    setError("");
+    setReason("");
+    setSubmitted(true);
+  };
+
+  if (submitted) return (
+    <div className="absolute inset-0 flex items-center justify-center bg-background px-6 text-center">
+      <motion.div initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring" }} className="flex flex-col items-center gap-5">
+        <div className="w-24 h-24 bg-amber-50 rounded-full flex items-center justify-center"><Clock size={52} className="text-amber-500" /></div>
+        <div>
+          <h2 className="text-2xl font-bold text-foreground mb-2">{language === "gu" ? "અરજી મોકલાઈ ગઈ" : "Leave Applied"}</h2>
+          <p className="text-muted-foreground text-sm">{language === "gu" ? "તમારી રજાની અરજી ઉસ્તાદને મોકલવામાં આવી છે." : `${s.name}'s leave request has been sent to the class teacher for approval.`}</p>
+        </div>
+        <PrimaryBtn label={language === "gu" ? "મારી અરજીઓ જુઓ" : "View My Applications"} onClick={() => setSubmitted(false)} icon={FileText} />
+      </motion.div>
+    </div>
+  );
+
+  return (
+    <div className="absolute inset-0 flex flex-col bg-background">
+      <AppBar title={language === "gu" ? "રજા માટે અરજી" : "Apply for Leave"} onBack={onBack} />
+      <div className="flex-1 overflow-y-auto px-4 pt-4 pb-6 space-y-4">
+        <div className="bg-secondary rounded-2xl p-3 flex items-center gap-3 border border-primary/15">
+          <Avatar initials={s.photo} />
+          <div className="min-w-0">
+            <p className="font-semibold text-foreground text-sm">{s.name}</p>
+            <p className="text-[11px] text-muted-foreground">{s.roll} · {s.class} · {s.shift} Shift</p>
+          </div>
+        </div>
+        <div>
+          <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-2 block">{language === "gu" ? "રજાનો પ્રકાર" : "Leave Type"}</label>
+          <div className="grid grid-cols-2 gap-2">
+            {["Sick Leave", "Family Function", "Travel / Out of Town", "Emergency"].map(lt => (
+              <button key={lt} onClick={() => setType(lt)} className={`py-3 rounded-2xl text-xs font-semibold transition-colors ${type === lt ? "bg-primary text-white" : "bg-card border border-border text-muted-foreground"}`}>{lt}</button>
+            ))}
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <FormGroup label={language === "gu" ? "થી" : "From"}>
+            <input type="date" value={from} onChange={e => { setFrom(e.target.value); if (to < e.target.value) setTo(e.target.value); }} className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm font-medium text-foreground outline-none focus:border-primary" />
+          </FormGroup>
+          <FormGroup label={language === "gu" ? "સુધી" : "To"}>
+            <input type="date" value={to} min={from} onChange={e => setTo(e.target.value)} className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm font-medium text-foreground outline-none focus:border-primary" />
+          </FormGroup>
+        </div>
+        {days > 0 && <p className="text-xs text-primary font-semibold -mt-2">{days} {days === 1 ? "day" : "days"} of leave</p>}
+        <FormGroup label={language === "gu" ? "કારણ" : "Reason"}>
+          <textarea rows={3} value={reason} onChange={e => setReason(e.target.value)} placeholder={language === "gu" ? "રજાનું કારણ લખો..." : "Write the reason for leave..."} className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm text-foreground outline-none focus:border-primary resize-none" />
+        </FormGroup>
+        {error && <p className="text-xs text-red-600 font-semibold">{error}</p>}
+        <PrimaryBtn label={language === "gu" ? "અરજી મોકલો" : "Submit Leave Request"} onClick={submit} icon={Send} />
+
+        <div className="pt-2">
+          <SectionHeader title={language === "gu" ? "મારી રજાની અરજીઓ" : "My Leave Applications"} />
+          <div className="space-y-2 mt-2">
+            {myLeaves.map(l => (
+              <div key={l.id} className="bg-card rounded-2xl p-3.5 border border-border shadow-sm">
+                <div className="flex items-center justify-between">
+                  <p className="font-semibold text-foreground text-sm">{l.type}</p>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${leaveBadge(l.status)}`}>{l.status === "Rejected" ? "Declined" : l.status}</span>
+                </div>
+                <p className="text-[11px] text-muted-foreground mt-0.5">{l.from === l.to ? fmtLeaveDate(l.from) : `${fmtLeaveDate(l.from)} – ${fmtLeaveDate(l.to)}`}</p>
+                <p className="text-xs text-foreground mt-1">{l.reason}</p>
+                <p className="text-[10px] text-muted-foreground mt-1">
+                  {l.status === "Pending" ? "Waiting for class teacher's approval" : `${l.status === "Rejected" ? "Declined" : "Approved"} by ${l.reviewedBy}`}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ParentDashboard({ onNav, records = feeRecordsData }: { onNav: (s: Screen) => void; records?: FeeRecord[] }) {
   const { t, language } = useLanguage();
   const s = students[0];
+  const { records: attendanceRecords } = useAttendance();
+  const todayMark = attendanceRecords[APP_TODAY]?.[s.id];
+  const childRate = attendanceRate(attendanceRecords, s.id);
+  const feeRecord = records.find(f => (f.studentId === s.id || f.name === s.name) && f.month === CURRENT_FEE_MONTH);
+  const isFeeDue = feeRecord ? (feeRecord.status === "Pending" || feeRecord.status === "Overdue") : false;
+
   return (
     <div className="absolute inset-0 flex flex-col bg-background">
       <div className="bg-primary px-4 pt-2 pb-8 flex-shrink-0">
         <div className="flex items-center justify-between mb-4">
-          <span className="text-white font-bold text-sm">{language === "gu" ? "વાલી / વિદ્યાર્થી પોર્ટલ" : "My Child's Portal"}</span>
+          <span className="text-white font-bold text-sm">{language === "gu" ? "વાલી / વિદ્યાર્થી પોર્ટલ" : "Parent / Student Portal"}</span>
           <div className="flex items-center gap-2">
             <LanguageToggle compact variant="glass" />
             <button onClick={() => onNav("notifications")} className="p-2 rounded-full bg-white/10 relative"><Bell size={18} className="text-white" /><span className="absolute top-1.5 right-1.5 w-2 h-2 bg-accent rounded-full border border-primary" /></button>
@@ -5084,7 +6420,7 @@ function ParentDashboard({ onNav }: { onNav: (s: Screen) => void }) {
       </div>
       <div className="flex-1 overflow-y-auto px-4 pt-4 pb-24 space-y-4">
         <div className="grid grid-cols-3 gap-3">
-          {[[`${s.attendance}%`, "Attendance", "This month"], ["4/5", "Homework", "Submitted"], ["87%", "Last Exam", "July 2026"]].map(([v, k, sub]) => (
+          {[[`${childRate}%`, "Attendance", "Last 30 days"], ["4/5", "Homework", "Submitted"], ["87%", "Last Exam", "July 2026"]].map(([v, k, sub]) => (
             <div key={k} className="bg-card rounded-2xl p-3 text-center border border-border shadow-sm">
               <p className="text-xl font-bold text-primary">{v}</p>
               <p className="text-[10px] text-foreground font-semibold mt-0.5">{t(k)}</p>
@@ -5092,14 +6428,80 @@ function ParentDashboard({ onNav }: { onNav: (s: Screen) => void }) {
             </div>
           ))}
         </div>
+
+        {/* Red Highlighted Fee Reminder (Shown ONLY if fee is due/pending/overdue) */}
+        {isFeeDue && (
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-rose-50 dark:bg-rose-950/40 border-2 border-rose-500/40 dark:border-rose-700/60 rounded-2xl p-3.5 shadow-sm relative overflow-hidden flex items-start gap-3"
+          >
+            <div className="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center flex-shrink-0 text-rose-600 dark:text-rose-400 mt-0.5">
+              <AlertCircle size={22} className="animate-pulse" />
+            </div>
+
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-600 text-white shadow-xs">
+                  {language === "gu" ? "⚠️ ફી બાકી છે (Fee Due)" : "⚠️ Fee Due Reminder"}
+                </span>
+                <span className="text-[10px] font-bold text-rose-700 dark:text-rose-300">
+                  {feeRecord?.month || "August 2026"}
+                </span>
+              </div>
+
+              <div className="mt-1 flex items-baseline justify-between gap-2">
+                <p className="text-sm font-black text-rose-950 dark:text-rose-100">
+                  {language === "gu" ? "માસિક ફી બાકી:" : "Monthly Fee Due:"}{" "}
+                  <span className="text-rose-600 dark:text-rose-400 text-base font-black">₹{feeRecord?.amount || 1200}</span>
+                </p>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-200/70 dark:bg-rose-900/60 text-rose-800 dark:text-rose-200">
+                  {feeRecord?.status === "Overdue" ? (language === "gu" ? "મુદત વીતી ગઈ છે" : "Overdue") : (language === "gu" ? "બાકી છે" : "Pending")}
+                </span>
+              </div>
+
+              <p className="text-[11px] text-rose-800/80 dark:text-rose-300/80 mt-0.5 leading-snug">
+                {language === "gu"
+                  ? "કૃપા કરીને આ મહિનાની ફી સમયસર જમા કરાવો અથવા ઑનલાઇન ચુકવો."
+                  : "Please clear the pending fee before 10th August to avoid late charges."}
+              </p>
+
+              <div className="mt-2.5 flex items-center gap-2">
+                <button
+                  onClick={() => onNav("parent_fees")}
+                  className="bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-bold text-xs px-3.5 py-1.5 rounded-xl shadow-xs transition-all flex items-center gap-1.5"
+                >
+                  <span>{language === "gu" ? "હમણાં ચૂકવો / વિગતો જુઓ" : "Pay Now / View Details"}</span>
+                  <ChevronRight size={14} />
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
         {/* Today Alert */}
-        <div className="bg-secondary border border-primary/20 rounded-2xl p-4 flex items-start gap-3">
-          <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center flex-shrink-0"><CheckCircle size={17} className="text-white" /></div>
-          <div>
-            <p className="font-semibold text-primary text-sm">{t("Present Today ✓")}</p>
-            <p className="text-xs text-primary/70 mt-0.5">{t("Marked present for Morning Shift at 7:05 AM")}</p>
+        <button onClick={() => onNav("parent_attendance")} className={`w-full text-left rounded-2xl p-4 flex items-start gap-3 border ${!todayMark ? "bg-muted border-border" : todayMark.status === "Absent" ? "bg-red-50 border-red-200" : todayMark.status === "Late" ? "bg-amber-50 border-amber-200" : "bg-secondary border-primary/20"}`}>
+          <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${!todayMark ? "bg-muted-foreground" : todayMark.status === "Absent" ? "bg-red-500" : todayMark.status === "Late" ? "bg-amber-500" : "bg-primary"}`}>
+            {todayMark?.status === "Absent" ? <XCircle size={17} className="text-white" /> : todayMark?.status === "Late" ? <Clock size={17} className="text-white" /> : <CheckCircle size={17} className="text-white" />}
           </div>
-        </div>
+          <div>
+            <p className={`font-semibold text-sm ${!todayMark ? "text-foreground" : todayMark.status === "Absent" ? "text-red-700" : todayMark.status === "Late" ? "text-amber-800" : "text-primary"}`}>
+              {!todayMark ? "Attendance not marked yet" : todayMark.status === "Absent" ? "Absent Today" : todayMark.status === "Late" ? "Late Today" : t("Present Today ✓")}
+            </p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              {!todayMark ? `${s.shift} shift attendance will appear once the teacher marks it.` : todayMark.status === "Absent" ? (todayMark.reason ?? "Absent") : `Checked in for ${s.shift} shift at ${todayMark.time}`}
+            </p>
+          </div>
+        </button>
+        {/* Apply for Leave */}
+        <motion.button whileTap={{ scale: 0.98 }} onClick={() => onNav("student_leave")} className="w-full bg-card rounded-2xl p-4 flex items-center gap-4 border border-border shadow-sm">
+          <div className="w-11 h-11 bg-blue-50 text-blue-700 rounded-2xl flex items-center justify-center flex-shrink-0"><Calendar size={20} /></div>
+          <div className="text-left flex-1">
+            <p className="text-foreground font-bold text-sm">{language === "gu" ? "રજા માટે અરજી કરો" : "Apply for Leave"}</p>
+            <p className="text-muted-foreground text-xs mt-0.5">{language === "gu" ? "રજાની અરજી મોકલો અને સ્થિતિ જુઓ" : "Send a leave request & track its status"}</p>
+          </div>
+          <ChevronRight size={18} className="text-muted-foreground" />
+        </motion.button>
         {/* ─── TODAY'S HIFZ SABAK & KAIFIYAT CARD FOR PARENT ─────────────────── */}
         <div className="bg-card rounded-2xl p-4 border border-border shadow-sm space-y-3.5">
           <div className="flex items-center justify-between">
@@ -5213,12 +6615,14 @@ function ParentDashboard({ onNav }: { onNav: (s: Screen) => void }) {
           {[
             { label: "Hifz 3-Term Kaifiyat", icon: Star, s: "hifz_kaifiyat" as Screen, desc: "Sabak, Sabki, Daur" },
             { label: "Academic Calendar", icon: Calendar, s: "academic_calendar" as Screen, desc: "Exams & Holidays" },
-            { label: "Question Progress", icon: CheckCircle, s: "question_progress" as Screen, desc: "Syllabus Evaluation" },
-            { label: "Fee Status", icon: FileText, s: "student_fees" as Screen, desc: "Invoices & Receipts" },
+            { label: "Fee Status", icon: FileText, s: "parent_fees" as Screen, desc: "Invoices & Receipts" },
             { label: "Attendance", icon: CheckSquare, s: "parent_attendance" as Screen, desc: "View full record" },
             { label: "Results", icon: Award, s: "marksheet" as Screen, desc: "Digital marksheet" },
             { label: "Homework", icon: BookOpen, s: "homework" as Screen, desc: "Pending tasks" },
             { label: "Timetable", icon: Clock, s: "timetable" as Screen, desc: "Class schedule" },
+            { label: "Quran Progress", icon: BookOpen, s: "quran_progress" as Screen, desc: "Para-wise completion" },
+            { label: "Progress Report", icon: TrendingUp, s: "progress_analytics" as Screen, desc: "Monthly analytics" },
+            { label: "Apply for Leave", icon: Calendar, s: "student_leave" as Screen, desc: "Request & track leave" },
           ].map(a => (
             <motion.button key={a.label} whileTap={{ scale: 0.96 }} onClick={() => onNav(a.s)} className="bg-card rounded-2xl p-4 text-left shadow-sm border border-border active:scale-[0.98] transition-transform">
               <div className="w-10 h-10 bg-secondary rounded-xl flex items-center justify-center mb-2.5"><a.icon size={18} className="text-primary" /></div>
@@ -5248,8 +6652,19 @@ function ParentDashboard({ onNav }: { onNav: (s: Screen) => void }) {
 }
 
 function ParentAttendanceScreen({ onBack }: { onBack: () => void }) {
+  const { records } = useAttendance();
   const s = students[0];
-  const days = [{ date: "04 Aug", d: "Mon", s: "present" }, { date: "03 Aug", d: "Sun", s: "holiday" }, { date: "02 Aug", d: "Sat", s: "present" }, { date: "01 Aug", d: "Fri", s: "absent" }, { date: "31 Jul", d: "Thu", s: "present" }, { date: "30 Jul", d: "Wed", s: "present" }, { date: "29 Jul", d: "Tue", s: "late" }];
+  const rate = attendanceRate(records, s.id);
+  const period = Object.keys(records).filter(d => d >= RECORD_FROM && d <= APP_TODAY);
+  const count = (st: AttendanceStatus) => period.filter(d => records[d][s.id]?.status === st).length;
+  const holidays = (() => {
+    let n = 0;
+    const d = new Date(RECORD_FROM + "T00:00:00");
+    const end = new Date(APP_TODAY + "T00:00:00");
+    while (d <= end) { if (d.getDay() === 0) n++; d.setDate(d.getDate() + 1); }
+    return n;
+  })();
+  const days = recentDays(records, s.id, 10);
   return (
     <div className="absolute inset-0 flex flex-col bg-background">
       <AppBar title="Attendance Record" onBack={onBack} />
@@ -5257,18 +6672,19 @@ function ParentAttendanceScreen({ onBack }: { onBack: () => void }) {
         <div className="bg-card rounded-2xl p-4 shadow-sm border border-border flex items-center gap-4">
           <div className="relative w-24 h-24 flex-shrink-0">
             <PieChart width={96} height={96}>
-              <Pie data={[{ value: s.attendance }, { value: 100 - s.attendance }]} cx={44} cy={44} innerRadius={28} outerRadius={44} dataKey="value" strokeWidth={0}>
+              <Pie data={[{ value: rate }, { value: 100 - rate }]} cx={44} cy={44} innerRadius={28} outerRadius={44} dataKey="value" strokeWidth={0}>
                 <Cell fill="#0D6B4E" /><Cell fill="#EEF1EC" />
               </Pie>
             </PieChart>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-base font-black text-primary">{s.attendance}%</span>
+              <span className="text-base font-black text-primary">{rate}%</span>
               <span className="text-[8px] text-muted-foreground">Present</span>
             </div>
           </div>
           <div className="flex-1 space-y-2">
-            {[["Present Days", "32", "text-emerald-600"], ["Absent Days", "4", "text-red-500"], ["Late", "1", "text-amber-600"], ["Holidays", "3", "text-blue-600"]].map(([l, v, c]) => (
-              <div key={l} className="flex justify-between items-center">
+            <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wide">{fmtShortDate(RECORD_FROM)} – {fmtShortDate(APP_TODAY)}</p>
+            {[["Present Days", count("Present"), "text-emerald-600"], ["Late", count("Late"), "text-amber-600"], ["Absent Days", count("Absent"), "text-red-500"], ["Holidays", holidays, "text-blue-600"]].map(([l, v, c]) => (
+              <div key={l as string} className="flex justify-between items-center">
                 <span className="text-xs text-muted-foreground">{l}</span>
                 <span className={`text-sm font-bold ${c}`}>{v}</span>
               </div>
@@ -5278,17 +6694,23 @@ function ParentAttendanceScreen({ onBack }: { onBack: () => void }) {
         <div>
           <SectionHeader title="Recent Attendance" />
           <div className="space-y-2">
-            {days.map((d, i) => (
-              <div key={i} className="bg-card rounded-xl px-4 py-3 flex items-center gap-3 border border-border">
-                <div className="w-10 text-center">
-                  <p className="text-xs font-bold text-foreground">{d.date.split(" ")[0]}</p>
-                  <p className="text-[10px] text-muted-foreground">{d.date.split(" ")[1]}</p>
+            {days.map(d => {
+              const label = d.holiday ? "Holiday" : d.mark?.status ?? "Not marked";
+              return (
+                <div key={d.date} className="bg-card rounded-xl px-4 py-3 flex items-center gap-3 border border-border">
+                  <div className="w-10 text-center">
+                    <p className="text-xs font-bold text-foreground">{fmtShortDate(d.date).split(" ")[0]}</p>
+                    <p className="text-[10px] text-muted-foreground">{fmtShortDate(d.date).split(" ")[1]}</p>
+                  </div>
+                  <div className="w-px h-8 bg-border" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs text-foreground">{weekdayShort(d.date)}</p>
+                    {!d.holiday && d.mark && <p className="text-[10px] text-muted-foreground truncate">{d.mark.status === "Absent" ? d.mark.reason : `Checked in ${d.mark.time}`}</p>}
+                  </div>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${statusBadge(label)}`}>{label}</span>
                 </div>
-                <div className="w-px h-8 bg-border" />
-                <span className="text-xs text-muted-foreground flex-1">{d.d}</span>
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full capitalize ${d.s === "present" ? "bg-emerald-50 text-emerald-700" : d.s === "absent" ? "bg-red-50 text-red-600" : d.s === "late" ? "bg-amber-50 text-amber-700" : "bg-blue-50 text-blue-700"}`}>{d.s}</span>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>
@@ -5470,20 +6892,36 @@ function NotificationsScreen({ onBack }: { onBack: () => void }) {
   );
 }
 
-function SettingsScreen({ onBack, onLogout, darkMode, setDarkMode }: { onBack: () => void; onLogout: () => void; darkMode: boolean; setDarkMode: (v: boolean) => void }) {
-  const { language, setLanguage, t } = useLanguage();
+const roleProfiles: Record<string, { name: string; initials: string; title: string; email: string; phone: string }> = {
+  admin: { name: "Mufti Salman", initials: "MS", title: "Administrator", email: "mufti.salman@markazmaktab.org", phone: "+91 98100 10001" },
+  principal: { name: "Mufti Salman", initials: "MS", title: "Principal", email: "mufti.salman@markazmaktab.org", phone: "+91 98100 10001" },
+  teacher: { name: "Qari Saeed Ahmed", initials: "QS", title: "Teacher · Quran Recitation", email: "qari.saeed@markazmaktab.org", phone: "+91 98100 12345" },
+  parent: { name: "Muhammad Bilal", initials: "MB", title: "Parent of Ahmed Bilal (MD-001)", email: "muhammad.bilal@gmail.com", phone: "+91 98765 43210" },
+};
+
+function SettingsScreen({ onBack, onLogout, darkMode, setDarkMode, role = "admin" }: { onBack: () => void; onLogout: () => void; darkMode: boolean; setDarkMode: (v: boolean) => void; role?: Role }) {
+  const { language, t } = useLanguage();
   const [langModalOpen, setLangModalOpen] = useState(false);
+  const [profile, setProfile] = useState(roleProfiles[role ?? "admin"]);
+  const [push, setPush] = useState(true);
+  const [sms, setSms] = useState(false);
+  const [sheet, setSheet] = useState<null | "profile" | "password" | "phone" | "privacy" | "rate">(null);
+  const [draft, setDraft] = useState({ name: profile.name, email: profile.email, phone: profile.phone, current: "", next: "", confirm: "", otp: "" });
+  const [error, setError] = useState("");
+  const [toast, showToast] = useToast();
+  const open = (s: typeof sheet) => { setDraft({ name: profile.name, email: profile.email, phone: profile.phone, current: "", next: "", confirm: "", otp: "" }); setError(""); setSheet(s); };
+  const chevron = <ChevronRight size={16} className="text-muted-foreground" />;
 
   const groups = [
     { label: t("account"), items: [
-      { icon: User, label: t("editProfile"), right: <ChevronRight size={16} className="text-muted-foreground" /> },
-      { icon: Lock, label: t("changePassword"), right: <ChevronRight size={16} className="text-muted-foreground" /> },
-      { icon: Phone, label: t("updatePhone"), right: <ChevronRight size={16} className="text-muted-foreground" /> }
+      { icon: User, label: t("editProfile"), right: chevron, onClick: () => open("profile") },
+      { icon: Lock, label: t("changePassword"), right: chevron, onClick: () => open("password") },
+      { icon: Phone, label: t("updatePhone"), right: chevron, onClick: () => open("phone") },
     ]},
     { label: t("preferences"), items: [
       { icon: darkMode ? Moon : Sun, label: t("darkMode"), right: <Toggle on={darkMode} onToggle={() => setDarkMode(!darkMode)} /> },
-      { icon: Bell, label: t("pushNotifications"), right: <Toggle on={true} onToggle={() => {}} /> },
-      { icon: MessageCircle, label: t("smsAlerts"), right: <Toggle on={false} onToggle={() => {}} /> },
+      { icon: Bell, label: t("pushNotifications"), right: <Toggle on={push} onToggle={() => setPush(!push)} /> },
+      { icon: MessageCircle, label: t("smsAlerts"), right: <Toggle on={sms} onToggle={() => setSms(!sms)} /> },
       {
         icon: Globe,
         label: t("language"),
@@ -5499,50 +6937,120 @@ function SettingsScreen({ onBack, onLogout, darkMode, setDarkMode }: { onBack: (
       },
     ]},
     { label: t("system"), items: [
-      { icon: Shield, label: t("privacySecurity"), right: <ChevronRight size={16} className="text-muted-foreground" /> },
+      { icon: Shield, label: t("privacySecurity"), right: chevron, onClick: () => open("privacy") },
       { icon: Info, label: t("aboutMarkaz"), right: <span className="text-xs text-muted-foreground">v2.0</span> },
-      { icon: Star, label: t("rateApp"), right: <ChevronRight size={16} className="text-muted-foreground" /> }
+      { icon: Star, label: t("rateApp"), right: chevron, onClick: () => open("rate") },
+      { icon: RotateCcw, label: language === "gu" ? "ડેમો ડેટા રીસેટ કરો" : "Reset Demo Data", right: chevron, onClick: () => { if (window.confirm("Reset all demo data (fees, leaves, homework, diary) to the original sample?")) resetDemoData(); } },
     ]},
   ];
+
+  const saveProfile = () => {
+    if (!draft.name.trim() || !draft.email.includes("@")) return setError("Please enter your name and a valid email.");
+    setProfile({ ...profile, name: draft.name.trim(), email: draft.email.trim() });
+    setSheet(null);
+    showToast("Profile updated");
+  };
+  const savePassword = () => {
+    if (!draft.current) return setError("Please enter your current password.");
+    if (draft.next.length < 8) return setError("New password must be at least 8 characters.");
+    if (draft.next !== draft.confirm) return setError("New passwords do not match.");
+    setSheet(null);
+    showToast("Password changed");
+  };
+  const savePhone = () => {
+    if (draft.phone.replace(/\D/g, "").length < 10) return setError("Please enter a valid 10-digit phone number.");
+    if (draft.otp.length !== 4) return setError("Enter the 4-digit OTP sent to the new number.");
+    setProfile({ ...profile, phone: draft.phone });
+    setSheet(null);
+    showToast("Phone number updated");
+  };
+
   return (
     <div className="absolute inset-0 flex flex-col bg-background">
       <AppBar title={t("settings")} onBack={onBack} />
       <div className="flex-1 overflow-y-auto pb-6">
         <div className="px-4 py-5">
           <div className="bg-card rounded-2xl p-4 border border-border flex items-center gap-4">
-            <div className="w-14 h-14 bg-primary rounded-2xl flex items-center justify-center flex-shrink-0"><span className="text-xl font-bold text-white">MS</span></div>
-            <div className="flex-1">
-              <p className="font-bold text-foreground">Mufti Salman</p>
-              <p className="text-xs text-muted-foreground">Principal · Administrator</p>
-              <p className="text-xs text-primary font-semibold mt-0.5">mufti.salman@markaz.digital</p>
+            <div className="w-14 h-14 bg-primary rounded-2xl flex items-center justify-center flex-shrink-0"><span className="text-xl font-bold text-white">{profile.initials}</span></div>
+            <div className="flex-1 min-w-0">
+              <p className="font-bold text-foreground">{profile.name}</p>
+              <p className="text-xs text-muted-foreground">{profile.title}</p>
+              <p className="text-xs text-primary font-semibold mt-0.5 truncate">{profile.email}</p>
             </div>
-            <button className="p-2 rounded-full bg-muted"><Edit2 size={16} className="text-muted-foreground" /></button>
+            <button onClick={() => open("profile")} className="p-2 rounded-full bg-muted"><Edit2 size={16} className="text-muted-foreground" /></button>
           </div>
         </div>
         {groups.map(g => (
           <div key={g.label} className="px-4 mb-5">
             <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-2 px-1">{g.label}</p>
             <div className="bg-card rounded-2xl border border-border overflow-hidden">
-              {g.items.map((item, i, arr) => (
-                <div key={item.label} className={`flex items-center gap-3 px-4 py-3.5 ${i < arr.length - 1 ? "border-b border-border/50" : ""}`}>
+              {g.items.map((item, i, arr) => {
+                const cls = `w-full flex items-center gap-3 px-4 py-3.5 text-left ${i < arr.length - 1 ? "border-b border-border/50" : ""}`;
+                const body = <>
                   <div className="w-8 h-8 bg-secondary rounded-xl flex items-center justify-center flex-shrink-0"><item.icon size={16} className="text-primary" /></div>
                   <span className="text-sm font-medium text-foreground flex-1">{item.label}</span>
                   {item.right}
-                </div>
-              ))}
+                </>;
+                return "onClick" in item && item.onClick
+                  ? <button key={item.label} onClick={item.onClick} className={`${cls} active:bg-muted/50`}>{body}</button>
+                  : <div key={item.label} className={cls}>{body}</div>;
+              })}
             </div>
           </div>
         ))}
         <div className="px-4">
           <button onClick={onLogout} className="w-full border border-red-200 bg-red-50 rounded-2xl py-3.5 text-sm font-semibold text-red-600 flex items-center justify-center gap-2"><LogOut size={16} />{t("signOut")}</button>
-          <p className="text-center text-[10px] text-muted-foreground mt-4">Markaz Digital v2.0 · Made with ♡ for Islamic Education<br />Powered by Supabase · Flutter Material 3</p>
+          <p className="text-center text-[10px] text-muted-foreground mt-4">Markaz Maktab v2.0 · Maktab Management System</p>
         </div>
       </div>
+      {sheet === "profile" && (
+        <Sheet title={t("editProfile")} onClose={() => setSheet(null)}>
+          <FormGroup label="Full Name"><input value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} className={inputCls} /></FormGroup>
+          <FormGroup label="Email"><input type="email" value={draft.email} onChange={e => setDraft({ ...draft, email: e.target.value })} className={inputCls} /></FormGroup>
+          {error && <p className="text-xs text-red-600 font-semibold">{error}</p>}
+          <PrimaryBtn label="Save Profile" icon={CheckCircle} onClick={saveProfile} />
+        </Sheet>
+      )}
+      {sheet === "password" && (
+        <Sheet title={t("changePassword")} onClose={() => setSheet(null)}>
+          <FormGroup label="Current Password"><input type="password" value={draft.current} onChange={e => setDraft({ ...draft, current: e.target.value })} className={inputCls} /></FormGroup>
+          <FormGroup label="New Password"><input type="password" value={draft.next} onChange={e => setDraft({ ...draft, next: e.target.value })} placeholder="At least 8 characters" className={inputCls} /></FormGroup>
+          <FormGroup label="Confirm New Password"><input type="password" value={draft.confirm} onChange={e => setDraft({ ...draft, confirm: e.target.value })} className={inputCls} /></FormGroup>
+          {error && <p className="text-xs text-red-600 font-semibold">{error}</p>}
+          <PrimaryBtn label="Update Password" icon={Lock} onClick={savePassword} />
+        </Sheet>
+      )}
+      {sheet === "phone" && (
+        <Sheet title={t("updatePhone")} onClose={() => setSheet(null)}>
+          <p className="text-xs text-muted-foreground">Current: {profile.phone}</p>
+          <FormGroup label="New Phone Number"><input type="tel" value={draft.phone} onChange={e => setDraft({ ...draft, phone: e.target.value })} className={inputCls} /></FormGroup>
+          <FormGroup label="OTP"><input inputMode="numeric" maxLength={4} value={draft.otp} onChange={e => setDraft({ ...draft, otp: e.target.value.replace(/\D/g, "") })} placeholder="4-digit code" className={inputCls} /></FormGroup>
+          {error && <p className="text-xs text-red-600 font-semibold">{error}</p>}
+          <PrimaryBtn label="Verify & Update" icon={CheckCircle} onClick={savePhone} />
+        </Sheet>
+      )}
+      {sheet === "privacy" && (
+        <Sheet title={t("privacySecurity")} onClose={() => setSheet(null)}>
+          {["Your data is visible only to madrasa staff and your own family.", "Student records are never shared with third parties.", "Sign out on shared phones after use.", "Contact the madrasa office to delete your account."].map(line => (
+            <p key={line} className="text-xs text-foreground flex gap-2"><Shield size={14} className="text-primary flex-shrink-0 mt-0.5" />{line}</p>
+          ))}
+        </Sheet>
+      )}
+      {sheet === "rate" && (
+        <Sheet title={t("rateApp")} onClose={() => setSheet(null)}>
+          <p className="text-xs text-muted-foreground">How is your experience with Markaz Maktab?</p>
+          <div className="flex justify-center gap-2">
+            {[1, 2, 3, 4, 5].map(n => (
+              <button key={n} onClick={() => { setSheet(null); showToast("JazakAllah for your feedback!"); }}><Star size={30} className="text-amber-400 fill-amber-400" /></button>
+            ))}
+          </div>
+        </Sheet>
+      )}
+      {toast}
       <LanguageModal open={langModalOpen} onClose={() => setLangModalOpen(false)} />
     </div>
   );
 }
-
 
 function Toggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   return (
@@ -5559,7 +7067,7 @@ function SchoolSettingsScreen({ onBack }: { onBack: () => void }) {
       <div className="flex-1 overflow-y-auto px-4 pt-4 pb-6 space-y-4">
         <div className="bg-card rounded-2xl p-4 border border-border shadow-sm space-y-3">
           <p className="font-semibold text-foreground text-sm mb-2">Madrasa Information</p>
-          {[["Name", "Markaz Digital Madrasa"], ["Principal", "Mufti Salman"], ["City", "New Delhi, India"], ["Established", "2010"], ["Students", "~350"], ["Teachers", "10"]].map(([k, v]) => (
+          {[["Name", "Markaz Maktab"], ["Principal", "Mufti Salman"], ["City", "Anand, Gujarat"], ["Established", "2010"], ["Students", String(students.length)], ["Teachers", String(teachers.length)]].map(([k, v]) => (
             <div key={k} className="flex justify-between py-1.5 border-b border-border/50 last:border-0">
               <span className="text-xs text-muted-foreground">{k}</span>
               <span className="text-xs font-semibold text-foreground">{v}</span>
@@ -5620,7 +7128,7 @@ function LibraryDashboardScreen({ onNav, onBack }: { onNav: (s: Screen) => void;
             </span>
             <span className="text-[10px] text-white/60 font-medium">Maktabah Portal</span>
           </div>
-          <h3 className="text-lg font-bold">Maktabah Markaz Digital</h3>
+          <h3 className="text-lg font-bold">Maktabah Markaz Maktab</h3>
           <p className="text-white/70 text-xs mt-0.5">Manage Islamic books, Tafseer, Hadith & Student Circulation</p>
         </div>
 
@@ -5763,6 +7271,9 @@ function IssueBookScreen({ onBack }: { onBack: () => void }) {
   const [selectedBorrower, setSelectedBorrower] = useState(students[0].name);
   const [dueDate, setDueDate] = useState("2026-09-09");
   const [success, setSuccess] = useState(false);
+  const [outsiderName, setOutsiderName] = useState("");
+  const isOutsider = selectedBorrower === "__outsider__";
+  const borrowerName = isOutsider ? `${outsiderName} (Outsider)` : selectedBorrower;
 
   const handleIssue = (e: React.FormEvent) => {
     e.preventDefault();
@@ -5777,7 +7288,7 @@ function IssueBookScreen({ onBack }: { onBack: () => void }) {
         </div>
         <h2 className="text-xl font-bold text-foreground">Book Issued Successfully!</h2>
         <p className="text-xs text-muted-foreground max-w-xs leading-relaxed">
-          The book has been issued to <strong>{selectedBorrower}</strong>. Due return date set to <strong>{dueDate}</strong>.
+          The book has been issued to <strong>{borrowerName}</strong>. Due return date set to <strong>{dueDate}</strong>.
         </p>
         <PrimaryBtn label="Done" onClick={onBack} />
       </div>
@@ -5796,7 +7307,7 @@ function IssueBookScreen({ onBack }: { onBack: () => void }) {
           </select>
         </FormGroup>
 
-        <FormGroup label="Select Borrower (Student or Teacher)">
+        <FormGroup label="Select Borrower (Student, Teacher or Outsider)">
           <select value={selectedBorrower} onChange={e => setSelectedBorrower(e.target.value)} className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm font-medium text-foreground outline-none focus:border-primary">
             <optgroup label="Students">
               {students.map(s => <option key={s.id} value={s.name}>{s.name} ({s.roll})</option>)}
@@ -5804,7 +7315,17 @@ function IssueBookScreen({ onBack }: { onBack: () => void }) {
             <optgroup label="Teachers">
               {teachers.map(t => <option key={t.id} value={t.name}>{t.name} (Teacher)</option>)}
             </optgroup>
+            <optgroup label="Others">
+              <option value="__outsider__">+ Outsider (Visitor)</option>
+            </optgroup>
           </select>
+          {isOutsider && (
+            <div className="mt-2 space-y-2">
+              <input type="text" placeholder="Full name" required autoFocus value={outsiderName} onChange={e => setOutsiderName(e.target.value)} className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm font-medium text-foreground outline-none focus:border-primary" />
+              <input type="tel" placeholder="Contact number" required inputMode="tel" className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm font-medium text-foreground outline-none focus:border-primary" />
+              <textarea placeholder="Address" required rows={2} className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm font-medium text-foreground outline-none focus:border-primary resize-none" />
+            </div>
+          )}
         </FormGroup>
 
         <FormGroup label="Due Return Date">
@@ -5826,6 +7347,18 @@ function IssueBookScreen({ onBack }: { onBack: () => void }) {
 function ReturnBookScreen({ onBack }: { onBack: () => void }) {
   const [loans, setLoans] = useState(borrowedBooksData);
   const [returnedId, setReturnedId] = useState<number | null>(null);
+  const [toast, showToast] = useToast();
+  const renew = (id: number) => {
+    setLoans(l => l.map(item => {
+      if (item.id !== id) return item;
+      const due = new Date(item.dueDate);
+      const base = isNaN(due.getTime()) || due < new Date("2026-08-04") ? new Date("2026-08-04") : due;
+      base.setDate(base.getDate() + 14);
+      const dueDate = base.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+      showToast(`Renewed – new due date ${dueDate}`);
+      return { ...item, dueDate, status: "active", daysOverdue: 0 };
+    }));
+  };
 
   const handleReturn = (id: number) => {
     setReturnedId(id);
@@ -5863,7 +7396,7 @@ function ReturnBookScreen({ onBack }: { onBack: () => void }) {
                   {returnedId === loan.id ? <CheckCircle size={14} /> : <RefreshCw size={14} />}
                   {returnedId === loan.id ? "Returned!" : "Process Return"}
                 </button>
-                <button className="px-4 border border-border text-foreground text-xs font-semibold py-2.5 rounded-xl active:scale-95 transition-transform">
+                <button onClick={() => renew(loan.id)} className="px-4 border border-border text-foreground text-xs font-semibold py-2.5 rounded-xl active:scale-95 transition-transform">
                   Renew
                 </button>
               </div>
@@ -5871,6 +7404,7 @@ function ReturnBookScreen({ onBack }: { onBack: () => void }) {
           ))
         )}
       </div>
+      {toast}
     </div>
   );
 }
@@ -5918,6 +7452,7 @@ function BorrowersListScreen({ onBack }: { onBack: () => void }) {
 
 function AddBookScreen({ onBack }: { onBack: () => void }) {
   const [success, setSuccess] = useState(false);
+  const [category, setCategory] = useState("Quran & Tafseer");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -5952,14 +7487,24 @@ function AddBookScreen({ onBack }: { onBack: () => void }) {
         </FormGroup>
 
         <FormGroup label="Category">
-          <select className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm font-medium text-foreground outline-none focus:border-primary">
+          <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm font-medium text-foreground outline-none focus:border-primary">
             <option>Quran & Tafseer</option>
             <option>Hadith</option>
             <option>Fiqh</option>
             <option>Seerah</option>
             <option>Arabic Language</option>
             <option>General Islamic Literature</option>
+            <option value="__custom__">+ Custom Category</option>
           </select>
+          {category === "__custom__" && (
+            <input
+              type="text"
+              placeholder="Enter new category name"
+              required
+              autoFocus
+              className="mt-2 w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm font-medium text-foreground outline-none focus:border-primary"
+            />
+          )}
         </FormGroup>
 
         <div className="grid grid-cols-2 gap-3">
@@ -6434,14 +7979,18 @@ function AdminQuranProgressScreen({
 function HifzKaifiyatScreen({
   onBack,
   onNav,
-  role = "teacher"
+  role = "teacher",
+  data,
+  setData
 }: {
   onBack: () => void;
   onNav: (s: Screen) => void;
   role?: Role;
+  // Lifted to AppContent so diary entries (and mistake notes) logged by the teacher are visible to admin
+  data: StudentHifzKaifiyat[];
+  setData: React.Dispatch<React.SetStateAction<StudentHifzKaifiyat[]>>;
 }) {
   const { t, language } = useLanguage();
-  const [data, setData] = useState<StudentHifzKaifiyat[]>(initialHifzKaifiyatData);
   // Default to student 1 (Ahmed Bilal) for Parent, or selected student for Teacher
   const [selectedId, setSelectedId] = useState<number>(1);
   const [activeTab, setActiveTab] = useState<"today" | "diary">("diary");
@@ -6467,6 +8016,9 @@ function HifzKaifiyatScreen({
   const [newDaurPortion, setNewDaurPortion] = useState<string>("Para 2 & 3 Revision");
   const [newDaurStars, setNewDaurStars] = useState<number>(5);
   const [newDaurMistakes, setNewDaurMistakes] = useState<number>(0);
+  const [newSabakMistakeNote, setNewSabakMistakeNote] = useState<string>("");
+  const [newSabkiMistakeNote, setNewSabkiMistakeNote] = useState<string>("");
+  const [newDaurMistakeNote, setNewDaurMistakeNote] = useState<string>("");
   const [newKaifiyatNote, setNewKaifiyatNote] = useState<string>("Memorized with exceptional fluency and clear Tajweed.");
 
   const student = data.find(s => s.studentId === selectedId) || data[0];
@@ -6527,15 +8079,18 @@ function HifzKaifiyatScreen({
       sabakRating: ratingMap[newSabakStars] || "Mumtaz",
       sabakStars: newSabakStars,
       sabakMistakes: newSabakMistakes,
+      sabakMistakeNote: newSabakMistakes > 0 ? newSabakMistakeNote.trim() : "",
       sabakAtkan: newSabakAtkan,
       sabkiPortion: newSabkiPortion,
       sabkiRating: ratingMap[newSabkiStars] || "Jayyid Jiddan",
       sabkiStars: newSabkiStars,
       sabkiMistakes: newSabkiMistakes,
+      sabkiMistakeNote: newSabkiMistakes > 0 ? newSabkiMistakeNote.trim() : "",
       daurPortion: newDaurPortion,
       daurRating: ratingMap[newDaurStars] || "Mumtaz",
       daurStars: newDaurStars,
       daurMistakes: newDaurMistakes,
+      daurMistakeNote: newDaurMistakes > 0 ? newDaurMistakeNote.trim() : "",
       totalMistakes: totMistakes,
       dayRating: ratingMap[avgSt] || "Mumtaz",
       dayStars: avgSt,
@@ -6552,6 +8107,9 @@ function HifzKaifiyatScreen({
 
     setShowAddDayModal(false);
     setNewDayNum(n => n + 1);
+    setNewSabakMistakeNote("");
+    setNewSabkiMistakeNote("");
+    setNewDaurMistakeNote("");
     setToastMsg(language === "gu" ? `દિવસ ${newDayNum} ડાયરીમાં સફળતાપૂર્વક ઉમેરાયો!` : `Day ${newDayNum} logged into Hifz Diary!`);
     setTimeout(() => setToastMsg(null), 2500);
   };
@@ -6809,8 +8367,9 @@ function HifzKaifiyatScreen({
                               <span className="text-[9px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded">
                                 {entry.sabakRating} ({entry.sabakStars}★)
                               </span>
-                              <span className="text-[9px] text-muted-foreground">{entry.sabakLines}L • {entry.sabakMistakes}M • {entry.sabakAtkan}A</span>
+                              <span className="text-[9px] text-muted-foreground">{entry.sabakLines}L • {entry.sabakMistakes}M</span>
                             </div>
+                            {entry.sabakMistakeNote && <p className="text-[9px] text-red-600 mt-1 max-w-[160px]">⚠ {entry.sabakMistakeNote}</p>}
                           </td>
                           <td className="p-2.5">
                             <p className="font-semibold text-foreground text-[11px] truncate max-w-[130px]">{entry.sabkiPortion}</p>
@@ -6820,6 +8379,7 @@ function HifzKaifiyatScreen({
                               </span>
                               <span className="text-[9px] text-muted-foreground">{entry.sabkiMistakes}M</span>
                             </div>
+                            {entry.sabkiMistakeNote && <p className="text-[9px] text-red-600 mt-1 max-w-[140px]">⚠ {entry.sabkiMistakeNote}</p>}
                           </td>
                           <td className="p-2.5">
                             <p className="font-semibold text-foreground text-[11px] truncate max-w-[130px]">{entry.daurPortion}</p>
@@ -6829,6 +8389,7 @@ function HifzKaifiyatScreen({
                               </span>
                               <span className="text-[9px] text-muted-foreground">{entry.daurMistakes}M</span>
                             </div>
+                            {entry.daurMistakeNote && <p className="text-[9px] text-red-600 mt-1 max-w-[140px]">⚠ {entry.daurMistakeNote}</p>}
                           </td>
                           <td className="p-2.5 text-center font-bold font-mono">
                             <span className={`px-2 py-0.5 rounded-full text-[10px] ${entry.totalMistakes === 0 ? "bg-emerald-100 text-emerald-800" : entry.totalMistakes <= 2 ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-800"}`}>
@@ -6887,6 +8448,15 @@ function HifzKaifiyatScreen({
                         <span className="text-muted-foreground">{entry.daurMistakes}M ({entry.daurRating})</span>
                       </div>
                     </div>
+
+                    {(entry.sabakMistakeNote || entry.sabkiMistakeNote || entry.daurMistakeNote) && (
+                      <div className="bg-red-50/70 dark:bg-red-950/20 border border-red-200/60 px-2.5 py-2 rounded-xl space-y-1 text-[10px]">
+                        <p className="font-bold text-red-700">{language === "gu" ? "ભૂલોની વિગત" : "Mistake Details"}</p>
+                        {entry.sabakMistakeNote && <p className="text-foreground"><span className="font-semibold text-emerald-800">Sabak:</span> {entry.sabakMistakeNote}</p>}
+                        {entry.sabkiMistakeNote && <p className="text-foreground"><span className="font-semibold text-amber-800">Sabki:</span> {entry.sabkiMistakeNote}</p>}
+                        {entry.daurMistakeNote && <p className="text-foreground"><span className="font-semibold text-purple-800">Daur:</span> {entry.daurMistakeNote}</p>}
+                      </div>
+                    )}
 
                     <div className="bg-muted/40 px-2.5 py-1.5 rounded-xl flex items-center justify-between text-[10px]">
                       <span className="text-muted-foreground italic truncate max-w-[220px]">"{entry.kaifiyatNote}"</span>
@@ -7445,6 +9015,15 @@ function HifzKaifiyatScreen({
                     </div>
                   </div>
                 </div>
+                {newSabakMistakes > 0 && (
+                  <textarea
+                    rows={2}
+                    placeholder={language === "gu" ? "કઈ ભૂલ થઈ? (દા.ત. આયત 78 માં વકફ ખોટો)" : "What was the mistake? (e.g. wrong Waqf in ayah 78)"}
+                    value={newSabakMistakeNote}
+                    onChange={e => setNewSabakMistakeNote(e.target.value)}
+                    className="w-full bg-card border border-red-200 rounded-xl px-2.5 py-1.5 resize-none outline-none focus:border-red-400"
+                  />
+                )}
               </div>
 
               {/* Sabki Inputs */}
@@ -7475,6 +9054,15 @@ function HifzKaifiyatScreen({
                     </div>
                   </div>
                 </div>
+                {newSabkiMistakes > 0 && (
+                  <textarea
+                    rows={2}
+                    placeholder={language === "gu" ? "કઈ ભૂલ થઈ?" : "What was the mistake? (e.g. missed ghunnah in ayah 70)"}
+                    value={newSabkiMistakeNote}
+                    onChange={e => setNewSabkiMistakeNote(e.target.value)}
+                    className="w-full bg-card border border-red-200 rounded-xl px-2.5 py-1.5 resize-none outline-none focus:border-red-400"
+                  />
+                )}
               </div>
 
               {/* Daur Inputs */}
@@ -7505,6 +9093,15 @@ function HifzKaifiyatScreen({
                     </div>
                   </div>
                 </div>
+                {newDaurMistakes > 0 && (
+                  <textarea
+                    rows={2}
+                    placeholder={language === "gu" ? "કઈ ભૂલ થઈ?" : "What was the mistake? (e.g. skipped a line in Ruku 4)"}
+                    value={newDaurMistakeNote}
+                    onChange={e => setNewDaurMistakeNote(e.target.value)}
+                    className="w-full bg-card border border-red-200 rounded-xl px-2.5 py-1.5 resize-none outline-none focus:border-red-400"
+                  />
+                )}
               </div>
 
               {/* Remarks */}
@@ -7518,7 +9115,7 @@ function HifzKaifiyatScreen({
                 />
               </div>
 
-              <PrimaryBtn label={language === "gu" ? "ડાયરીમાં સાચવો" : "Save to Diary"} onClick={() => {}} icon={CheckCircle} />
+              <PrimaryBtn label={language === "gu" ? "ડાયરીમાં સાચવો" : "Save to Diary"} type="submit" icon={CheckCircle} />
             </form>
           </div>
         </div>
@@ -7539,7 +9136,7 @@ function HifzKaifiyatScreen({
                   <h3 className="font-bold text-sm text-foreground">
                     {language === "gu" ? "સત્તાવાર દૈનિક હિફ્ઝ કૈફિયત અહેવાલ" : "Official Hifz Kaifiyat Report"}
                   </h3>
-                  <p className="text-[10px] text-muted-foreground">Markaz Digital · Madrasa Board</p>
+                  <p className="text-[10px] text-muted-foreground">Markaz Maktab · Madrasa Board</p>
                 </div>
               </div>
               <button onClick={() => setShowReportModal(false)} className="p-1.5 rounded-full bg-muted">
@@ -7553,7 +9150,7 @@ function HifzKaifiyatScreen({
                 {/* Header with Bismillah */}
                 <div className="text-center pb-2 border-b border-border/60">
                   <p className="font-serif text-base text-primary font-bold">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
-                  <h4 className="font-black text-sm text-foreground mt-0.5">MARKAZ DIGITAL MADRASA</h4>
+                  <h4 className="font-black text-sm text-foreground mt-0.5">MARKAZ MAKTAB MADRASA</h4>
                   <p className="text-[10px] font-semibold text-muted-foreground">DEPARTMENT OF HIFZ-UL-QURAN AL-KAREEM</p>
                   <span className="inline-block mt-1 bg-primary/10 text-primary text-[9px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">
                     {language === "gu" ? "દૈનિક ૩-સત્ર કૈફિયત પરિણામ પત્રક" : "3-SESSION DAILY EVALUATION REPORT"}
@@ -7907,11 +9504,18 @@ function QuranProgressScreen({ onBack }: { onBack: () => void }) {
 
 // ─── FEE MANAGEMENT SCREENS ──────────────────────────────────────────────────
 
-function FeeDashboardScreen({ onNav, onBack }: { onNav: (s: Screen) => void; onBack: () => void }) {
-  const totalAmount = feeRecordsData.reduce((acc, f) => acc + f.amount, 0);
-  const collected = feeRecordsData.filter(f => f.status === "Paid").reduce((acc, f) => acc + f.amount, 0);
-  const pending = feeRecordsData.filter(f => f.status === "Pending").reduce((acc, f) => acc + f.amount, 0);
-  const overdue = feeRecordsData.filter(f => f.status === "Overdue").reduce((acc, f) => acc + f.amount, 0);
+function FeeDashboardScreen({ onNav, onBack, records: allRecords }: { onNav: (s: Screen) => void; onBack: () => void; records: FeeRecord[] }) {
+  const [shift, setShift] = useState("All");
+  const [feeMonth, setFeeMonth] = useState(CURRENT_FEE_MONTH);
+  const shiftOfRecord = (f: FeeRecord) => students.find(st => st.id === f.studentId)?.shift ?? "Morning";
+  const months = [...new Set(allRecords.map(f => f.month))].sort((a, b) => new Date(`1 ${a}`).getTime() - new Date(`1 ${b}`).getTime());
+  const month = allRecords.filter(f => f.month === feeMonth);
+  const records = shift === "All" ? month : month.filter(f => shiftOfRecord(f) === shift);
+  const sumOf = (list: FeeRecord[], st?: string) => list.filter(f => !st || f.status === st).reduce((acc, f) => acc + f.amount, 0);
+  const totalAmount = sumOf(records);
+  const collected = sumOf(records, "Paid");
+  const pending = sumOf(records, "Pending");
+  const overdue = sumOf(records, "Overdue");
 
   return (
     <div className="absolute inset-0 flex flex-col bg-background">
@@ -7923,7 +9527,7 @@ function FeeDashboardScreen({ onNav, onBack }: { onNav: (s: Screen) => void; onB
         {/* Banner */}
         <div className="bg-primary rounded-2xl p-4 text-white shadow-md relative overflow-hidden">
           <div className="flex justify-between items-center mb-1">
-            <span className="text-xs text-white/70 font-medium">August 2026 Collection</span>
+            <span className="text-xs text-white/70 font-medium">{feeMonth} Collection{shift !== "All" ? ` · ${shift}` : ""}</span>
             <span className="bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Monthly Fees</span>
           </div>
           <h2 className="text-2xl font-black text-amber-300">₹{collected.toLocaleString()}</h2>
@@ -7931,27 +9535,64 @@ function FeeDashboardScreen({ onNav, onBack }: { onNav: (s: Screen) => void; onB
 
           <div className="mt-3">
             <div className="w-full bg-white/20 rounded-full h-2 overflow-hidden">
-              <div className="bg-amber-400 h-full rounded-full" style={{ width: `${Math.round(collected / totalAmount * 100)}%` }} />
+              <div className="bg-amber-400 h-full rounded-full" style={{ width: `${totalAmount ? Math.round(collected / totalAmount * 100) : 0}%` }} />
             </div>
           </div>
         </div>
+
+        {/* Month + shift filters */}
+        <div className="flex gap-2">
+          {months.map(m => (
+            <button key={m} onClick={() => setFeeMonth(m)} className={`flex-1 py-2 rounded-xl text-xs font-semibold transition-colors ${feeMonth === m ? "bg-foreground text-background" : "bg-card border border-border text-muted-foreground"}`}>
+              {m}{allRecords.some(f => f.month === m && f.status === "Overdue") ? " ⚠" : ""}
+            </button>
+          ))}
+        </div>
+        <p className="text-[10px] text-muted-foreground -mt-2">{`Due on the ${FEE_DUE_DAY}th of each month · unpaid after that becomes Overdue`}</p>
+        <div className="flex gap-2">
+          {["All", "Morning", "Afternoon", "Evening"].map(s => (
+            <button key={s} onClick={() => setShift(s)} className={`flex-1 py-2 rounded-xl text-xs font-semibold transition-colors ${shift === s ? "bg-primary text-white" : "bg-card border border-border text-muted-foreground"}`}>{s}</button>
+          ))}
+        </div>
+
+        {/* Collection per shift */}
+        {shift === "All" && (
+          <div className="bg-card rounded-2xl p-4 border border-border shadow-sm space-y-3">
+            <SectionHeader title="Shift-wise Collection" />
+            {["Morning", "Afternoon", "Evening"].map(s => {
+              const list = month.filter(f => shiftOfRecord(f) === s);
+              const exp = sumOf(list), got = sumOf(list, "Paid"), due = exp - got;
+              const pct = exp ? Math.round((got / exp) * 100) : 0;
+              return (
+                <button key={s} onClick={() => setShift(s)} className="w-full text-left">
+                  <div className="flex items-center justify-between text-xs mb-1">
+                    <span className="font-semibold text-foreground">{s} <span className="text-muted-foreground font-normal">· {list.length} students</span></span>
+                    <span className="font-bold text-emerald-600">₹{got.toLocaleString("en-IN")}<span className="text-muted-foreground font-normal"> / ₹{exp.toLocaleString("en-IN")}</span></span>
+                  </div>
+                  <div className="h-2 bg-muted rounded-full overflow-hidden"><div className="h-full bg-primary rounded-full" style={{ width: `${pct}%` }} /></div>
+                  <p className={`text-[10px] mt-1 ${due ? "text-rose-600" : "text-emerald-600"}`}>{due ? `₹${due.toLocaleString("en-IN")} still due` : "Fully collected"}</p>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* Stats Grid */}
         <div className="grid grid-cols-3 gap-2.5">
           <div className="bg-card rounded-2xl p-3 text-center border border-border shadow-sm">
             <p className="text-lg font-black text-emerald-600">₹{collected}</p>
             <p className="text-[10px] font-bold text-foreground">Collected</p>
-            <p className="text-[9px] text-muted-foreground">3 Paid</p>
+            <p className="text-[9px] text-muted-foreground">{records.filter(f => f.status === "Paid").length} Paid</p>
           </div>
           <div className="bg-card rounded-2xl p-3 text-center border border-border shadow-sm">
             <p className="text-lg font-black text-amber-600">₹{pending}</p>
             <p className="text-[10px] font-bold text-foreground">Pending</p>
-            <p className="text-[9px] text-muted-foreground">2 Due</p>
+            <p className="text-[9px] text-muted-foreground">{records.filter(f => f.status === "Pending").length} Due</p>
           </div>
           <div className="bg-card rounded-2xl p-3 text-center border border-border shadow-sm">
             <p className="text-lg font-black text-rose-600">₹{overdue}</p>
             <p className="text-[10px] font-bold text-foreground">Overdue</p>
-            <p className="text-[9px] text-muted-foreground">2 Defaulters</p>
+            <p className="text-[9px] text-muted-foreground">{records.filter(f => f.status === "Overdue").length} Defaulters</p>
           </div>
         </div>
 
@@ -7983,7 +9624,7 @@ function FeeDashboardScreen({ onNav, onBack }: { onNav: (s: Screen) => void; onB
             </button>
           </div>
           <div className="space-y-2.5">
-            {feeRecordsData.filter(f => f.status === "Paid").map(f => (
+            {records.filter(f => f.status === "Paid").slice(0, 6).map(f => (
               <div key={f.id} className="flex items-center justify-between p-2.5 rounded-xl bg-muted/50 border border-border/40">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs flex-shrink-0">
@@ -8007,15 +9648,175 @@ function FeeDashboardScreen({ onNav, onBack }: { onNav: (s: Screen) => void; onB
   );
 }
 
-function CollectFeeScreen({ onBack }: { onBack: () => void }) {
-  const [selectedStudent, setSelectedStudent] = useState(students[0].name);
-  const [amount, setAmount] = useState("1200");
+// Classes taught by the logged-in teacher (Qari Saeed Ahmed) – scopes the teacher fee and leave screens
+const teacherClasses = classesData.filter(c => c.teacher === "Qari Saeed Ahmed").map(c => c.name);
+
+function TeacherFeeScreen({ records, onCollect, onBack }: { records: FeeRecord[]; onCollect: (studentName?: string) => void; onBack: () => void }) {
+  const { language } = useLanguage();
+  const [statusFilter, setStatusFilter] = useState("All");
+  const myAll = records.filter(f => teacherClasses.includes(f.class));
+  const thisMonth = myAll.filter(f => f.month === CURRENT_FEE_MONTH);
+  // This month's fees plus anything still unpaid from earlier months
+  const mine = myAll.filter(f => f.month === CURRENT_FEE_MONTH || f.status === "Overdue");
+  const sum = (st: string) => mine.filter(f => f.status === st).reduce((acc, f) => acc + f.amount, 0);
+  const total = thisMonth.reduce((acc, f) => acc + f.amount, 0);
+  const collected = thisMonth.filter(f => f.status === "Paid").reduce((acc, f) => acc + f.amount, 0);
+  const rows = statusFilter === "All" ? mine : mine.filter(f => f.status === statusFilter);
+  const badge = (st: string) => st === "Paid" ? "bg-emerald-50 text-emerald-700" : st === "Overdue" ? "bg-rose-50 text-rose-600" : "bg-amber-50 text-amber-700";
+  return (
+    <div className="absolute inset-0 flex flex-col bg-background">
+      <AppBar title={language === "gu" ? "મારા વર્ગની ફી" : "My Class Fees"} onBack={onBack} right={
+        <button onClick={() => onCollect()} className="p-1.5 rounded-full bg-primary/10 text-primary active:scale-90"><Plus size={18} /></button>
+      } />
+      <div className="flex-1 overflow-y-auto px-4 pt-3 pb-6 space-y-4">
+        <div className="bg-primary rounded-2xl p-4 text-white shadow-md">
+          <div className="flex justify-between items-center mb-1">
+            <span className="text-xs text-white/70 font-medium">August 2026 · My Classes</span>
+            <span className="bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{mine.length} Students</span>
+          </div>
+          <h2 className="text-2xl font-black text-amber-300">₹{collected.toLocaleString("en-IN")}</h2>
+          <p className="text-xs text-white/70 mt-0.5">Collected out of ₹{total.toLocaleString("en-IN")} expected</p>
+          <div className="mt-3 w-full bg-white/20 rounded-full h-2 overflow-hidden">
+            <div className="bg-amber-400 h-full rounded-full" style={{ width: `${total ? Math.round(collected / total * 100) : 0}%` }} />
+          </div>
+          <p className="text-[10px] text-white/60 mt-2">{teacherClasses.join(" • ")}</p>
+        </div>
+        <div className="grid grid-cols-3 gap-2.5">
+          {[["Paid", "text-emerald-600"], ["Pending", "text-amber-600"], ["Overdue", "text-rose-600"]].map(([st, color]) => (
+            <div key={st} className="bg-card rounded-2xl p-3 text-center border border-border shadow-sm">
+              <p className={`text-lg font-black ${color}`}>₹{sum(st).toLocaleString("en-IN")}</p>
+              <p className="text-[10px] font-bold text-foreground">{st === "Paid" ? "Collected" : st}</p>
+              <p className="text-[9px] text-muted-foreground">{mine.filter(f => f.status === st).length} {mine.filter(f => f.status === st).length === 1 ? "student" : "students"}</p>
+            </div>
+          ))}
+        </div>
+        <PrimaryBtn label={language === "gu" ? "ફી વસૂલ કરો" : "Collect Fee"} onClick={() => onCollect()} icon={Plus} />
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {["All", "Pending", "Overdue", "Paid"].map(s => <Chip key={s} label={s} active={statusFilter === s} onClick={() => setStatusFilter(s)} />)}
+        </div>
+        <div className="space-y-2">
+          {rows.length === 0 && <p className="text-center text-xs text-muted-foreground py-6">No {statusFilter.toLowerCase()} fees</p>}
+          {rows.map(f => (
+            <div key={f.id} className="bg-card rounded-2xl p-3.5 border border-border shadow-sm flex items-center gap-3">
+              <Avatar initials={f.name.split(" ").map(w => w[0]).join("").slice(0, 2)} />
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold text-foreground text-sm truncate">{f.name}</p>
+                <p className="text-[11px] text-muted-foreground">{f.roll} · {f.class}</p>
+                <p className={`text-[10px] font-semibold ${f.status === "Paid" ? "text-muted-foreground" : f.status === "Overdue" ? "text-rose-600" : "text-amber-700"}`}>{f.status === "Paid" ? `${f.receiptNo} · ${f.paidDate}` : `${f.status} · ${f.month}`}</p>
+              </div>
+              <div className="text-right flex flex-col items-end gap-1">
+                <span className="text-sm font-bold text-foreground">₹{f.amount.toLocaleString("en-IN")}</span>
+                {f.status === "Paid" ? (
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${badge(f.status)}`}>Paid</span>
+                ) : (
+                  <button onClick={() => onCollect(f.name)} className="bg-primary text-white text-[10px] font-bold px-2.5 py-1 rounded-lg active:scale-95">Collect</button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CollectFeeScreen({ onBack, allowedClasses, initialStudent, onRecord }: {
+  onBack: () => void;
+  // When set (teacher portal), only these classes and their students can be picked
+  allowedClasses?: string[];
+  initialStudent?: string;
+  onRecord?: (studentName: string, month: string, amount: number, method: string) => string;
+}) {
+  const { t, language } = useLanguage();
+  const startStudent = students.find(s => s.name === initialStudent) ?? (allowedClasses ? students.find(s => allowedClasses.includes(s.class)) : undefined) ?? students[0];
+  const [selectedClass, setSelectedClass] = useState("All Classes");
+  const [selectedBatch, setSelectedBatch] = useState(allowedClasses ? "All Batches" : "Morning");
+  const [selectedStudent, setSelectedStudent] = useState(startStudent.name);
+  const [amount, setAmount] = useState(startStudent.fee.replace(/[^0-9]/g, "") || "1200");
+  const [receiptNo, setReceiptNo] = useState("REC-9945");
   const [month, setMonth] = useState("August 2026");
+  const [monthType, setMonthType] = useState<"all" | "gregorian" | "islamic">("all");
   const [method, setMethod] = useState("Cash");
   const [success, setSuccess] = useState(false);
 
+  // 12 Gregorian Months (1-12)
+  const gregorianMonths = [
+    { id: "January 2026", label: language === "gu" ? "૧. જાન્યુઆરી ૨૦૨૬ (1. January)" : "1. January 2026" },
+    { id: "February 2026", label: language === "gu" ? "૨. ફેબ્રુઆરી ૨૦૨૬ (2. February)" : "2. February 2026" },
+    { id: "March 2026", label: language === "gu" ? "૩. માર્ચ ૨૦૨૬ (3. March)" : "3. March 2026" },
+    { id: "April 2026", label: language === "gu" ? "૪. એપ્રિલ ૨૦૨૬ (4. April)" : "4. April 2026" },
+    { id: "May 2026", label: language === "gu" ? "૫. મે ૨૦૨૬ (5. May)" : "5. May 2026" },
+    { id: "June 2026", label: language === "gu" ? "૬. જૂન ૨૦૨૬ (6. June)" : "6. June 2026" },
+    { id: "July 2026", label: language === "gu" ? "૭. જુલાઈ ૨૦૨૬ (7. July)" : "7. July 2026" },
+    { id: "August 2026", label: language === "gu" ? "૮. ઓગસ્ટ ૨૦૨૬ (8. August)" : "8. August 2026" },
+    { id: "September 2026", label: language === "gu" ? "૯. સપ્ટેમ્બર ૨૦૨૬ (9. September)" : "9. September 2026" },
+    { id: "October 2026", label: language === "gu" ? "૧૦. ઓક્ટોબર ૨૦૨૬ (10. October)" : "10. October 2026" },
+    { id: "November 2026", label: language === "gu" ? "૧૧. નવેમ્બર ૨૦૨૬ (11. November)" : "11. November 2026" },
+    { id: "December 2026", label: language === "gu" ? "૧૨. ડિસેમ્બર ૨૦૨૬ (12. December)" : "12. December 2026" },
+  ];
+
+  // 12 Islamic Hijri Months (1-12)
+  const islamicMonths = [
+    { id: "1. Muharram", label: language === "gu" ? "૧. મુહર્રમ (1. Muharram - محرم)" : "1. Muharram (محرم)" },
+    { id: "2. Safar", label: language === "gu" ? "૨. સફર (2. Safar - صفر)" : "2. Safar (صفر)" },
+    { id: "3. Rabi' al-Awwal", label: language === "gu" ? "૩. રબી ઉલ-અવ્વલ (3. Rabi' al-Awwal)" : "3. Rabi' al-Awwal (ربيع الأول)" },
+    { id: "4. Rabi' al-Thani", label: language === "gu" ? "૪. રબી ઉસ-સાની (4. Rabi' al-Thani)" : "4. Rabi' al-Thani (ربيع الثاني)" },
+    { id: "5. Jumada al-Awwal", label: language === "gu" ? "૫. જમાદિલ અવ્વલ (5. Jumada al-Awwal)" : "5. Jumada al-Awwal (جمادى الأولى)" },
+    { id: "6. Jumada al-Thani", label: language === "gu" ? "૬. જમાદિસ સાની (6. Jumada al-Thani)" : "6. Jumada al-Thani (جمادى الثانية)" },
+    { id: "7. Rajab", label: language === "gu" ? "૭. રજબ (7. Rajab - رجب)" : "7. Rajab (رجب)" },
+    { id: "8. Sha'ban", label: language === "gu" ? "૮. શાબાન (8. Sha'ban - شعبان)" : "8. Sha'ban (شعبان)" },
+    { id: "9. Ramadan", label: language === "gu" ? "૯. રમઝાન (9. Ramadan - رمضان)" : "9. Ramadan (رمضان)" },
+    { id: "10. Shawwal", label: language === "gu" ? "૧૦. શવ્વાલ (10. Shawwal - شوال)" : "10. Shawwal (شوال)" },
+    { id: "11. Dhu al-Qi'dah", label: language === "gu" ? "૧૧. ઝીલકઅદ (11. Dhu al-Qi'dah)" : "11. Dhu al-Qi'dah (ذو القعدة)" },
+    { id: "12. Dhu al-Hijjah", label: language === "gu" ? "૧૨. ઝિલહિજ્જા (12. Dhu al-Hijjah)" : "12. Dhu al-Hijjah (ذو الحجة)" },
+  ];
+
+  // Available classes
+  const classList = ["All Classes", ...(allowedClasses ?? classesData.filter(c => selectedBatch === "All Batches" || c.shift === selectedBatch).map(c => c.name))];
+  useEffect(() => { if (!classList.includes(selectedClass)) setSelectedClass("All Classes"); }, [selectedBatch]);
+
+  // Available batches (Morning, Afternoon, Evening)
+  const batchList = [
+    { id: "Morning", label: language === "gu" ? "સવાર (Morning)" : "Morning (7–9 AM)", icon: "☀️" },
+    { id: "Afternoon", label: language === "gu" ? "બપોર (Afternoon)" : "Afternoon (2:30–4:30 PM)", icon: "🌤️" },
+    { id: "Evening", label: language === "gu" ? "સાંજ (Evening)" : "Evening (7:30–9:30 PM)", icon: "🌙" },
+    { id: "All Batches", label: language === "gu" ? "બધી બેચ (All)" : "All Batches", icon: "🕒" },
+  ];
+
+  // Filter students by selected Class & Batch
+  const filteredStudents = students.filter(s => {
+    if (allowedClasses && !allowedClasses.includes(s.class)) return false;
+    const matchClass = selectedClass === "All Classes" || s.class === selectedClass;
+    const matchBatch = selectedBatch === "All Batches" || s.shift === selectedBatch;
+    return matchClass && matchBatch;
+  });
+
+  // Auto-sync selected student & fee amount when class or batch changes
+  useEffect(() => {
+    if (filteredStudents.length > 0) {
+      if (!filteredStudents.some(s => s.name === selectedStudent)) {
+        const first = filteredStudents[0];
+        setSelectedStudent(first.name);
+        const parsedFee = first.fee.replace(/[^0-9]/g, "");
+        if (parsedFee) setAmount(parsedFee);
+      }
+    }
+  }, [selectedClass, selectedBatch]);
+
+  const handleStudentChange = (name: string) => {
+    setSelectedStudent(name);
+    const found = students.find(s => s.name === name);
+    if (found) {
+      const parsedFee = found.fee.replace(/[^0-9]/g, "");
+      if (parsedFee) setAmount(parsedFee);
+    }
+  };
+
+  const currentStudentObj = students.find(s => s.name === selectedStudent) || students[0];
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (onRecord) setReceiptNo(onRecord(selectedStudent, month, Number(amount), method));
     setSuccess(true);
   };
 
@@ -8026,14 +9827,22 @@ function CollectFeeScreen({ onBack }: { onBack: () => void }) {
           <CheckCircle size={40} />
         </div>
         <h2 className="text-xl font-bold text-foreground">Fee Payment Recorded!</h2>
-        <div className="bg-card rounded-2xl p-4 border border-border w-full text-left space-y-2 text-xs">
+        <div className="bg-card rounded-2xl p-4 border border-border w-full text-left space-y-2 text-xs shadow-sm">
           <div className="flex justify-between border-b border-border/50 pb-2">
             <span className="text-muted-foreground">Receipt No:</span>
-            <span className="font-mono font-bold text-foreground">REC-9945</span>
+            <span className="font-mono font-bold text-foreground">{receiptNo}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-muted-foreground">Student Name:</span>
             <span className="font-bold text-foreground">{selectedStudent}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">Class & Batch:</span>
+            <span className="font-bold text-foreground">{currentStudentObj.class} • {currentStudentObj.shift} Batch</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">Fee Month:</span>
+            <span className="font-bold text-foreground">{month}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-muted-foreground">Amount Paid:</span>
@@ -8051,101 +9860,425 @@ function CollectFeeScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="absolute inset-0 flex flex-col bg-background">
-      <AppBar title="Record Fee Payment" onBack={onBack} />
-      <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 space-y-4">
-        <FormGroup label="Select Student">
-          <select value={selectedStudent} onChange={e => setSelectedStudent(e.target.value)} className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm font-medium text-foreground outline-none focus:border-primary">
-            {students.map(s => (
-              <option key={s.id} value={s.name}>{s.name} ({s.roll} - {s.class})</option>
+      <AppBar title={language === "gu" ? "ફી ચુકવણી નોંધણી" : "Record Fee Payment"} onBack={onBack} />
+      <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 space-y-3.5 pb-24">
+        {/* 1. SELECT CLASS */}
+        <FormGroup label={language === "gu" ? "વર્ગ પસંદ કરો (Select Class)" : "Select Class"}>
+          <select
+            value={selectedClass}
+            onChange={e => setSelectedClass(e.target.value)}
+            className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm font-medium text-foreground outline-none focus:border-primary shadow-xs"
+          >
+            {classList.map(c => (
+              <option key={c} value={c}>{c}</option>
             ))}
           </select>
         </FormGroup>
 
-        <FormGroup label="Fee Month">
-          <select value={month} onChange={e => setMonth(e.target.value)} className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm font-medium text-foreground outline-none focus:border-primary">
-            <option>August 2026</option>
-            <option>September 2026</option>
-            <option>October 2026</option>
+        {/* 2. SELECT BATCH (MORNING, AFTERNOON, EVENING) */}
+        <FormGroup label={language === "gu" ? "બેચ પસંદ કરો (Select Batch: Morning, Afternoon, Evening)" : "Select Batch (Morning, Afternoon, Evening)"}>
+          <div className="grid grid-cols-2 gap-2">
+            {batchList.map(b => (
+              <button
+                type="button"
+                key={b.id}
+                onClick={() => setSelectedBatch(b.id)}
+                className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                  selectedBatch === b.id
+                    ? "bg-primary text-white border-primary shadow-xs scale-[1.01]"
+                    : "bg-card border-border text-foreground hover:bg-muted"
+                }`}
+              >
+                <span>{b.icon}</span>
+                <span className="truncate">{b.label}</span>
+              </button>
+            ))}
+          </div>
+        </FormGroup>
+
+        {/* 3. SELECT NAME (STUDENT) */}
+        <FormGroup label={language === "gu" ? "વિદ્યાર્થીનું નામ પસંદ કરો (Select Name)" : "Select Name (Student)"}>
+          {filteredStudents.length > 0 ? (
+            <div className="space-y-2">
+              <select
+                value={selectedStudent}
+                onChange={e => handleStudentChange(e.target.value)}
+                className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm font-medium text-foreground outline-none focus:border-primary shadow-xs"
+              >
+                {filteredStudents.map(s => (
+                  <option key={s.id} value={s.name}>
+                    {s.name} ({s.roll} • {s.class} • {s.shift})
+                  </option>
+                ))}
+              </select>
+
+              {/* Student Details Summary Chip */}
+              {currentStudentObj && (
+                <div className="bg-secondary/60 rounded-xl p-2.5 border border-border/80 flex items-center justify-between text-xs">
+                  <div>
+                    <span className="font-bold text-foreground">{currentStudentObj.name}</span>
+                    <p className="text-[10px] text-muted-foreground">
+                      Roll: {currentStudentObj.roll} • Guardian: {currentStudentObj.guardian}
+                    </p>
+                  </div>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                    {currentStudentObj.shift} Batch
+                  </span>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl p-3 text-xs text-amber-800 dark:text-amber-300">
+              <p className="font-semibold mb-1">
+                {language === "gu" ? "આ વર્ગ અને બેચમાં કોઈ વિદ્યાર્થી મળ્યા નથી" : "No students found in this class and batch."}
+              </p>
+              <p className="text-[11px] opacity-80">
+                {language === "gu" ? "કૃપા કરીને અન્ય બેચ પસંદ કરો અથવા બધા વર્ગ પસંદ કરો." : "Please select another batch or switch to All Classes / All Batches."}
+              </p>
+            </div>
+          )}
+        </FormGroup>
+
+        {/* 4. FEE MONTH (GREGORIAN 1-12 & ISLAMIC 1-12) */}
+        <FormGroup label={language === "gu" ? "ફી મહિનો (Fee Month: ૧-૧૨ અને ઇસ્લામિક ૧-૧૨)" : "Fee Month (Gregorian 1–12 & Islamic 1–12)"}>
+          {/* Quick Toggle Filter */}
+          <div className="flex gap-1.5 mb-2">
+            <button
+              type="button"
+              onClick={() => setMonthType("all")}
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all border ${
+                monthType === "all"
+                  ? "bg-primary text-white border-primary shadow-xs"
+                  : "bg-muted/60 text-muted-foreground border-transparent hover:text-foreground"
+              }`}
+            >
+              {language === "gu" ? "બધા મહિના" : "All Months"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMonthType("gregorian");
+                if (!gregorianMonths.some(m => m.id === month)) setMonth(gregorianMonths[7].id);
+              }}
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all border ${
+                monthType === "gregorian"
+                  ? "bg-primary text-white border-primary shadow-xs"
+                  : "bg-muted/60 text-muted-foreground border-transparent hover:text-foreground"
+              }`}
+            >
+              📅 {language === "gu" ? "કેલેન્ડર (૧-૧૨)" : "Gregorian (1–12)"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMonthType("islamic");
+                if (!islamicMonths.some(m => m.id === month)) setMonth(islamicMonths[0].id);
+              }}
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all border ${
+                monthType === "islamic"
+                  ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
+                  : "bg-muted/60 text-muted-foreground border-transparent hover:text-foreground"
+              }`}
+            >
+              🌙 {language === "gu" ? "ઇસ્લામિક (૧-૧૨)" : "Islamic Hijri (1–12)"}
+            </button>
+          </div>
+
+          <select
+            value={month}
+            onChange={e => setMonth(e.target.value)}
+            className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm font-medium text-foreground outline-none focus:border-primary shadow-xs"
+          >
+            {(monthType === "all" || monthType === "gregorian") && (
+              <optgroup label={language === "gu" ? "📅 કેલેન્ડર મહિના (૧ થી ૧૨)" : "📅 Gregorian Calendar Months (1–12)"}>
+                {gregorianMonths.map(m => (
+                  <option key={m.id} value={m.id}>
+                    {m.label}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            {(monthType === "all" || monthType === "islamic") && (
+              <optgroup label={language === "gu" ? "🌙 ઇસ્લામિક હિજરી મહિના (૧ થી ૧૨)" : "🌙 Islamic Hijri Months (1–12)"}>
+                {islamicMonths.map(m => (
+                  <option key={m.id} value={m.id}>
+                    {m.label}
+                  </option>
+                ))}
+              </optgroup>
+            )}
           </select>
         </FormGroup>
 
-        <FormGroup label="Fee Amount (₹)">
-          <input type="number" value={amount} onChange={e => setAmount(e.target.value)} required className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm font-medium text-foreground outline-none focus:border-primary" />
+        {/* 5. FEE AMOUNT (₹) */}
+        <FormGroup label={language === "gu" ? "ફી રકમ (Fee Amount ₹)" : "Fee Amount (₹)"}>
+          <input
+            type="number"
+            value={amount}
+            onChange={e => setAmount(e.target.value)}
+            required
+            className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm font-medium text-foreground outline-none focus:border-primary shadow-xs"
+          />
         </FormGroup>
 
-        <FormGroup label="Payment Method">
+        {/* 6. PAYMENT METHOD */}
+        <FormGroup label={language === "gu" ? "ચુકવણી પદ્ધતિ (Payment Method)" : "Payment Method"}>
           <div className="grid grid-cols-3 gap-2">
             {["Cash", "UPI / PhonePe", "Bank Transfer"].map(m => (
-              <button type="button" key={m} onClick={() => setMethod(m)} className={`p-2.5 rounded-xl text-xs font-bold border transition-all ${method === m ? "bg-primary text-white border-primary" : "bg-card text-foreground border-border"}`}>
+              <button
+                type="button"
+                key={m}
+                onClick={() => setMethod(m)}
+                className={`p-2.5 rounded-xl text-xs font-bold border transition-all ${
+                  method === m ? "bg-primary text-white border-primary shadow-xs" : "bg-card text-foreground border-border hover:bg-muted"
+                }`}
+              >
                 {m}
               </button>
             ))}
           </div>
         </FormGroup>
 
-        <div className="pt-4">
-          <PrimaryBtn label="Record Payment & Issue Receipt" type="submit" icon={CheckCircle} />
+        <div className="pt-2">
+          <PrimaryBtn
+            label={language === "gu" ? "ફી ચુકવણી નોંધો અને રસીદ આપો" : "Record Payment & Issue Receipt"}
+            type="submit"
+            icon={CheckCircle}
+          />
         </div>
       </form>
     </div>
   );
 }
 
-function StudentFeesScreen({ onBack }: { onBack: () => void }) {
-  const [filter, setFilter] = useState("All");
+function StudentFeesScreen({ onBack, records }: { onBack: () => void; records: FeeRecord[] }) {
+  const { t, language } = useLanguage();
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [classFilter, setClassFilter] = useState("All Classes");
+  const [batchFilter, setBatchFilter] = useState("All Batches");
+  const [searchQuery, setSearchQuery] = useState("");
   const [sentReminderId, setSentReminderId] = useState<number | null>(null);
+  const [receipt, setReceipt] = useState<FeeRecord | null>(null);
 
-  const filtered = feeRecordsData.filter(f => filter === "All" || f.status === filter);
+  // Available classes list
+  const classList = ["All Classes", ...classesData.filter(c => batchFilter === "All Batches" || c.shift === batchFilter).map(c => c.name)];
+  useEffect(() => { if (!classList.includes(classFilter)) setClassFilter("All Classes"); }, [batchFilter]);
+
+  // Available batches list (Morning, Afternoon, Evening)
+  const batchList = [
+    { id: "All Batches", label: language === "gu" ? "બધી બેચ" : "All Batches", icon: "🕒" },
+    { id: "Morning", label: language === "gu" ? "સવાર (Morning)" : "Morning", icon: "☀️" },
+    { id: "Afternoon", label: language === "gu" ? "બપોર (Afternoon)" : "Afternoon", icon: "🌤️" },
+    { id: "Evening", label: language === "gu" ? "સાંજ (Evening)" : "Evening", icon: "🌙" },
+  ];
+
+  const getStudentBatch = (studentId: number, name: string) => {
+    const s = students.find(st => st.id === studentId || st.name === name);
+    return s ? s.shift : "Morning";
+  };
+
+  const filtered = records.filter(f => {
+    const matchStatus = statusFilter === "All" || f.status === statusFilter;
+    const matchClass = classFilter === "All Classes" || f.class === classFilter;
+    const studentBatch = getStudentBatch(f.studentId, f.name);
+    const matchBatch = batchFilter === "All Batches" || studentBatch === batchFilter;
+    const matchSearch =
+      !searchQuery.trim() ||
+      f.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      f.roll.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchStatus && matchClass && matchBatch && matchSearch;
+  });
 
   const handleReminder = (id: number) => {
     setSentReminderId(id);
     setTimeout(() => setSentReminderId(null), 1500);
   };
 
+  const hasActiveFilters = statusFilter !== "All" || classFilter !== "All Classes" || batchFilter !== "All Batches" || searchQuery.trim() !== "";
+
+  const resetFilters = () => {
+    setStatusFilter("All");
+    setClassFilter("All Classes");
+    setBatchFilter("All Batches");
+    setSearchQuery("");
+  };
+
   return (
     <div className="absolute inset-0 flex flex-col bg-background">
-      <AppBar title="Student Fee Records" onBack={onBack} />
-      <div className="flex gap-2 p-4 bg-background border-b border-border flex-shrink-0">
-        {["All", "Paid", "Pending", "Overdue"].map(f => (
-          <Chip key={f} label={f} active={filter === f} onClick={() => setFilter(f)} />
-        ))}
+      <AppBar title={language === "gu" ? "વિદ્યાર્થી ફી રેકોર્ડ્સ" : "Student Fee Records"} onBack={onBack} />
+
+      {/* Filter Controls Header */}
+      <div className="p-3 bg-background border-b border-border/80 space-y-2.5 flex-shrink-0 shadow-xs">
+        {/* Search Bar */}
+        <div className="bg-input-background rounded-xl px-3 py-2 flex items-center gap-2 border border-border/70 focus-within:border-primary transition-colors">
+          <Search size={15} className="text-muted-foreground flex-shrink-0" />
+          <input
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            placeholder={language === "gu" ? "વિદ્યાર્થી અથવા રોલ નંબર શોધો..." : "Search by student name or roll..."}
+            className="flex-1 bg-transparent outline-none text-xs text-foreground placeholder:text-muted-foreground"
+          />
+          {searchQuery && (
+            <button onClick={() => setSearchQuery("")} className="text-muted-foreground hover:text-foreground">
+              <X size={14} />
+            </button>
+          )}
+        </div>
+
+        {/* Status Filter Chips */}
+        <div className="flex gap-1.5 overflow-x-auto pb-0.5 scrollbar-none items-center">
+          <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider pr-1 flex-shrink-0">
+            {language === "gu" ? "સ્થિતિ:" : "Status:"}
+          </span>
+          {["All", "Paid", "Pending", "Overdue"].map(f => (
+            <Chip key={f} label={f} active={statusFilter === f} onClick={() => setStatusFilter(f)} />
+          ))}
+        </div>
+
+        {/* Filter by Batch (Morning, Afternoon, Evening) */}
+        <div className="flex gap-1.5 overflow-x-auto pb-0.5 scrollbar-none items-center">
+          <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider pr-1 flex-shrink-0">
+            {language === "gu" ? "બેચ:" : "Batch:"}
+          </span>
+          {batchList.map(b => (
+            <button
+              key={b.id}
+              onClick={() => setBatchFilter(b.id)}
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all border ${
+                batchFilter === b.id
+                  ? "bg-primary text-white border-primary shadow-xs"
+                  : "bg-card text-foreground border-border hover:bg-muted"
+              }`}
+            >
+              <span>{b.icon}</span>
+              <span>{b.label}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* Filter by Class */}
+        <div className="flex gap-1.5 overflow-x-auto pb-0.5 scrollbar-none items-center">
+          <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider pr-1 flex-shrink-0">
+            {language === "gu" ? "વર્ગ:" : "Class:"}
+          </span>
+          {classList.map(c => (
+            <button
+              key={c}
+              onClick={() => setClassFilter(c)}
+              className={`px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all border ${
+                classFilter === c
+                  ? "bg-secondary text-primary border-primary/30 font-bold"
+                  : "bg-card text-muted-foreground border-border hover:text-foreground hover:bg-muted"
+              }`}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+
+        {/* Active Filter Counter & Reset */}
+        <div className="flex items-center justify-between text-[11px] pt-1 border-t border-border/50 text-muted-foreground">
+          <span>
+            {language === "gu"
+              ? `${filtered.length} રેકોર્ડ્સ મળ્યા (કુલ ${records.length})`
+              : `Showing ${filtered.length} of ${records.length} fee records`}
+          </span>
+          {hasActiveFilters && (
+            <button
+              onClick={resetFilters}
+              className="text-primary font-bold hover:underline flex items-center gap-1"
+            >
+              <RotateCcw size={11} /> {language === "gu" ? "રીસેટ કરો" : "Reset Filters"}
+            </button>
+          )}
+        </div>
       </div>
-      <div className="flex-1 overflow-y-auto p-4 space-y-3 pb-20">
-        {filtered.map(f => (
-          <div key={f.id} className="bg-card rounded-2xl p-4 border border-border shadow-sm space-y-3">
-            <div className="flex items-center justify-between">
-              <div>
-                <h4 className="font-bold text-foreground text-sm">{f.name}</h4>
-                <p className="text-xs text-muted-foreground">{f.roll} • {f.class}</p>
+
+      {/* Fee Records List */}
+      <div className="flex-1 overflow-y-auto p-4 space-y-3 pb-24">
+        {filtered.length === 0 ? (
+          <EmptyState
+            icon={Users}
+            title={language === "gu" ? "કોઈ ફી રેકોર્ડ મળ્યા નથી" : "No fee records found"}
+            desc={
+              language === "gu"
+                ? "પસંદ કરેલ વર્ગ, બેચ અથવા સ્થિતિ માટે કોઈ રેકોર્ડ મેળ ખાતો નથી."
+                : "No student records match the selected class, batch, or payment status filter."
+            }
+            action={language === "gu" ? "બધા ફિલ્ટર્સ રીસેટ કરો" : "Reset All Filters"}
+            onAction={resetFilters}
+          />
+        ) : (
+          filtered.map(f => {
+            const batch = getStudentBatch(f.studentId, f.name);
+            const batchIcon = batch === "Morning" ? "☀️" : batch === "Afternoon" ? "🌤️" : "🌙";
+            return (
+              <div key={f.id} className="bg-card rounded-2xl p-4 border border-border shadow-sm space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h4 className="font-bold text-foreground text-sm">{f.name}</h4>
+                    <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                      <p className="text-xs text-muted-foreground">{f.roll} • {f.class}</p>
+                      <span className="text-[10px] font-bold px-2 py-0.2 rounded-full bg-secondary text-primary border border-border flex items-center gap-1">
+                        <span>{batchIcon}</span> {batch}
+                      </span>
+                    </div>
+                  </div>
+                  <span
+                    className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+                      f.status === "Paid"
+                        ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+                        : f.status === "Pending"
+                        ? "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
+                        : "bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
+                    }`}
+                  >
+                    {f.status}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between text-xs py-2 border-t border-b border-border/40">
+                  <span className="text-muted-foreground">{f.month} Fee:</span>
+                  <strong className="text-foreground text-sm font-black">₹{f.amount}</strong>
+                </div>
+
+                <div className="flex items-center justify-between pt-0.5">
+                  {f.status === "Paid" ? (
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-mono text-muted-foreground">Receipt: {f.receiptNo}</span>
+                      <span className="text-[10px] text-emerald-600 font-semibold">• {f.paidDate}</span>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => handleReminder(f.id)}
+                      className="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 text-xs font-semibold px-3 py-1.5 rounded-xl active:scale-95 transition-transform flex items-center gap-1.5"
+                    >
+                      <Send size={13} /> {sentReminderId === f.id ? "WhatsApp Sent!" : "Send Reminder"}
+                    </button>
+                  )}
+
+                  {f.status === "Paid" && (
+                    <button onClick={() => setReceipt(f)} className="text-xs text-primary font-semibold flex items-center gap-1 hover:underline">
+                      <Printer size={13} /> View Receipt
+                    </button>
+                  )}
+                </div>
               </div>
-              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${f.status === "Paid" ? "bg-emerald-100 text-emerald-700" : f.status === "Pending" ? "bg-amber-100 text-amber-700" : "bg-rose-100 text-rose-700"}`}>
-                {f.status}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between text-xs py-2 border-t border-b border-border/40">
-              <span className="text-muted-foreground">August 2026 Fee:</span>
-              <strong className="text-foreground">₹{f.amount}</strong>
-            </div>
-
-            <div className="flex items-center justify-between">
-              {f.status === "Paid" ? (
-                <span className="text-[10px] font-mono text-muted-foreground">Receipt: {f.receiptNo}</span>
-              ) : (
-                <button onClick={() => handleReminder(f.id)} className="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 text-xs font-semibold px-3 py-1.5 rounded-xl active:scale-95 transition-transform flex items-center gap-1.5">
-                  <Send size={13} /> {sentReminderId === f.id ? "WhatsApp Sent!" : "Send Reminder"}
-                </button>
-              )}
-
-              {f.status === "Paid" && (
-                <button className="text-xs text-primary font-semibold flex items-center gap-1">
-                  <Printer size={13} /> View Receipt
-                </button>
-              )}
-            </div>
-          </div>
-        ))}
+            );
+          })
+        )}
       </div>
+      {receipt && (
+        <Sheet title="Fee Receipt" onClose={() => setReceipt(null)}>
+          {[["Receipt No.", receipt.receiptNo], ["Student", receipt.name], ["Roll No.", receipt.roll], ["Class", receipt.class], ["Month", receipt.month], ["Paid On", receipt.paidDate], ["Amount", `₹${receipt.amount.toLocaleString("en-IN")}`]].map(([k, v]) => (
+            <div key={k} className="flex justify-between border-b border-border/50 pb-2 text-xs"><span className="text-muted-foreground">{k}</span><span className="font-semibold text-foreground">{v}</span></div>
+          ))}
+          <div className="flex gap-2">
+            <OutlineBtn label="Print" icon={Printer} onClick={() => window.print()} />
+            <PrimaryBtn label="Download" icon={Download} fullWidth onClick={() => downloadFile(`${receipt.receiptNo}.txt`, `Markaz Maktab – Fee Receipt\nReceipt: ${receipt.receiptNo}\nStudent: ${receipt.name} (${receipt.roll})\nClass: ${receipt.class}\nMonth: ${receipt.month}\nPaid on: ${receipt.paidDate}\nAmount: Rs. ${receipt.amount}\n`, "text/plain")} />
+          </div>
+        </Sheet>
+      )}
     </div>
   );
 }
@@ -8163,6 +10296,40 @@ function AppContent() {
   const { language, setLanguage, t } = useLanguage();
   const [screen, setScreen] = useState<Screen>("splash");
   const [role, setRole] = useState<Role>(null);
+  // Shared records are saved on this device so the demo survives a page reload
+  const [hifzData, setHifzData] = usePersistentState<StudentHifzKaifiyat[]>("hifz", initialHifzKaifiyatData);
+  // Shared by admin, teacher and parent fee screens so a payment made anywhere shows up everywhere
+  const [feeRecords, setFeeRecords] = usePersistentState<FeeRecord[]>("fees", feeRecordsData);
+  const liveFees = feeRecords.map(withDueStatus);
+  const [studentLeaves, setStudentLeaves] = usePersistentState<StudentLeave[]>("leaves", initialStudentLeaves);
+  const [homework, setHomework] = usePersistentState<HomeworkItem[]>("homework", homeworkList);
+  const [feePrefill, setFeePrefill] = useState<string | undefined>(undefined);
+  // Day-by-day attendance, written by teachers and read everywhere else
+  const [attendance, setAttendance] = usePersistentState<AttendanceRecords>("attendance", buildAttendanceSeed);
+  const saveDay = (date: string, marks: Record<number, AttendanceMark>) => setAttendance(prev => ({ ...prev, [date]: { ...(prev[date] ?? {}), ...marks } }));
+  // Keep each student's attendance % (shown on lists and reports) in step with the record
+  students.forEach(st => { st.attendance = attendanceRate(attendance, st.id); });
+  const [selectedStudentId, setSelectedStudentId] = useState(1);
+  const [selectedTeacherId, setSelectedTeacherId] = useState(1);
+  const [studentListClass, setStudentListClass] = useState("All");
+  const [attendanceFilter, setAttendanceFilter] = useState<{ tab: AttendanceStatus; shift?: string; cls?: string; date?: string }>({ tab: "Absent" });
+  const recordFeePayment = (studentName: string, month: string, amount: number, _method: string) => {
+    const receiptNo = `REC-${9945 + feeRecords.filter(f => f.status === "Paid").length}`;
+    const today = "05 Aug 2026";
+    setFeeRecords(prev => {
+      if (prev.some(f => f.name === studentName && f.month === month)) {
+        return prev.map(f => f.name === studentName && f.month === month ? { ...f, amount, status: "Paid", paidDate: today, receiptNo } : f);
+      }
+      // A month with no record yet (e.g. advance or Hijri month) gets its own paid record
+      const st = students.find(x => x.name === studentName);
+      if (!st) return prev;
+      return [...prev, { id: Math.max(...prev.map(f => f.id)) + 1, studentId: st.id, name: st.name, roll: st.roll, class: st.class, amount, month, status: "Paid", paidDate: today, receiptNo, phone: st.phone }];
+    });
+    return receiptNo;
+  };
+  const openStudent = (id: number) => { setSelectedStudentId(id); go("student_profile"); };
+  const openTeacher = (id: number) => { setSelectedTeacherId(id); go("teacher_profile"); };
+  const viewClassStudents = (className: string) => { setStudentListClass(className); go("student_list"); };
   const [darkMode, setDarkMode] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [history, setHistory] = useState<Screen[]>([]);
@@ -8199,6 +10366,18 @@ function AppContent() {
     else setScreen(role === "teacher" ? "teacher_dashboard" : role === "parent" ? "parent_dashboard" : "admin_dashboard");
   };
   const dash = (): Screen => role === "teacher" ? "teacher_dashboard" : role === "parent" ? "parent_dashboard" : "admin_dashboard";
+  const screenFrom = history[history.length - 1];
+  // Tab-bar screens per role (dashboards draw their own bar)
+  const tabScreens: Record<string, Screen[]> = {
+    admin: ["student_list", "announcements"],
+    teacher: ["teacher_attendance", "teacher_homework", "exam_dashboard", "announcements"],
+    parent: ["parent_attendance", "homework", "marksheet", "announcements"],
+  };
+  const roleKey = role === "principal" ? "admin" : role;
+  const tabBar = roleKey && tabScreens[roleKey]?.includes(screen) && !(roleKey === "admin" && studentListClass !== "All") ? roleKey : null;
+  const tabGo = (s: Screen) => { setHistory(s === dash() ? [] : [dash()]); setStudentListClass("All"); setScreen(s); };
+  const logout = () => { setRole(null); setHistory([]); setScreen("welcome"); };
+  useEffect(() => { if (screen !== "student_list" && screen !== "student_profile" && screen !== "edit_student") setStudentListClass("All"); }, [screen]);
 
   const previewScreens: [string, Screen | null][] = [
     ["— ANNUAL RESULT & MARKS —", null],
@@ -8212,7 +10391,7 @@ function AppContent() {
     ["Student Profile", "student_profile"], ["Teacher List", "teacher_list"],
     ["Class Management", "class_management"], ["Attendance Dash.", "attendance_dashboard"],
     ["QR Generator", "qr_generator"], ["QR Scan", "qr_scan"], ["QR Success", "qr_success"], ["QR Error", "qr_error"],
-    ["Exam Dashboard", "exam_dashboard"], ["Question Progress", "question_progress"], ["Academic Calendar", "academic_calendar"], ["Marks Entry", "marks_entry"], ["Marksheet", "marksheet"],
+    ["Exam Dashboard", "exam_dashboard"], ["Academic Calendar", "academic_calendar"], ["Marks Entry", "marks_entry"], ["Marksheet", "marksheet"],
     ["Announcements", "announcements"], ["Compose Notice", "compose_announcement"],
     ["Reports", "reports"], ["Analytics", "analytics"], ["School Settings", "school_settings"],
     ["— HIFZ & QURAN —", null],
@@ -8227,10 +10406,10 @@ function AppContent() {
     ["Library Dash.", "library_dashboard"], ["Book Catalog", "library_books"], ["Issue Book", "issue_book"],
     ["Return Book", "return_book"], ["Borrowers List", "borrowers_list"], ["Add Book", "add_book"],
     ["— TEACHER —", null],
-    ["Teacher Dashboard", "teacher_dashboard"], ["Hifz 3-Term Kaifiyat", "hifz_kaifiyat"], ["Academic Calendar", "academic_calendar"], ["Question Progress", "question_progress"], ["Mark Attendance", "teacher_attendance"],
+    ["Teacher Dashboard", "teacher_dashboard"], ["Hifz 3-Term Kaifiyat", "hifz_kaifiyat"], ["Academic Calendar", "academic_calendar"], ["Mark Attendance", "teacher_attendance"],
     ["Homework", "teacher_homework"], ["Leave Request", "leave_request"],
     ["— PARENT —", null],
-    ["Parent Dashboard", "parent_dashboard"], ["Hifz 3-Term Kaifiyat", "hifz_kaifiyat"], ["Academic Calendar", "academic_calendar"], ["Question Progress", "question_progress"], ["My Attendance", "parent_attendance"],
+    ["Parent Dashboard", "parent_dashboard"], ["Hifz 3-Term Kaifiyat", "hifz_kaifiyat"], ["Academic Calendar", "academic_calendar"], ["My Attendance", "parent_attendance"],
     ["Progress Analytics", "progress_analytics"], ["Timetable", "timetable"],
     ["— UTILITY —", null],
     ["Notifications", "notifications"], ["Settings", "settings"],
@@ -8238,6 +10417,7 @@ function AppContent() {
   ];
 
   return (
+    <AttendanceContext.Provider value={{ records: attendance, saveDay }}>
     <div className="size-full flex items-start justify-center gap-6 bg-[#F0EDE8] dark:bg-gray-900 p-6 overflow-auto" style={{ fontFamily: language === "gu" ? "'Noto Sans Gujarati', 'Poppins', sans-serif" : "'Poppins', sans-serif" }}>
       <GujaratiDomObserver />
       {/* Phone */}
@@ -8245,7 +10425,7 @@ function AppContent() {
         <StatusBar light={["splash", "welcome"].includes(screen) || screen.includes("qr_scan")} />
         <div className="absolute inset-0 pt-10">
           <AnimatePresence mode="wait">
-            <motion.div key={screen} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }} className="absolute inset-0">
+            <motion.div key={screen} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }} className={`absolute inset-x-0 top-0 ${tabBar ? "bottom-[72px]" : "bottom-0"}`}>
               {screen === "splash" && <SplashScreen onDone={() => setScreen("onboarding")} />}
               {screen === "onboarding" && <OnboardingScreen onDone={() => setScreen("welcome")} />}
               {screen === "welcome" && <WelcomeScreen onLogin={() => setScreen("login")} onRole={setRole} />}
@@ -8253,43 +10433,32 @@ function AppContent() {
               {screen === "forgot_password" && <ForgotPasswordScreen onBack={back} onNext={() => go("otp_verify")} />}
               {screen === "otp_verify" && <OTPScreen onBack={back} onSuccess={() => go("reset_success")} />}
               {screen === "reset_success" && <ResetSuccessScreen onDone={() => setScreen("welcome")} />}
-              {screen === "admin_dashboard" && <AdminDashboard onNav={go} onDrawer={() => setDrawer(true)} />}
-              {screen === "student_list" && <StudentListScreen onNav={go} onBack={back} />}
+              {screen === "admin_dashboard" && <AdminDashboard onNav={go} onDrawer={() => setDrawer(true)} onOpenStudent={openStudent} />}
+              {screen === "student_list" && <StudentListScreen onNav={go} onBack={back} onOpenStudent={openStudent} initialClass={studentListClass} />}
               {screen === "add_student" && <AddStudentScreen onBack={back} />}
-              {screen === "edit_student" && <AddStudentScreen onBack={back} />}
-              {screen === "student_profile" && <StudentProfileScreen onBack={back} onNav={go} />}
-              {screen === "teacher_list" && <TeacherListScreen onNav={go} onBack={back} />}
-              {screen === "add_teacher" && <AddStudentScreen onBack={back} />}
-              {screen === "teacher_profile" && (
-                <div className="absolute inset-0 flex flex-col bg-background">
-                  <div className="bg-primary px-4 pt-2 pb-8">
-                    <div className="flex items-center justify-between mb-4"><button onClick={back} className="p-2 rounded-full bg-white/10 active:scale-90"><ChevronLeft size={20} className="text-white" /></button><span className="text-white font-semibold">Teacher Profile</span><button className="p-2 rounded-full bg-white/10"><Edit2 size={17} className="text-white" /></button></div>
-                    <div className="flex items-center gap-4">
-                      <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center border-2 border-white/30"><span className="text-2xl font-bold text-white">QS</span></div>
-                      <div><h2 className="text-white text-xl font-bold">{teachers[0].name}</h2><p className="text-white/60 text-xs">{teachers[0].subject}</p><p className="text-white/40 text-xs mt-0.5">{teachers[0].experience} · {teachers[0].shift}</p></div>
-                    </div>
-                  </div>
-                  <div className="flex-1 overflow-y-auto px-4 pt-4 pb-6 space-y-4">
-                    <div className="grid grid-cols-3 gap-3">{[["Attend.", `${teachers[0].attendance}%`], ["Classes", "2 Daily"], ["Students", "80"]].map(([k, v]) => <div key={k} className="bg-card rounded-2xl p-3 text-center border border-border shadow-sm"><p className="text-xl font-bold text-primary">{v}</p><p className="text-[10px] text-muted-foreground">{k}</p></div>)}</div>
-                    <div className="bg-card rounded-2xl p-4 border border-border shadow-sm space-y-3">{[["Phone", teachers[0].phone], ["Subject", teachers[0].subject], ["Class", teachers[0].class], ["Shift", teachers[0].shift], ["Salary", teachers[0].salary], ["Join Date", "01 Jan 2018"]].map(([k, v]) => <div key={k} className="flex justify-between py-2 border-b border-border/50 last:border-0"><span className="text-xs text-muted-foreground">{k}</span><span className="text-xs font-semibold text-foreground">{v}</span></div>)}</div>
-                    <div className="flex gap-2"><button className="flex-1 bg-secondary text-primary rounded-2xl py-3 text-sm font-semibold flex items-center justify-center gap-2"><Phone size={15} />Call</button><button className="flex-1 border border-border bg-card rounded-2xl py-3 text-sm font-semibold flex items-center justify-center gap-2"><MessageCircle size={15} />Message</button></div>
-                  </div>
-                </div>
-              )}
-              {screen === "class_management" && <ClassManagementScreen onBack={back} />}
-              {screen === "batch_management" && <ClassManagementScreen onBack={back} />}
-              {screen === "attendance_dashboard" && <AttendanceDashboard onNav={go} onBack={back} />}
-              {screen === "student_attendance" && <TeacherAttendanceScreen onBack={back} />}
-              {screen === "teacher_attendance_admin" && <TeacherAttendanceScreen onBack={back} />}
+              {screen === "edit_student" && <AddStudentScreen onBack={back} student={students.find(s => s.id === selectedStudentId)} />}
+              {screen === "student_profile" && <StudentProfileScreen onBack={back} onNav={go} studentId={selectedStudentId} feeRecords={liveFees} />}
+              {screen === "teacher_list" && <TeacherListScreen onNav={go} onBack={back} onOpenTeacher={openTeacher} />}
+              {screen === "add_teacher" && <AddTeacherScreen onBack={back} />}
+              {screen === "teacher_profile" && <TeacherProfileScreen teacherId={selectedTeacherId} onBack={back} onAttendance={() => go("teacher_attendance_record")} />}
+              {screen === "class_management" && <ClassManagementScreen onBack={back} onViewStudents={viewClassStudents} />}
+              {screen === "batch_management" && <BatchManagementScreen onBack={back} />}
+              {screen === "attendance_dashboard" && <AttendanceDashboard onNav={go} onBack={back} onDrawer={() => setDrawer(true)} onOpenList={f => { setAttendanceFilter(f); go("attendance_list_filtered"); }} />}
+              {screen === "student_attendance" && <TeacherAttendanceScreen onBack={back} classes={classesData.map(c => c.name)} />}
+              {screen === "teacher_attendance_admin" && <TeacherAttendanceOverviewScreen onBack={back} onOpen={id => { setSelectedTeacherId(id); go("teacher_attendance_record"); }} />}
+              {screen === "teacher_attendance_record" && <TeacherAttendanceRecordScreen onBack={back} teacherId={selectedTeacherId} />}
+              {screen === "attendance_list_present" && <TodayAttendanceListScreen initialTab="Present" onBack={back} />}
+              {screen === "attendance_list_absent" && <TodayAttendanceListScreen initialTab="Absent" onBack={back} />}
+              {screen === "attendance_list_filtered" && <TodayAttendanceListScreen initialTab={attendanceFilter.tab} initialShift={attendanceFilter.shift} initialClass={attendanceFilter.cls} initialDate={attendanceFilter.date} onBack={back} />}
               {screen === "qr_generator" && <QRGeneratorScreen onBack={back} onScanSuccess={() => go("qr_success")} />}
               {screen === "qr_scan" && <QRScanScreen onBack={back} onSuccess={() => go("qr_success")} onError={() => go("qr_error")} />}
               {screen === "qr_success" && <QRSuccessScreen onBack={() => setScreen(dash())} />}
               {screen === "qr_error" && <QRErrorScreen onBack={back} onRetry={() => go("qr_scan")} />}
               {screen === "exam_dashboard" && <ExamDashboard onNav={go} onBack={back} />}
-              {screen === "create_exam" && <AddStudentScreen onBack={back} />}
-              {screen === "subject_management" && <ClassManagementScreen onBack={back} />}
+              {screen === "create_exam" && <CreateExamScreen onBack={back} />}
+              {screen === "subject_management" && <SubjectManagementScreen onBack={back} />}
               {screen === "marks_entry" && <MarksEntryScreen onBack={back} onNav={go} />}
-              {screen === "marksheet" && <MarksheetScreen onBack={back} onNav={go} />}
+              {screen === "marksheet" && <MarksheetScreen onBack={back} onNav={go} canEdit={role !== "parent"} />}
               {screen === "announcements" && <AnnouncementsScreen onNav={go} onBack={back} role={role} />}
               {screen === "compose_announcement" && <ComposeAnnouncementScreen onBack={back} />}
               {screen === "reports" && <ReportsScreen onNav={go} onBack={back} />}
@@ -8305,34 +10474,43 @@ function AppContent() {
               {screen === "admin_quran_progress" && <AdminQuranProgressScreen onBack={back} studentProfiles={studentProfiles} dailyLogs={dailyLogs} />}
               {screen === "quran_sabak_entry" && <QuranSabakEntryScreen onBack={back} />}
               {screen === "quran_progress" && <QuranProgressScreen onBack={back} />}
-              {screen === "hifz_kaifiyat" && <HifzKaifiyatScreen onBack={back} onNav={go} role={role} />}
-              {screen === "fee_dashboard" && <FeeDashboardScreen onNav={go} onBack={back} />}
-              {screen === "collect_fee" && <CollectFeeScreen onBack={back} />}
-              {screen === "student_fees" && <StudentFeesScreen onBack={back} />}
-              {screen === "question_progress" && <QuestionProgressScreen onBack={back} onNav={go} />}
+              {screen === "hifz_kaifiyat" && <HifzKaifiyatScreen onBack={back} onNav={go} role={role} data={hifzData} setData={setHifzData} />}
+              {screen === "fee_dashboard" && <FeeDashboardScreen onNav={go} onBack={back} records={liveFees} />}
+              {screen === "collect_fee" && <CollectFeeScreen onBack={back} onRecord={recordFeePayment} initialStudent={screenFrom === "student_profile" ? students.find(s => s.id === selectedStudentId)?.name : undefined} />}
+              {screen === "student_fees" && <StudentFeesScreen onBack={back} records={liveFees} />}
+              {screen === "parent_fees" && <ParentFeeScreen records={liveFees} onPay={recordFeePayment} onBack={back} />}
+              {screen === "teacher_absent_list" && <TeacherAbsentListScreen onBack={back} />}
+              {screen === "teacher_leave_requests" && <TeacherLeaveRequestsScreen leaves={studentLeaves} onBack={back} onDecide={(id, status) => setStudentLeaves(prev => prev.map(l => l.id === id ? { ...l, status, reviewedBy: "Qari Saeed Ahmed" } : l))} />}
+              {screen === "student_leave" && <StudentLeaveScreen leaves={studentLeaves} onApply={l => setStudentLeaves(prev => [l, ...prev])} onBack={back} />}
+              {screen === "teacher_fees" && <TeacherFeeScreen records={liveFees} onBack={back} onCollect={name => { setFeePrefill(name); go("teacher_collect_fee"); }} />}
+              {screen === "teacher_collect_fee" && <CollectFeeScreen onBack={back} allowedClasses={teacherClasses} initialStudent={feePrefill} onRecord={recordFeePayment} />}
               {screen === "academic_calendar" && <AcademicCalendarScreen onBack={back} onNav={go} />}
-              {screen === "teacher_dashboard" && <TeacherDashboard onNav={go} />}
+              {screen === "teacher_dashboard" && <TeacherDashboard onNav={go} onViewStudents={viewClassStudents} pendingLeaves={studentLeaves.filter(l => l.status === "Pending" && teacherClasses.includes(students.find(s => s.id === l.studentId)?.class ?? "")).length} />}
               {screen === "teacher_attendance" && <TeacherAttendanceScreen onBack={back} />}
-              {screen === "teacher_homework" && <TeacherHomeworkScreen onBack={back} />}
-              {screen === "homework_detail" && <TeacherHomeworkScreen onBack={back} />}
+              {screen === "teacher_homework" && <TeacherHomeworkScreen homework={homework} setHomework={setHomework} onBack={back} />}
+              {screen === "homework_detail" && <TeacherHomeworkScreen homework={homework} setHomework={setHomework} onBack={back} />}
               {screen === "leave_request" && <LeaveRequestScreen onBack={back} />}
-              {screen === "teacher_profile_screen" && <SettingsScreen onBack={back} onLogout={() => { setRole(null); setScreen("welcome"); }} darkMode={darkMode} setDarkMode={setDarkMode} />}
-              {screen === "parent_dashboard" && <ParentDashboard onNav={go} />}
+              {screen === "teacher_profile_screen" && <SettingsScreen role={role} onBack={back} onLogout={logout} darkMode={darkMode} setDarkMode={setDarkMode} />}
+              {screen === "parent_dashboard" && <ParentDashboard onNav={go} records={liveFees} />}
               {screen === "parent_attendance" && <ParentAttendanceScreen onBack={back} />}
-              {screen === "homework" && <TeacherHomeworkScreen onBack={back} />}
-              {screen === "homework_detail_parent" && <TeacherHomeworkScreen onBack={back} />}
+              {screen === "homework" && <ParentHomeworkScreen homework={homework} onBack={back} />}
+              {screen === "homework_detail_parent" && <ParentHomeworkScreen homework={homework} onBack={back} />}
               {screen === "timetable" && <TimetableScreen onBack={back} />}
               {screen === "progress_analytics" && <ProgressAnalyticsScreen onBack={back} />}
-              {screen === "student_profile_parent" && <StudentProfileScreen onBack={back} onNav={go} />}
-              {screen === "settings" && <SettingsScreen onBack={back} onLogout={() => { setRole(null); setScreen("welcome"); }} darkMode={darkMode} setDarkMode={setDarkMode} />}
-              {screen === "profile" && <SettingsScreen onBack={back} onLogout={() => { setRole(null); setScreen("welcome"); }} darkMode={darkMode} setDarkMode={setDarkMode} />}
+              {screen === "student_profile_parent" && <StudentProfileScreen onBack={back} onNav={go} studentId={1} readOnly feeRecords={liveFees} />}
+              {screen === "settings" && <SettingsScreen role={role} onBack={back} onLogout={logout} darkMode={darkMode} setDarkMode={setDarkMode} />}
+              {screen === "profile" && <SettingsScreen role={role} onBack={back} onLogout={logout} darkMode={darkMode} setDarkMode={setDarkMode} />}
               {screen === "notifications" && <NotificationsScreen onBack={back} />}
               {screen === "loading_skeleton" && <SkeletonListScreen onBack={back} title="Loading..." />}
-              {screen === "error_state" && <ErrorStateScreen onBack={back} onRetry={() => setScreen("admin_dashboard")} />}
+              {screen === "error_state" && <ErrorStateScreen onBack={back} onRetry={() => setScreen(dash())} />}
             </motion.div>
           </AnimatePresence>
+          {/* Bottom tabs stay visible on every tab screen, not just the dashboards */}
+          {tabBar === "admin" && <AdminBottomNav active={screen} onNav={tabGo} onMore={() => setDrawer(true)} />}
+          {tabBar === "teacher" && <TeacherBottomNav active={screen} onNav={tabGo} />}
+          {tabBar === "parent" && <ParentBottomNav active={screen} onNav={tabGo} />}
         </div>
-        {(role === "admin" || role === "principal") && <NavDrawer open={drawer} onClose={() => setDrawer(false)} onNav={go} role={role} />}
+        {(role === "admin" || role === "principal") && <NavDrawer open={drawer} onClose={() => setDrawer(false)} onNav={s => { setDrawer(false); go(s); }} role={role} />}
         <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-32 h-1 bg-foreground/20 rounded-full z-50 pointer-events-none" />
       </div>
 
@@ -8346,9 +10524,9 @@ function AppContent() {
           s ? (
             <button key={s} onClick={() => {
               setHistory([]);
-              if (["login", "forgot_password", "otp_verify", "library_dashboard", "library_books", "issue_book", "return_book", "borrowers_list", "add_book", "fee_dashboard", "collect_fee", "student_fees", "admin_quran_progress", "question_progress", "academic_calendar"].includes(s) && !role) setRole("admin");
-              if (["teacher_dashboard", "teacher_attendance", "teacher_homework", "leave_request", "quran_sabak_entry", "today_quran_teacher"].includes(s)) setRole("teacher");
-              if (["parent_dashboard", "parent_attendance", "progress_analytics", "student_profile_parent", "homework_detail_parent", "quran_progress"].includes(s)) setRole("parent");
+              if (["login", "forgot_password", "otp_verify", "library_dashboard", "library_books", "issue_book", "return_book", "borrowers_list", "add_book", "fee_dashboard", "collect_fee", "student_fees", "admin_quran_progress", "academic_calendar"].includes(s) && !role) setRole("admin");
+              if (["teacher_dashboard", "teacher_attendance", "teacher_homework", "leave_request", "quran_sabak_entry", "today_quran_teacher", "teacher_fees", "teacher_collect_fee", "teacher_absent_list", "teacher_leave_requests"].includes(s)) setRole("teacher");
+              if (["parent_dashboard", "parent_attendance", "progress_analytics", "student_profile_parent", "homework_detail_parent", "quran_progress", "student_leave"].includes(s)) setRole("parent");
               if (s === "hifz_kaifiyat" && !role) setRole("teacher");
               setScreen(s);
             }} className={`text-left px-3 py-2 rounded-xl text-xs font-medium transition-all w-full ${screen === s ? "bg-[#0D6B4E] text-white shadow-sm" : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}`}>
@@ -8360,6 +10538,7 @@ function AppContent() {
         )}
       </div>
     </div>
+    </AttendanceContext.Provider>
   );
 }
 
