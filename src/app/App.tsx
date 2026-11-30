@@ -13,7 +13,7 @@ import {
   AlignLeft, PieChart as PieIcon, Grid, List, Filter, SlidersHorizontal,
   WifiOff, AlertTriangle, Heart, Bookmark, MoreVertical, ArrowUpRight,
   CheckCheck, Paperclip, Image as ImageIcon, Video, Mic,
-  Play, RotateCcw, Sliders, Globe, Table, Tag, Wallet
+  Play, RotateCcw, Sliders, Globe, Table, Tag, Wallet, FileSpreadsheet
 } from "lucide-react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -89,7 +89,7 @@ type Screen =
   | "academic_calendar"
   | "hifz_kaifiyat" | "teacher_attendance_record" | "attendance_list_present" | "attendance_list_absent"
   | "teacher_fees" | "teacher_collect_fee" | "teacher_absent_list" | "student_leave" | "teacher_leave_requests"
-  | "parent_fees" | "attendance_list_filtered";
+  | "parent_fees" | "attendance_list_filtered" | "class_attendance_report";
 
 type Role = "admin" | "principal" | "teacher" | "parent" | null;
 
@@ -364,7 +364,28 @@ export const initialStudentQuranProfiles: StudentQuranProfile[] = [
     totalSurahAyahs: 4,
     updatedToday: true,
     lastUpdatedDate: "2026-08-26"
-  }
+  },
+  // Remaining students: [id, name, roll, class, teacherId, teacher, juz, surahId, surah, from, to, surahAyahs, updatedToday, lastDate]
+  ...([
+    [9, "Yusuf Patel", "MD-009", "Takhti", 4, "Ustad Bilal Khan", 1, 1, "Al-Fatiha", 1, 3, 7, true, "2026-08-26"],
+    [10, "Aisha Vohra", "MD-010", "Takhti", 4, "Ustad Bilal Khan", 1, 1, "Al-Fatiha", 1, 5, 7, false, "2026-08-25"],
+    [11, "Bilal Shaikh", "MD-011", "Qaida 1", 4, "Ustad Bilal Khan", 30, 114, "An-Nas", 1, 6, 6, true, "2026-08-26"],
+    [12, "Ruqayyah Mansuri", "MD-012", "Qaida 1", 4, "Ustad Bilal Khan", 30, 113, "Al-Falaq", 1, 5, 5, true, "2026-08-26"],
+    [13, "Hamza Malek", "MD-013", "Qaida 2", 4, "Ustad Bilal Khan", 30, 108, "Al-Kawthar", 1, 3, 3, false, "2026-08-25"],
+    [14, "Sumayyah Saiyed", "MD-014", "Qaida 2", 4, "Ustad Bilal Khan", 30, 103, "Al-Asr", 1, 3, 3, true, "2026-08-26"],
+    [15, "Abdullah Ghanchi", "MD-015", "Amma", 3, "Maulana Zubair Hussain", 30, 79, "An-Nazi'at", 1, 26, 46, true, "2026-08-26"],
+    [16, "Hafsa Memon", "MD-016", "Amma", 3, "Maulana Zubair Hussain", 30, 78, "An-Naba", 21, 40, 40, false, "2026-08-25"],
+    [17, "Usman Vohra", "MD-017", "Quran Para 1–3", 1, "Qari Saeed Ahmed", 3, 3, "Al-Imran", 1, 20, 200, true, "2026-08-26"],
+    [18, "Mariya Patel", "MD-018", "Quran Para 4–10", 1, "Qari Saeed Ahmed", 5, 4, "An-Nisa", 24, 35, 176, true, "2026-08-26"],
+    [19, "Ismail Shaikh", "MD-019", "Quran Para 11–20", 5, "Qari Noman Farooqi", 16, 18, "Al-Kahf", 75, 98, 110, false, "2026-08-25"],
+    [20, "Zubair Malek", "MD-020", "Quran Para 21–30", 5, "Qari Noman Farooqi", 23, 36, "Ya-Sin", 28, 60, 83, true, "2026-08-26"],
+    [21, "Safiyyah Mansuri", "MD-021", "Quran Para 21–30", 5, "Qari Noman Farooqi", 26, 46, "Al-Ahqaf", 1, 14, 35, true, "2026-08-26"],
+    [22, "Idris Saiyed", "MD-022", "High Class 1", 2, "Hafiz Tariq Mehmood", 13, 12, "Yusuf", 53, 75, 111, true, "2026-08-26"],
+    [23, "Huzaifa Memon", "MD-023", "High Class 2", 2, "Hafiz Tariq Mehmood", 18, 23, "Al-Mu'minun", 1, 50, 118, false, "2026-08-24"],
+    [24, "Amina Ghanchi", "MD-024", "High Class 2", 2, "Hafiz Tariq Mehmood", 19, 26, "Ash-Shu'ara", 1, 51, 227, true, "2026-08-26"],
+  ] as const).map(([studentId, studentName, roll, cls, teacherId, teacherName, currentJuz, currentSurahId, currentSurahName, lastStartAyah, lastCompletedAyah, totalSurahAyahs, updatedToday, lastUpdatedDate]): StudentQuranProfile => ({
+    studentId, studentName, roll, class: cls, teacherId, teacherName, currentJuz, currentSurahId, currentSurahName, lastStartAyah, lastCompletedAyah, totalSurahAyahs, updatedToday, lastUpdatedDate,
+  })),
 ];
 
 export interface QuranDailyLog {
@@ -605,11 +626,11 @@ const withDueStatus = (f: typeof feeRecordsData[number]) =>
 const CURRENT_FEE_MONTH = "August 2026";
 
 const teachers = [
-  { id: 1, name: "Qari Saeed Ahmed", subject: "Quran Recitation", class: "Para 1-10", attendance: 96, phone: "+91 98100 12345", experience: "8 years", shift: "Morning & Afternoon", salary: "₹25,000", initials: "QS" },
-  { id: 2, name: "Hafiz Tariq Mehmood", subject: "Hifz & Memorization", class: "High Class 1 & 2", attendance: 98, phone: "+91 98100 12346", experience: "12 years", shift: "Evening", salary: "₹35,000", initials: "HT" },
-  { id: 3, name: "Maulana Zubair Hussain", subject: "Islamic Studies", class: "Amma", attendance: 92, phone: "+91 98100 12347", experience: "6 years", shift: "Morning", salary: "₹20,000", initials: "MZ" },
-  { id: 4, name: "Ustad Bilal Khan", subject: "Qaida & Basics", class: "Qaida 1 & 2, Takhti", attendance: 88, phone: "+91 98100 12348", experience: "4 years", shift: "Morning & Afternoon", salary: "₹18,000", initials: "UB" },
-  { id: 5, name: "Qari Noman Farooqi", subject: "Tajweed", class: "Para 11–30", attendance: 94, phone: "+91 98100 12349", experience: "9 years", shift: "Evening", salary: "₹28,000", initials: "QN" },
+  { id: 1, name: "Qari Saeed Ahmed", subject: "Quran Recitation", class: "Para 1-10", attendance: 96, phone: "+91 98100 12345", experience: "8 years", shift: "Morning & Afternoon", initials: "QS" },
+  { id: 2, name: "Hafiz Tariq Mehmood", subject: "Hifz & Memorization", class: "High Class 1 & 2", attendance: 98, phone: "+91 98100 12346", experience: "12 years", shift: "Evening", initials: "HT" },
+  { id: 3, name: "Maulana Zubair Hussain", subject: "Islamic Studies", class: "Amma", attendance: 92, phone: "+91 98100 12347", experience: "6 years", shift: "Morning", initials: "MZ" },
+  { id: 4, name: "Ustad Bilal Khan", subject: "Qaida & Basics", class: "Qaida 1 & 2, Takhti", attendance: 88, phone: "+91 98100 12348", experience: "4 years", shift: "Morning & Afternoon", initials: "UB" },
+  { id: 5, name: "Qari Noman Farooqi", subject: "Tajweed", class: "Para 11–30", attendance: 94, phone: "+91 98100 12349", experience: "9 years", shift: "Evening", initials: "QN" },
 ];
 
 const attendanceData = [
@@ -1678,7 +1699,7 @@ function NavDrawer({ open, onClose, onNav, role }: { open: boolean; onClose: () 
   const groups = [
     { label: language === "gu" ? "મુખ્ય" : "Main", items: [{ icon: Home, label: t("navHome"), s: "admin_dashboard" as Screen }, { icon: Bell, label: t("recentAnnouncements"), s: "announcements" as Screen }, { icon: Bell, label: t("pushNotifications"), s: "notifications" as Screen }] },
     { label: language === "gu" ? "સંચાલન" : "Management", items: [{ icon: Users, label: t("navStudents"), s: "student_list" as Screen }, { icon: GraduationCap, label: language === "gu" ? "શિક્ષકો" : "Teachers", s: "teacher_list" as Screen }, { icon: FileText, label: t("navFees"), s: "fee_dashboard" as Screen }, { icon: Grid, label: language === "gu" ? "વર્ગો" : "Classes", s: "class_management" as Screen }, { icon: Layers, label: language === "gu" ? "બેચ" : "Batches", s: "batch_management" as Screen }] },
-    { label: language === "gu" ? "હાજરી" : "Attendance", items: [{ icon: CheckSquare, label: t("navAttendance"), s: "attendance_dashboard" as Screen }, { icon: QrCode, label: t("generateQR"), s: "qr_generator" as Screen }, { icon: Users, label: language === "gu" ? "વિદ્યાર્થી હાજરી" : "Student Attend.", s: "student_attendance" as Screen }] },
+    { label: language === "gu" ? "હાજરી" : "Attendance", items: [{ icon: CheckSquare, label: t("navAttendance"), s: "attendance_dashboard" as Screen }, { icon: QrCode, label: t("generateQR"), s: "qr_generator" as Screen }, { icon: Users, label: language === "gu" ? "વિદ્યાર્થી હાજરી" : "Student Attend.", s: "student_attendance" as Screen }, { icon: FileSpreadsheet, label: language === "gu" ? "વર્ગવાર હાજરી અહેવાલ" : "Class Attendance Report", s: "class_attendance_report" as Screen }] },
     { label: language === "gu" ? "અભ્યાસ" : "Academics", items: [{ icon: Star, label: language === "gu" ? "હિફ્ઝ ૩-સત્ર કૈફિયત" : "Hifz 3-Term Kaifiyat", s: "hifz_kaifiyat" as Screen }, { icon: BookOpen, label: t("navQuran"), s: "quran_sabak_entry" as Screen }, { icon: TrendingUp, label: language === "gu" ? "કુરાન પ્રગતિ અહેવાલ" : "Quran Progress Report", s: "admin_quran_progress" as Screen }, { icon: Award, label: t("navExams"), s: "exam_dashboard" as Screen }, { icon: Calendar, label: language === "gu" ? "શૈક્ષણિક કેલેન્ડર" : "Academic Calendar", s: "academic_calendar" as Screen }, { icon: FileText, label: language === "gu" ? "માર્કશીટ" : "Marksheets", s: "marksheet" as Screen }, { icon: BookOpen, label: language === "gu" ? "વિષયો" : "Subjects", s: "subject_management" as Screen }, { icon: BookMarked, label: t("navLibrary"), s: "library_dashboard" as Screen }] },
     { label: language === "gu" ? "વિશ્લેષણ" : "Insights", items: [{ icon: BarChart2, label: language === "gu" ? "અહેવાલો" : "Reports", s: "reports" as Screen }, { icon: Activity, label: language === "gu" ? "એનાલિટિક્સ" : "Analytics", s: "analytics" as Screen }] },
     { label: language === "gu" ? "સિસ્ટમ" : "System", items: [{ icon: Settings, label: t("schoolSettings" as any) || (language === "gu" ? "શાળા સેટિંગ્સ" : "School Settings"), s: "school_settings" as Screen }, { icon: User, label: t("editProfile"), s: "profile" as Screen }] },
@@ -1776,26 +1797,26 @@ function OnboardingScreen({ onDone }: { onDone: () => void }) {
   const slides = [
     {
       icon: "🕌",
-      title: language === "gu" ? "ઇસ્લામિક શિક્ષણ\nસંચાલન" : "Islamic Education\nManagement",
+      title: language === "gu" ? "મરકઝ મક્તબમાં\nસ્વાગત છે" : "Welcome to\nMarkaz Maktab",
       desc: language === "gu"
-        ? "આધુનિક મદરેસાઓ માટે પરંપરાગત ઇસ્લામિક મૂલ્યો સાથે રચાયેલ સંપૂર્ણ ડિજિટલ પ્રણાલી."
-        : "A complete digital system designed for modern madrasas with traditional Islamic values at its core.",
+        ? "તખ્તી અને કાયદાથી લઈને કુરાન નાઝરા, હિફ્ઝ અને હાઈ ક્લાસ સુધી — આપણા મક્તબનું સંપૂર્ણ સંચાલન એક જ એપમાં."
+        : "From Takhti and Qaida to Quran Nazira, Hifz and High Class — run your whole maktab from one app.",
       color: "from-primary/5 to-primary/0"
     },
     {
       icon: "📱",
-      title: language === "gu" ? "શિક્ષકો માટે\nQR હાજરી" : "QR Attendance\nfor Teachers",
+      title: language === "gu" ? "દરેક શિફ્ટની\nહાજરી" : "Attendance for\nEvery Shift",
       desc: language === "gu"
-        ? "તરત જ હાજરી નોંધવા માટે દીવાલ પર લાગેલ QR કોડ સ્કેન કરો. સ્થાન ચકાસાયેલ અને સમય નોંધાયેલ."
-        : "Scan the wall-mounted QR code to mark attendance instantly. Location-verified and time-stamped.",
+        ? "સવાર, બપોર અને સાંજની શિફ્ટમાં દરેક વર્ગની હાજરી લો. ઉસ્તાદ QR કોડ સ્કેન કરીને પોતાની હાજરી નોંધે."
+        : "Take class-wise attendance across Morning, Afternoon and Evening shifts. Ustads check in by scanning the maktab QR code.",
       color: "from-amber-50 to-amber-50/0"
     },
     {
-      icon: "📊",
-      title: language === "gu" ? "સંપૂર્ણ એનાલિટિક્સ\nઅને અહેવાલો" : "Complete Analytics\n& Reports",
+      icon: "📖",
+      title: language === "gu" ? "સબક, ફી અને\nવાલીઓ સાથે જોડાણ" : "Sabak, Fees &\nParents Connected",
       desc: language === "gu"
-        ? "વિદ્યાર્થીઓની પ્રગતિ, હાજરીના પ્રવાહો, પરીક્ષા પરિણામો ટ્રેક કરો અને સુંદર ડિજિટલ માર્કશીટ બનાવો."
-        : "Track student progress, attendance trends, exam results and generate beautiful digital marksheets.",
+        ? "રોજનો સબક અને હિફ્ઝ પ્રગતિ નોંધો, ફી વસૂલ કરો અને હાજરી તથા અહેવાલો વાલીઓ સાથે શેર કરો."
+        : "Record daily sabak and Hifz progress, collect fees, and keep parents updated with attendance and reports.",
       color: "from-blue-50 to-blue-50/0"
     },
   ];
@@ -2159,8 +2180,24 @@ function StudentListScreen({ onNav, onBack, onOpenStudent, initialClass = "All" 
   const [view, setView] = useState<"list" | "grid">("list");
   const [loading, setLoading] = useState(false);
   const [shift, setShift] = useState("All");
+  const { records } = useAttendance();
+  const [toast, showToast] = useToast();
   const shiftOf = (s: typeof students[number]) => classesData.find(c => c.name === s.class)?.shift ?? s.shift;
   const filtered = students.filter(s => (shift === "All" || shiftOf(s) === shift) && (cls === "All" || s.class === cls) && (s.name.toLowerCase().includes(search.toLowerCase()) || s.roll.includes(search)));
+  const exportExcel = () => {
+    if (!filtered.length) return;
+    const isAll = shift === "All" && cls === "All" && !search;
+    const rows: XlsxCell[][] = [
+      ["Sr.", "Roll No.", "Student Name", "Class", "Shift", "Class Teacher", "Guardian", "Phone", "Monthly Fee (Rs.)", "Attendance %", "Status"],
+      ...filtered.map((s, i) => [
+        i + 1, s.roll, s.name, s.class, shiftOf(s), classesData.find(c => c.name === s.class)?.teacher ?? "-",
+        s.guardian, s.phone, Number(s.fee.replace(/[^\d]/g, "")) || s.fee, attendanceRate(records, s.id), s.status === "active" ? "Active" : "Needs attention",
+      ]),
+    ];
+    const label = isAll ? "All_Students" : safeFileName([cls !== "All" ? cls : "", shift !== "All" ? shift : "", search ? "Search" : ""].filter(Boolean).join("_") || "Students");
+    downloadXlsx(`Markaz_Maktab_${label}.xlsx`, [{ name: "Students", rows }]);
+    showToast(`Downloaded ${filtered.length} ${filtered.length === 1 ? "student" : "students"} to Excel`);
+  };
   const clsOptions = ["All", ...classesData.filter(c => shift === "All" || c.shift === shift).map(c => c.name)];
   const changeShift = (s: string) => {
     setShift(s);
@@ -2189,7 +2226,12 @@ function StudentListScreen({ onNav, onBack, onOpenStudent, initialClass = "All" 
         </div>
       </div>
       <div className="flex-1 overflow-y-auto px-4 pb-4">
-        <p className="text-xs text-muted-foreground font-medium mb-3">{filtered.length} {filtered.length === 1 ? "student" : "students"} found</p>
+        <div className="flex items-center justify-between mb-3">
+          <p className="text-xs text-muted-foreground font-medium">{filtered.length} {filtered.length === 1 ? "student" : "students"} found</p>
+          <button onClick={exportExcel} disabled={!filtered.length} className="flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-full text-xs font-semibold active:scale-95 disabled:opacity-40">
+            <FileSpreadsheet size={13} />Download Excel
+          </button>
+        </div>
         {filtered.length === 0 ? <EmptyState icon={Users} title="No students found" desc="Try adjusting your search or filters" action="Clear Filters" onAction={() => { setSearch(""); setCls("All"); setShift("All"); }} /> : (
           view === "list" ? (
             <div className="space-y-2">
@@ -2226,6 +2268,7 @@ function StudentListScreen({ onNav, onBack, onOpenStudent, initialClass = "All" 
       <motion.button whileTap={{ scale: 0.9 }} onClick={() => onNav("add_student")} className="absolute bottom-6 right-4 w-14 h-14 bg-primary rounded-2xl shadow-xl shadow-primary/30 flex items-center justify-center z-10">
         <Plus size={24} className="text-white" />
       </motion.button>
+      {toast}
     </div>
   );
 }
@@ -2387,6 +2430,10 @@ function StudentProfileScreen({ onBack, onNav, studentId = 1, readOnly = false, 
     { month: "May 2026", status: "Paid", paidDate: "08 May 2026", receiptNo: "REC-9588" },
     { month: "April 2026", status: "Paid", paidDate: "03 Apr 2026", receiptNo: "REC-9466" },
   ];
+  const studentClass = classesData.find(c => c.name === s.class);
+  const classTeacher = studentClass ? teachers.find(t => sameTeacher(t.name, studentClass.teacher)) : undefined;
+  const teacherName = classTeacher?.name ?? studentClass?.teacher;
+  const teacherPhone = classTeacher?.phone.replace(/\s/g, "");
   const paidTotal = feeHistory.filter(f => f.status === "Paid").length * monthlyFee;
   const dueTotal = feeHistory.filter(f => f.status !== "Paid").length * monthlyFee;
   return (
@@ -2444,6 +2491,26 @@ function StudentProfileScreen({ onBack, onNav, studentId = 1, readOnly = false, 
               </div>
             ))}
           </div>
+          {teacherName && (
+            <div className="bg-card rounded-2xl p-4 border border-border shadow-sm">
+              <p className="font-semibold text-foreground text-sm mb-3">Class Teacher</p>
+              <div className="flex items-center gap-3">
+                <Avatar initials={classTeacher?.initials ?? teacherName.split(" ").map(w => w[0]).slice(0, 2).join("")} size="md" bg="blue" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-foreground truncate">{teacherName}</p>
+                  {classTeacher?.subject && <p className="text-[11px] text-muted-foreground truncate">{classTeacher.subject}</p>}
+                  {studentClass && <p className="text-[11px] text-muted-foreground leading-snug"><span className="whitespace-nowrap">{studentClass.shift} · {shiftTimes[studentClass.shift]}</span> · <span className="whitespace-nowrap">{studentClass.room}</span></p>}
+                </div>
+                {teacherPhone && (
+                  <div className="flex gap-2 flex-shrink-0">
+                    <a href={`sms:${teacherPhone}`} aria-label={`Message ${teacherName}`} className="w-10 h-10 rounded-full border border-border bg-card flex items-center justify-center active:scale-90 transition-transform"><MessageCircle size={17} className="text-primary" /></a>
+                    <a href={`tel:${teacherPhone}`} aria-label={`Call ${teacherName}`} className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shadow-sm active:scale-90 transition-transform"><Phone size={17} className="text-white" /></a>
+                  </div>
+                )}
+              </div>
+              {classTeacher?.phone && <p className="text-[11px] text-muted-foreground mt-2.5 pt-2.5 border-t border-border/60">Phone <span className="font-semibold text-foreground">{classTeacher.phone}</span></p>}
+            </div>
+          )}
           <div className="bg-card rounded-2xl p-4 border border-border shadow-sm">
             <p className="font-semibold text-foreground text-sm mb-3">Guardian Information</p>
             {[["Guardian", s.guardian], ["Phone", s.phone], ["Relation", "Father"], ["Monthly Fee", s.fee], ["Address", "Near Gujarati Chowk, Anand, Gujarat"]].map(([k, v]) => (
@@ -2629,24 +2696,69 @@ const teacherAttendanceLog = [
   { date: "24 Jul", day: "Fri", status: "Present", checkIn: "06:57 AM", checkOut: "01:00 PM", lateBy: 0 },
 ];
 
-type TeacherDayLog = { date: string; day: string; status: string; checkIn: string; checkOut: string; lateBy: number; note?: string };
+type TeacherDayLog = { date: string; day: string; status: string; checkIn: string; checkOut: string; lateBy: number; note?: string; shift?: string };
 
-// Sample log varied per teacher so each profile shows its own record
-function teacherLogFor(teacherId: number): TeacherDayLog[] {
-  if (teacherId === 1) return teacherAttendanceLog;
+// Shift class timings in minutes from midnight (see shiftTimes)
+const SHIFT_WINDOW: Record<string, [number, number]> = { Morning: [7 * 60, 9 * 60], Afternoon: [14 * 60 + 30, 16 * 60 + 30], Evening: [19 * 60 + 30, 21 * 60 + 30] };
+const fmtClock = (mins: number) => { const h = Math.floor(mins / 60), m = mins % 60; return `${String(((h + 11) % 12) + 1).padStart(2, "0")}:${String(m).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`; };
+const clockToMins = (s: string) => { const m = s.match(/(\d+):(\d+)\s*(AM|PM)/); if (!m) return NaN; return ((Number(m[1]) % 12) + (m[3] === "PM" ? 12 : 0)) * 60 + Number(m[2]); };
+
+// The shifts a teacher teaches, e.g. "Morning & Afternoon" → ["Morning", "Afternoon"]
+const teacherShifts = (t: { shift: string }) => {
+  const list = t.shift.split("&").map(s => s.trim()).filter(s => SHIFT_WINDOW[s]);
+  return list.length ? list : ["Morning"];
+};
+
+// Sample day-by-day record per teacher and shift. Absent / Leave apply to the whole day;
+// arrival and leaving times follow that shift's class timing.
+function teacherShiftLog(teacherId: number, shift: string, shiftIndex = 0): TeacherDayLog[] {
+  const [start, end] = SHIFT_WINDOW[shift] ?? SHIFT_WINDOW.Morning;
   return teacherAttendanceLog.map((d, i): TeacherDayLog => {
-    if ((i + teacherId) % 6 === 0) return { ...d, status: "Late", checkIn: "07:12 AM", checkOut: "01:05 PM", lateBy: 12, note: undefined };
-    if (d.status !== "Present") return { ...d, status: "Present", checkIn: "06:56 AM", checkOut: "01:00 PM", lateBy: 0, note: undefined };
-    return d;
+    let status = d.status, lateBy = d.lateBy, note = d.note;
+    if (teacherId !== 1) {
+      // Vary the sample per teacher
+      if ((i + teacherId) % 6 === 0) { status = "Late"; lateBy = 12; note = undefined; }
+      else if (status !== "Present") { status = "Present"; lateBy = 0; note = undefined; }
+    }
+    if (shiftIndex > 0 && status === "Late") { status = "Present"; lateBy = 0; }
+    if (shiftIndex > 0 && status === "Present" && (i + teacherId) % 7 === 3) { status = "Late"; lateBy = 6 + (i % 3) * 4; }
+    if (status === "Absent" || status === "Leave") return { date: d.date, day: d.day, status, checkIn: "-", checkOut: "-", lateBy: 0, note, shift };
+    const checkIn = status === "Late" ? start + lateBy : start - (3 + ((i * 3 + teacherId + shiftIndex) % 8));
+    const checkOut = end + ((i + teacherId) % 4) * 2;
+    return { date: d.date, day: d.day, status, checkIn: fmtClock(checkIn), checkOut: fmtClock(checkOut), lateBy: status === "Late" ? lateBy : 0, shift };
   });
+}
+
+// First-shift record (used by the overview lists)
+function teacherLogFor(teacherId: number): TeacherDayLog[] {
+  const t = teachers.find(x => x.id === teacherId);
+  return teacherShiftLog(teacherId, t ? teacherShifts(t)[0] : "Morning", 0);
+}
+
+function shiftLogSummary(log: TeacherDayLog[]) {
+  const n = (s: string) => log.filter(d => d.status === s).length;
+  const present = n("Present"), late = n("Late"), absent = n("Absent"), leave = n("Leave");
+  const working = log.length - leave;
+  const ins = log.map(d => clockToMins(d.checkIn)).filter(x => !isNaN(x));
+  const outs = log.map(d => clockToMins(d.checkOut)).filter(x => !isNaN(x));
+  return {
+    present, late, absent, leave,
+    rate: working ? Math.round(((present + late) / working) * 100) : 0,
+    avgIn: ins.length ? fmtClock(Math.round(ins.reduce((a, b) => a + b, 0) / ins.length)) : "-",
+    avgOut: outs.length ? fmtClock(Math.round(outs.reduce((a, b) => a + b, 0) / outs.length)) : "-",
+    lateMinutes: log.reduce((s, d) => s + d.lateBy, 0),
+  };
 }
 
 function TeacherAttendanceRecordScreen({ onBack, teacherId = 1 }: { onBack: () => void; teacherId?: number }) {
   const t = teachers.find(x => x.id === teacherId) ?? teachers[0];
-  const log = teacherLogFor(t.id);
+  const shifts = teacherShifts(t);
+  const [shift, setShift] = useState(shifts[0]);
+  const log = teacherShiftLog(t.id, shift, shifts.indexOf(shift));
   const [filter, setFilter] = useState("All");
   const count = (s: string) => log.filter(d => d.status === s).length;
   const lateMinutes = log.reduce((sum, d) => sum + d.lateBy, 0);
+  const summary = shiftLogSummary(log);
   const rows = filter === "All" ? log : log.filter(d => d.status === filter);
   const badge = (s: string) => s === "Present" ? "bg-emerald-50 text-emerald-700" : s === "Late" ? "bg-amber-50 text-amber-700" : s === "Absent" ? "bg-red-50 text-red-600" : "bg-blue-50 text-blue-700";
   const dot = (s: string) => s === "Present" ? "bg-emerald-500" : s === "Late" ? "bg-amber-500" : s === "Absent" ? "bg-red-500" : "bg-blue-500";
@@ -2656,14 +2768,22 @@ function TeacherAttendanceRecordScreen({ onBack, teacherId = 1 }: { onBack: () =
       <div className="flex-1 overflow-y-auto px-4 pt-4 pb-6 space-y-4">
         <div className="bg-card rounded-2xl p-4 border border-border shadow-sm flex items-center gap-4">
           <div className="w-16 h-16 rounded-full border-4 border-primary/20 flex items-center justify-center flex-shrink-0">
-            <span className="text-lg font-bold text-primary">{t.attendance}%</span>
+            <span className="text-lg font-bold text-primary">{summary.rate}%</span>
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-semibold text-foreground truncate">{t.name}</p>
-            <p className="text-xs text-muted-foreground">{t.shift} · Starts 07:00 AM</p>
-            <p className="text-[11px] text-amber-700 font-semibold mt-1">Late by {lateMinutes} min in total</p>
+            <p className="text-xs text-muted-foreground">{shift} shift · {shiftTimes[shift]}</p>
+            <p className="text-[11px] text-muted-foreground mt-0.5">Avg arrival <span className="font-semibold text-foreground">{summary.avgIn}</span> · Avg leaving <span className="font-semibold text-foreground">{summary.avgOut}</span></p>
+            <p className="text-[11px] text-amber-700 font-semibold mt-0.5">{lateMinutes ? `Late by ${lateMinutes} min in total` : "Never late in this period"}</p>
           </div>
         </div>
+        {shifts.length > 1 && (
+          <div className="flex gap-2">
+            {shifts.map(s => (
+              <button key={s} onClick={() => setShift(s)} className={`flex-1 py-2 rounded-xl text-xs font-semibold transition-colors ${shift === s ? "bg-primary text-white" : "bg-card border border-border text-muted-foreground"}`}>{s}</button>
+            ))}
+          </div>
+        )}
         <div className="grid grid-cols-4 gap-2">
           {[["Present", "text-emerald-600"], ["Late", "text-amber-600"], ["Absent", "text-red-600"], ["Leave", "text-blue-600"]].map(([k, color]) => (
             <div key={k} className="bg-card rounded-2xl p-3 text-center border border-border shadow-sm">
@@ -2678,7 +2798,7 @@ function TeacherAttendanceRecordScreen({ onBack, teacherId = 1 }: { onBack: () =
         <div className="space-y-2">
           {rows.length === 0 && <p className="text-center text-xs text-muted-foreground py-6">No {filter.toLowerCase()} days</p>}
           {rows.map(d => (
-            <div key={d.date} className="bg-card rounded-xl px-4 py-3 border border-border">
+            <div key={`${shift}-${d.date}`} className="bg-card rounded-xl px-4 py-3 border border-border">
               <div className="flex items-center gap-3">
                 <div className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${dot(d.status)}`} />
                 <div className="flex-1 min-w-0">
@@ -2929,6 +3049,91 @@ function downloadFile(name: string, content: string, type = "text/csv") {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// ─── Excel (.xlsx) export ─────────────────────────────────────────────────────
+// Minimal dependency-free .xlsx writer: each sheet is a grid of strings/numbers,
+// row 1 is a bold, frozen header. Files are packed into an uncompressed ZIP.
+type XlsxCell = string | number;
+type XlsxSheet = { name: string; rows: XlsxCell[][] };
+
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+  return t;
+})();
+const crc32 = (data: Uint8Array) => { let c = 0xffffffff; for (let i = 0; i < data.length; i++) c = CRC_TABLE[(c ^ data[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+
+function zipStore(files: { name: string; data: string }[]): Blob {
+  const enc = new TextEncoder();
+  const parts: Uint8Array[] = [];
+  const central: Uint8Array[] = [];
+  let offset = 0;
+  const now = new Date();
+  const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | Math.floor(now.getSeconds() / 2);
+  const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  files.forEach(f => {
+    const name = enc.encode(f.name), data = enc.encode(f.data), crc = crc32(data);
+    const local = new DataView(new ArrayBuffer(30));
+    [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, dosTime, 2], [12, dosDate, 2], [14, crc, 4], [18, data.length, 4], [22, data.length, 4], [26, name.length, 2], [28, 0, 2]]
+      .forEach(([o, v, s]) => s === 4 ? local.setUint32(o, v, true) : local.setUint16(o, v, true));
+    parts.push(new Uint8Array(local.buffer), name, data);
+    const cd = new DataView(new ArrayBuffer(46));
+    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, dosTime, 2], [14, dosDate, 2], [16, crc, 4], [20, data.length, 4], [24, data.length, 4], [28, name.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, offset, 4]]
+      .forEach(([o, v, s]) => s === 4 ? cd.setUint32(o, v, true) : cd.setUint16(o, v, true));
+    central.push(new Uint8Array(cd.buffer), name);
+    offset += 30 + name.length + data.length;
+  });
+  const cdSize = central.reduce((n, p) => n + p.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, files.length, 2], [10, files.length, 2], [12, cdSize, 4], [16, offset, 4], [20, 0, 2]]
+    .forEach(([o, v, s]) => s === 4 ? end.setUint32(o, v, true) : end.setUint16(o, v, true));
+  return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+
+const xmlEsc = (s: string) => s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const colName = (i: number) => { let s = ""; for (i++; i > 0; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + ((i - 1) % 26)) + s; return s; };
+
+function sheetXml(rows: XlsxCell[][]): string {
+  const widths: number[] = [];
+  rows.forEach(r => r.forEach((c, j) => { widths[j] = Math.max(widths[j] ?? 0, String(c).length); }));
+  const cols = widths.map((w, j) => `<col min="${j + 1}" max="${j + 1}" width="${Math.min(Math.max(w + 2, 5), 42)}" customWidth="1"/>`).join("");
+  const body = rows.map((r, i) => `<row r="${i + 1}">${r.map((c, j) => {
+    const ref = `${colName(j)}${i + 1}`, style = i === 0 ? ` s="1"` : "";
+    return typeof c === "number" && isFinite(c) ? `<c r="${ref}"${style}><v>${c}</v></c>` : `<c r="${ref}"${style} t="inlineStr"><is><t xml:space="preserve">${xmlEsc(String(c))}</t></is></c>`;
+  }).join("")}</row>`).join("");
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>${cols ? `<cols>${cols}</cols>` : ""}<sheetData>${body}</sheetData></worksheet>`;
+}
+
+function buildXlsx(sheets: XlsxSheet[]): Blob {
+  const used = new Set<string>();
+  const names = sheets.map(s => {
+    const base = (s.name.replace(/[\[\]:*?/\\]/g, "-").trim() || "Sheet").slice(0, 31);
+    let n = base, k = 2;
+    while (used.has(n.toLowerCase())) n = `${base.slice(0, 28)} (${k++})`;
+    used.add(n.toLowerCase());
+    return n;
+  });
+  const ns = `xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"`;
+  const files = [
+    { name: "[Content_Types].xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>` },
+    { name: "_rels/.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+    { name: "xl/workbook.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook ${ns} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${names.map((n, i) => `<sheet name="${xmlEsc(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets></workbook>` },
+    { name: "xl/_rels/workbook.xml.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+    { name: "xl/styles.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet ${ns}><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0D6B4E"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>` },
+    ...sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml(s.rows) })),
+  ];
+  return zipStore(files);
+}
+
+function downloadXlsx(fileName: string, sheets: XlsxSheet[]) {
+  const url = URL.createObjectURL(buildXlsx(sheets));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = fileName.endsWith(".xlsx") ? fileName : `${fileName}.xlsx`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+const safeFileName = (s: string) => s.replace(/[–—]/g, "-").replace(/[^\w\-]+/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "");
+
 const inputCls = "w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm font-medium text-foreground outline-none focus:border-primary";
 const sameTeacher = (a: string, b: string) => a.split(" ").slice(0, 2).join(" ") === b.split(" ").slice(0, 2).join(" ");
 const teacherJoinDates: Record<number, string> = { 1: "01 Jan 2018", 2: "15 Jun 2014", 3: "10 Apr 2020", 4: "01 Aug 2022", 5: "20 Mar 2017" };
@@ -2995,6 +3200,9 @@ function TeacherProfileScreen({ teacherId, onBack, onAttendance }: { teacherId: 
   const myClasses = classesData.filter(c => sameTeacher(c.teacher, t.name));
   const studentCount = myClasses.reduce((sum, c) => sum + c.students, 0);
   const phone = t.phone.replace(/\s/g, "");
+  const shifts = teacherShifts(t);
+  const shiftLogs = shifts.map((s, i) => ({ shift: s, log: teacherShiftLog(t.id, s, i) }));
+  const statusText = (s: string) => s === "Present" ? "text-emerald-700" : s === "Late" ? "text-amber-700" : s === "Absent" ? "text-red-600" : "text-blue-600";
   return (
     <div className="absolute inset-0 flex flex-col bg-background">
       <div className="bg-primary px-4 pt-2 pb-8">
@@ -3030,6 +3238,62 @@ function TeacherProfileScreen({ teacherId, onBack, onAttendance }: { teacherId: 
             </div>
           ))}
         </div>
+
+        {/* Attendance & arrival timing, shift by shift */}
+        <div>
+          <SectionHeader title="Attendance & Timing" action="Full record" onAction={onAttendance} />
+          <div className="space-y-3">
+            {shiftLogs.map(({ shift, log }) => {
+              const s = shiftLogSummary(log);
+              const today = log[0];
+              return (
+                <div key={shift} className="bg-card rounded-2xl p-4 border border-border shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${shiftBadge(shift)}`}>{shift} · {shiftTimes[shift]}</span>
+                    <span className={`text-sm font-bold ${s.rate >= 90 ? "text-emerald-600" : s.rate >= 75 ? "text-primary" : "text-red-600"}`}>{s.rate}%</span>
+                  </div>
+                  <div className="mt-3 bg-muted/60 rounded-xl px-3 py-2 flex items-center justify-between">
+                    <div>
+                      <p className="text-[10px] text-muted-foreground">Today · {today.date}</p>
+                      <p className="text-xs font-semibold text-foreground">{today.checkIn === "-" ? (today.note ?? today.status) : `In ${today.checkIn} · Out ${today.checkOut}`}</p>
+                    </div>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${statusBadge(today.status)}`}>{today.status}{today.lateBy ? ` +${today.lateBy}m` : ""}</span>
+                  </div>
+                  <div className="grid grid-cols-4 gap-1.5 mt-2.5 text-center">
+                    {[["On time", s.present, "text-emerald-600"], ["Late", s.late, "text-amber-600"], ["Absent", s.absent, "text-red-600"], ["Leave", s.leave, "text-blue-600"]].map(([k, v, c]) => (
+                      <div key={k as string}><p className={`text-base font-bold ${c}`}>{v}</p><p className="text-[9px] text-muted-foreground">{k}</p></div>
+                    ))}
+                  </div>
+                  <div className="flex justify-between text-[11px] mt-2.5 pt-2.5 border-t border-border/60">
+                    <span className="text-muted-foreground">Avg arrival <span className="font-semibold text-foreground">{s.avgIn}</span></span>
+                    <span className="text-muted-foreground">Avg leaving <span className="font-semibold text-foreground">{s.avgOut}</span></span>
+                  </div>
+                </div>
+              );
+            })}
+            {/* Recent arrival times, one column per shift */}
+            <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
+              <p className="text-xs font-bold text-foreground px-3 pt-3 pb-2">Arrival times · last 7 days</p>
+              <div className="grid gap-1 px-3 py-1.5 bg-muted text-[10px] font-bold text-muted-foreground" style={{ gridTemplateColumns: `78px repeat(${shifts.length}, minmax(0,1fr))` }}>
+                <span>Date</span>{shifts.map(s => <span key={s}>{s}</span>)}
+              </div>
+              {shiftLogs[0].log.slice(0, 7).map((d, i) => (
+                <div key={d.date} className="grid gap-1 px-3 py-2 border-t border-border/60 items-center" style={{ gridTemplateColumns: `78px repeat(${shifts.length}, minmax(0,1fr))` }}>
+                  <span className="text-[11px] text-foreground">{d.date} <span className="text-muted-foreground">{d.day}</span></span>
+                  {shiftLogs.map(({ shift, log }) => {
+                    const r = log[i];
+                    return (
+                      <span key={shift} className={`text-[11px] font-semibold ${statusText(r.status)}`}>
+                        {r.checkIn === "-" ? r.status : r.checkIn}{r.lateBy ? <span className="font-normal"> · +{r.lateBy}m</span> : ""}
+                      </span>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
         <div className="flex gap-2">
           <a href={`tel:${phone}`} className="flex-1 bg-secondary text-primary rounded-2xl py-3 text-sm font-semibold flex items-center justify-center gap-2"><Phone size={15} />Call</a>
           <a href={`sms:${phone}`} className="flex-1 border border-border bg-card rounded-2xl py-3 text-sm font-semibold flex items-center justify-center gap-2 text-foreground"><MessageCircle size={15} />Message</a>
@@ -3454,7 +3718,27 @@ function TeacherHomeworkScreen({ homework, setHomework, onBack }: { homework: Ho
   );
 }
 
-function ClassManagementScreen({ onBack, onViewStudents }: { onBack: () => void; onViewStudents: (className: string) => void }) {
+// The sabak running in a class: one lesson per surah its students are on, spanning
+// the lowest start to the highest completed ayah, plus how many updated today.
+function classCurrentSabak(profiles: StudentQuranProfile[]) {
+  if (!profiles.length) return null;
+  // (plain object: the lucide `Map` icon import shadows the global Map in this file)
+  const groups: Record<number, StudentQuranProfile[]> = {};
+  profiles.forEach(p => { (groups[p.currentSurahId] ??= []).push(p); });
+  const groupList = Object.values(groups);
+  // Every lesson running in the class, in Quran order
+  const lessons = groupList.map(g => ({
+    juz: g[0].currentJuz, surahId: g[0].currentSurahId, surah: g[0].currentSurahName,
+    from: Math.min(...g.map(p => p.lastStartAyah)), to: Math.max(...g.map(p => p.lastCompletedAyah)), count: g.length,
+  })).sort((a, b) => a.surahId - b.surahId);
+  return {
+    lessons,
+    updated: profiles.filter(p => p.updatedToday).length,
+    total: profiles.length,
+  };
+}
+
+function ClassManagementScreen({ onBack, onViewStudents, studentProfiles = initialStudentQuranProfiles }: { onBack: () => void; onViewStudents: (className: string) => void; studentProfiles?: StudentQuranProfile[] }) {
   const [classes, setClasses] = useState(classesData);
   const [expanded, setExpanded] = useState<number | null>(null);
   const [shiftFilter, setShiftFilter] = useState("All");
@@ -3462,6 +3746,10 @@ function ClassManagementScreen({ onBack, onViewStudents }: { onBack: () => void;
   const [error, setError] = useState("");
   const [toast, showToast] = useToast();
   const visibleClasses = shiftFilter === "All" ? classes : classes.filter(c => c.shift === shiftFilter);
+  const profilesOf = (cls: string) => studentProfiles.filter(p => p.class === cls);
+  const visibleProfiles = visibleClasses.flatMap(c => profilesOf(c.name));
+  const updatedCount = visibleProfiles.filter(p => p.updatedToday).length;
+  const shownShifts = SHIFTS.filter(s => visibleClasses.some(c => c.shift === s));
   const blank = { id: 0, name: "", teacher: teachers[0].name, students: 0, shift: "Morning", room: "" };
 
   const save = () => {
@@ -3498,12 +3786,31 @@ function ClassManagementScreen({ onBack, onViewStudents }: { onBack: () => void;
             </div>
           ))}
         </div>
+        <div className="bg-card rounded-2xl px-3 py-2.5 border border-border shadow-sm flex items-center gap-3">
+          <BookOpen size={15} className="text-primary flex-shrink-0" />
+          <div className="flex-1 min-w-0">
+            <div className="flex justify-between text-[11px]"><span className="font-semibold text-foreground">Today's sabak updated</span><span className="font-bold text-primary">{updatedCount}/{visibleProfiles.length}</span></div>
+            <div className="h-1.5 bg-muted rounded-full overflow-hidden mt-1"><div className="h-full bg-primary rounded-full" style={{ width: `${visibleProfiles.length ? (updatedCount / visibleProfiles.length) * 100 : 0}%` }} /></div>
+          </div>
+        </div>
       </div>
       <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-2">
         {visibleClasses.length === 0 && (
           <p className="text-center text-xs text-muted-foreground py-8">No {shiftFilter.toLowerCase()} classes</p>
         )}
-        {visibleClasses.map(c => (
+        {[...shownShifts, ...(visibleClasses.some(c => !(SHIFTS as readonly string[]).includes(c.shift)) ? ["Other"] : [])].map(shift => {
+          const shiftClasses = visibleClasses.filter(c => shift === "Other" ? !(SHIFTS as readonly string[]).includes(c.shift) : c.shift === shift);
+          const shiftProfiles = shiftClasses.flatMap(c => profilesOf(c.name));
+          return (
+          <div key={shift} className="space-y-2">
+            <div className="flex items-center justify-between pt-1">
+              <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest">{shift}{shiftTimes[shift] ? ` · ${shiftTimes[shift]}` : ""}</p>
+              <span className="text-[10px] font-semibold text-muted-foreground">{shiftProfiles.filter(p => p.updatedToday).length}/{shiftProfiles.length} sabak today</span>
+            </div>
+        {shiftClasses.map(c => {
+          const profiles = profilesOf(c.name);
+          const sabak = classCurrentSabak(profiles);
+          return (
           <div key={c.id} className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
             <button onClick={() => setExpanded(expanded === c.id ? null : c.id)} className="w-full px-4 py-3.5 flex items-center gap-3">
               <div className="w-10 h-10 bg-secondary rounded-xl flex items-center justify-center flex-shrink-0">
@@ -3512,8 +3819,18 @@ function ClassManagementScreen({ onBack, onViewStudents }: { onBack: () => void;
               <div className="flex-1 min-w-0 text-left">
                 <p className="font-semibold text-foreground text-sm">{c.name}</p>
                 <p className="text-xs text-muted-foreground">{c.teacher} · {c.students} students</p>
+                {sabak ? (
+                  <div className="flex flex-wrap gap-1 mt-1.5">
+                    {sabak.lessons.slice(0, 3).map(l => (
+                      <span key={l.surahId} className="text-[10px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-md px-1.5 py-0.5">
+                        📖 P{l.juz} · {l.surah} {l.from}–{l.to}{l.count > 1 ? ` (${l.count})` : ""}
+                      </span>
+                    ))}
+                    {sabak.lessons.length > 3 && <span className="text-[10px] text-muted-foreground px-1 py-0.5">+{sabak.lessons.length - 3} more</span>}
+                  </div>
+                ) : <p className="text-[11px] mt-1 text-muted-foreground">No sabak recorded yet</p>}
               </div>
-              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full mr-2 ${c.shift === "Morning" ? "bg-amber-50 text-amber-700" : c.shift === "Afternoon" ? "bg-blue-50 text-blue-700" : "bg-purple-50 text-purple-700"}`}>{c.shift}</span>
+              <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full flex-shrink-0 ${!sabak ? "bg-muted text-muted-foreground" : sabak.updated === sabak.total ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{sabak ? `${sabak.updated}/${sabak.total}` : "–"}</span>
               <ChevronDown size={16} className={`text-muted-foreground transition-transform ${expanded === c.id ? "rotate-180" : ""}`} />
             </button>
             <AnimatePresence>
@@ -3525,6 +3842,28 @@ function ClassManagementScreen({ onBack, onViewStudents }: { onBack: () => void;
                         <div key={k} className="bg-muted rounded-xl p-2.5"><p className="text-muted-foreground">{k}</p><p className="font-semibold text-foreground mt-0.5">{v}</p></div>
                       ))}
                     </div>
+                    <div className="pt-1">
+                      <div className="flex justify-between items-center mb-1.5">
+                        <p className="text-xs font-bold text-foreground">Current Sabak</p>
+                        {sabak && <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${sabak.updated === sabak.total ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{sabak.updated}/{sabak.total} updated today</span>}
+                      </div>
+                      {profiles.length === 0 && <p className="text-[11px] text-muted-foreground bg-muted rounded-xl p-2.5">No sabak recorded for this class yet.</p>}
+                      <div className="space-y-1.5">
+                        {profiles.map(p => (
+                          <div key={p.studentId} className="bg-muted/60 rounded-xl px-3 py-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="text-xs font-semibold text-foreground truncate">{p.studentName}</p>
+                              <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full flex-shrink-0 ${p.updatedToday ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}>{p.updatedToday ? "Today" : `Last ${fmtShortDate(p.lastUpdatedDate)}`}</span>
+                            </div>
+                            <p className="text-[11px] text-emerald-700 font-medium mt-0.5">Para {p.currentJuz} · {p.currentSurahName} · Ayah {p.lastStartAyah}–{p.lastCompletedAyah}</p>
+                            <div className="flex items-center gap-2 mt-1">
+                              <div className="flex-1 h-1 bg-muted rounded-full overflow-hidden"><div className="h-full bg-primary rounded-full" style={{ width: `${Math.min(100, (p.lastCompletedAyah / p.totalSurahAyahs) * 100)}%` }} /></div>
+                              <span className="text-[9px] text-muted-foreground">{p.lastCompletedAyah}/{p.totalSurahAyahs}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                     <div className="flex gap-2 mt-2">
                       <button onClick={() => onViewStudents(c.name)} className="flex-1 bg-secondary text-primary rounded-xl py-2 text-xs font-semibold">View Students</button>
                       <button onClick={() => { setError(""); setEditing(c); }} className="flex-1 border border-border rounded-xl py-2 text-xs font-semibold text-foreground">Edit Class</button>
@@ -3534,7 +3873,11 @@ function ClassManagementScreen({ onBack, onViewStudents }: { onBack: () => void;
               )}
             </AnimatePresence>
           </div>
-        ))}
+          );
+        })}
+          </div>
+          );
+        })}
       </div>
       {editing && (
         <Sheet title={editing.id === 0 ? "Add Class" : `Edit ${editing.name}`} onClose={() => setEditing(null)}>
@@ -3651,6 +3994,15 @@ function AttendanceDashboard({ onNav, onBack, onDrawer, onOpenList }: {
             })}
           </div>
         )}
+        {/* Class-wise attendance report (date range + Excel) */}
+        <button onClick={() => onNav("class_attendance_report")} className="w-full bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 flex items-center gap-3 text-left active:scale-[0.98] transition-transform">
+          <div className="w-9 h-9 bg-emerald-700 rounded-xl flex items-center justify-center flex-shrink-0"><FileSpreadsheet size={17} className="text-white" /></div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-emerald-900">Class-wise Attendance Report</p>
+            <p className="text-[11px] text-emerald-700">Each class · any date range · Excel download</p>
+          </div>
+          <ChevronRight size={16} className="text-emerald-700" />
+        </button>
         {/* Class-wise, grouped by shift */}
         <div>
           <SectionHeader title="Class-wise Breakdown" action="Export" onAction={exportCsv} />
@@ -3693,6 +4045,172 @@ function AttendanceDashboard({ onNav, onBack, onDrawer, onOpenList }: {
       </div>
       {toast}
       <AdminBottomNav active="attendance_dashboard" onNav={onNav} onMore={onDrawer} />
+    </div>
+  );
+}
+
+// ─── Class-wise attendance report ────────────────────────────────────────────
+// Per-class summary and per-student totals (P / L / A / %) over a date range,
+// exportable to Excel with a day-by-day register.
+type StudentAttSummary = { st: typeof students[number]; present: number; late: number; absent: number; marked: number; rate: number };
+
+function summarizeAttendance(records: AttendanceRecords, list: typeof students, days: string[]): StudentAttSummary[] {
+  return list.map(st => {
+    let present = 0, late = 0, absent = 0;
+    days.forEach(d => {
+      const m = records[d]?.[st.id];
+      if (m?.status === "Present") present++; else if (m?.status === "Late") late++; else if (m?.status === "Absent") absent++;
+    });
+    const marked = present + late + absent;
+    return { st, present, late, absent, marked, rate: marked ? Math.round(((present + late) / marked) * 100) : 0 };
+  });
+}
+const avgRate = (rows: StudentAttSummary[]) => {
+  const marked = rows.reduce((n, r) => n + r.marked, 0);
+  return marked ? Math.round((rows.reduce((n, r) => n + r.present + r.late, 0) / marked) * 100) : 0;
+};
+const rateText = (r: number) => r >= 90 ? "text-emerald-600" : r >= 80 ? "text-primary" : r >= 70 ? "text-amber-600" : "text-red-600";
+const rateBar = (r: number) => r >= 90 ? "bg-emerald-500" : r >= 80 ? "bg-primary" : r >= 70 ? "bg-amber-500" : "bg-red-500";
+
+function ClassAttendanceReportScreen({ onBack, onOpenStudent, initialClass = "All" }: { onBack: () => void; onOpenStudent: (id: number) => void; initialClass?: string }) {
+  const { records } = useAttendance();
+  const [toast, showToast] = useToast();
+  const [cls, setCls] = useState(initialClass);
+  const [from, setFrom] = useState(RECORD_FROM);
+  const [to, setTo] = useState(APP_TODAY);
+  const monthStart = APP_TODAY.slice(0, 8) + "01";
+  const prevEnd = (() => { const d = new Date(monthStart + "T00:00:00"); d.setDate(d.getDate() - 1); return isoDate(d); })();
+  const prevStart = (() => { const s = prevEnd.slice(0, 8) + "01"; return s < RECORD_FROM ? RECORD_FROM : s; })();
+  const presets: [string, string, string][] = [["All Records", RECORD_FROM, APP_TODAY], ["This Month", monthStart, APP_TODAY], ["Last Month", prevStart, prevEnd]];
+  const lo = from <= to ? from : to, hi = from <= to ? to : from;
+  const days = schoolDaysBetween(lo, hi).filter(d => records[d] && Object.keys(records[d]).length > 0);
+  const rangeLabel = `${fmtShortDate(lo)} – ${fmtShortDate(hi)} ${hi.slice(0, 4)}`;
+  const classInfo = classesData.find(c => c.name === cls);
+  const classSummaries = classesData.map(c => {
+    const rows = summarizeAttendance(records, students.filter(s => s.class === c.name), days);
+    return { c, rows, rate: avgRate(rows), absent: rows.reduce((n, r) => n + r.absent, 0), late: rows.reduce((n, r) => n + r.late, 0), low: rows.filter(r => r.marked && r.rate < 75).length };
+  });
+  const current = classSummaries.find(x => x.c.name === cls);
+  const overallRate = avgRate(classSummaries.flatMap(x => x.rows));
+
+  const studentRows = (rows: StudentAttSummary[]): XlsxCell[][] => [
+    ["Sr.", "Roll No.", "Student Name", "Working Days", "Present", "Late", "Absent", "Attendance %"],
+    ...rows.map((r, i) => [i + 1, r.st.roll, r.st.name, r.marked, r.present, r.late, r.absent, r.rate]),
+  ];
+  const exportExcel = () => {
+    if (!days.length) return;
+    const info: XlsxCell[][] = [["Report", "Class-wise Attendance"], ["Maktab", "Markaz Maktab"], ["Period", rangeLabel], ["Working days", days.length]];
+    let sheets: XlsxSheet[];
+    if (current) {
+      const register: XlsxCell[][] = [
+        ["Roll No.", "Student Name", ...days.map(d => `${fmtShortDate(d)} ${weekdayShort(d)}`), "P", "L", "A", "%"],
+        ...current.rows.map(r => [r.st.roll, r.st.name, ...days.map(d => { const s = records[d]?.[r.st.id]?.status; return s === "Present" ? "P" : s === "Late" ? "L" : s === "Absent" ? "A" : "-"; }), r.present, r.late, r.absent, r.rate]),
+      ];
+      const absences: XlsxCell[][] = [["Date", "Roll No.", "Student Name", "Status", "Reason / Check-in"]];
+      days.forEach(d => current.rows.forEach(r => { const m = records[d]?.[r.st.id]; if (m && m.status !== "Present") absences.push([fmtLongDate(d), r.st.roll, r.st.name, m.status, m.reason ?? m.time ?? "-"]); }));
+      sheets = [
+        { name: "Summary", rows: [...studentRows(current.rows), [], ["Class", current.c.name], ["Shift", current.c.shift], ["Teacher", current.c.teacher], ["Room", current.c.room], ...info.slice(2), ["Class average %", current.rate]] },
+        { name: "Daily Register", rows: register },
+        { name: "Absent & Late", rows: absences },
+      ];
+    } else {
+      sheets = [
+        { name: "All Classes", rows: [["Class", "Shift", "Teacher", "Students", "Working Days", "Total Late", "Total Absent", "Below 75%", "Average %"], ...classSummaries.map(x => [x.c.name, x.c.shift, x.c.teacher, x.rows.length, days.length, x.late, x.absent, x.low, x.rate]), [], ...info, ["Overall average %", overallRate]] },
+        ...classSummaries.map(x => ({ name: x.c.name, rows: studentRows(x.rows) })),
+      ];
+    }
+    downloadXlsx(`Markaz_Maktab_Attendance_${safeFileName(current ? current.c.name : "All_Classes")}_${lo}_to_${hi}.xlsx`, sheets);
+    showToast(`Downloaded ${current ? current.c.name : "all classes"} attendance report`);
+  };
+
+  return (
+    <div className="absolute inset-0 flex flex-col bg-background">
+      <AppBar title="Class Attendance Report" onBack={onBack} />
+      <div className="px-4 pt-3 pb-2 space-y-3 flex-shrink-0 border-b border-border/60">
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {["All", ...classesData.map(c => c.name)].map(c => <Chip key={c} label={c === "All" ? "All Classes" : c} active={cls === c} onClick={() => setCls(c)} />)}
+        </div>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-2 items-center">
+          <div className="flex min-w-0"><DateField value={from} onChange={setFrom} /></div>
+          <span className="text-xs text-muted-foreground">to</span>
+          <div className="flex min-w-0"><DateField value={to} onChange={setTo} /></div>
+        </div>
+        <div className="flex gap-2">
+          {presets.map(([l, f, t]) => (
+            <button key={l} onClick={() => { setFrom(f); setTo(t); }} className={`flex-1 py-1.5 rounded-xl text-[11px] font-semibold transition-colors ${from === f && to === t ? "bg-primary text-white" : "bg-card border border-border text-muted-foreground"}`}>{l}</button>
+          ))}
+        </div>
+      </div>
+      <div className="flex-1 overflow-y-auto px-4 pt-3 pb-24 space-y-3">
+        {/* Headline */}
+        <div className="bg-primary rounded-2xl p-4 text-white shadow-sm">
+          <p className="text-[11px] text-white/70 font-medium">{current ? `${current.c.shift} · ${current.c.teacher} · ${current.c.room}` : "All classes · All shifts"}</p>
+          <p className="text-lg font-bold mt-0.5">{current ? current.c.name : "Markaz Maktab"}</p>
+          <div className="grid grid-cols-3 gap-2 mt-3">
+            {[[`${current ? current.rate : overallRate}%`, "Average"], [String(days.length), "Working days"], [String(current ? current.rows.length : students.length), "Students"]].map(([v, l]) => (
+              <div key={l} className="bg-white/10 rounded-xl py-2 text-center"><p className="text-base font-bold">{v}</p><p className="text-[10px] text-white/70">{l}</p></div>
+            ))}
+          </div>
+          <p className="text-[10px] text-white/60 mt-2">{rangeLabel}{days.length === 0 ? " · no attendance recorded" : ""}</p>
+        </div>
+
+        {days.length === 0 ? (
+          <EmptyState icon={Calendar} title="No attendance in this period" desc="Pick a different date range – Sundays are holidays." />
+        ) : !current ? (
+          <>
+            <SectionHeader title="Classes" />
+            {classSummaries.map(x => (
+              <button key={x.c.name} onClick={() => setCls(x.c.name)} className="w-full text-left bg-card rounded-2xl px-4 py-3 shadow-sm border border-border active:bg-muted/40">
+                <div className="flex justify-between items-center">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-foreground">{x.c.name}</p>
+                    <p className="text-[11px] text-muted-foreground"><span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full mr-1 ${shiftBadge(x.c.shift)}`}>{x.c.shift}</span>{x.rows.length} students · {x.c.teacher}</p>
+                  </div>
+                  <div className="flex items-center gap-1"><span className={`text-base font-bold ${rateText(x.rate)}`}>{x.rate}%</span><ChevronRight size={15} className="text-muted-foreground" /></div>
+                </div>
+                <div className="h-1.5 bg-muted rounded-full overflow-hidden mt-2"><div className={`h-full rounded-full ${rateBar(x.rate)}`} style={{ width: `${x.rate}%` }} /></div>
+                <p className="text-[10px] text-muted-foreground mt-1">{x.absent} absences · {x.late} late{x.low ? ` · ${x.low} below 75%` : ""}</p>
+              </button>
+            ))}
+          </>
+        ) : (
+          <>
+            <div className="grid grid-cols-3 gap-2">
+              {[["Present", current.rows.reduce((n, r) => n + r.present, 0), "text-emerald-600"], ["Late", current.rows.reduce((n, r) => n + r.late, 0), "text-amber-600"], ["Absent", current.rows.reduce((n, r) => n + r.absent, 0), "text-red-600"]].map(([l, v, c]) => (
+                <div key={l as string} className="bg-card rounded-2xl p-3 border border-border shadow-sm text-center"><p className={`text-lg font-bold ${c}`}>{v}</p><p className="text-[10px] text-muted-foreground">{l} marks</p></div>
+              ))}
+            </div>
+            <SectionHeader title="Students" />
+            <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
+              <div className="grid grid-cols-[1fr_28px_28px_28px_44px] gap-1 px-3 py-2 bg-muted text-[10px] font-bold text-muted-foreground">
+                <span>Student</span><span className="text-center">P</span><span className="text-center">L</span><span className="text-center">A</span><span className="text-right">%</span>
+              </div>
+              {current.rows.length === 0 && <p className="text-center text-xs text-muted-foreground py-6">No students in this class</p>}
+              {current.rows.map(r => (
+                <button key={r.st.id} onClick={() => onOpenStudent(r.st.id)} className="w-full grid grid-cols-[1fr_28px_28px_28px_44px] gap-1 px-3 py-2.5 border-t border-border/60 items-center text-left active:bg-muted/40">
+                  <span className="min-w-0"><span className="block text-xs font-semibold text-foreground truncate">{r.st.name}</span><span className="block text-[10px] text-muted-foreground">{r.st.roll}</span></span>
+                  <span className="text-center text-xs font-semibold text-emerald-600">{r.present}</span>
+                  <span className="text-center text-xs font-semibold text-amber-600">{r.late}</span>
+                  <span className="text-center text-xs font-semibold text-red-600">{r.absent}</span>
+                  <span className={`text-right text-xs font-bold ${rateText(r.rate)}`}>{r.rate}%</span>
+                </button>
+              ))}
+            </div>
+            {current.rows.some(r => r.marked && r.rate < 75) && (
+              <div className="bg-red-50 border border-red-200 rounded-2xl px-4 py-3 flex gap-2 items-start">
+                <AlertTriangle size={15} className="text-red-600 mt-0.5 flex-shrink-0" />
+                <p className="text-xs text-red-700">{current.rows.filter(r => r.marked && r.rate < 75).map(r => r.st.name).join(", ")} below 75% attendance in this period.</p>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+      <div className="absolute bottom-0 inset-x-0 p-4 bg-background/95 border-t border-border">
+        <button onClick={exportExcel} disabled={!days.length} className="w-full bg-emerald-700 text-white rounded-2xl py-3.5 text-sm font-semibold flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-40">
+          <FileSpreadsheet size={17} />Download Excel{current ? ` · ${current.c.name}` : " · All Classes"}
+        </button>
+      </div>
+      {toast}
     </div>
   );
 }
@@ -5692,6 +6210,14 @@ function ReportsScreen({ onNav, onBack }: { onNav: (s: Screen) => void; onBack: 
         <div>
           <SectionHeader title="Download Reports" />
           <div className="space-y-2">
+            <button onClick={() => onNav("class_attendance_report")} className="w-full bg-emerald-50 rounded-2xl px-4 py-3.5 border border-emerald-200 flex items-center gap-3 text-left active:scale-[0.98] transition-transform">
+              <div className="w-9 h-9 bg-emerald-700 rounded-xl flex items-center justify-center flex-shrink-0"><FileSpreadsheet size={16} className="text-white" /></div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold text-emerald-900">Class-wise Attendance Report</p>
+                <p className="text-[11px] text-emerald-700">Every class · date range · Excel (.xlsx)</p>
+              </div>
+              <ChevronRight size={16} className="text-emerald-700" />
+            </button>
             {[["Monthly Attendance Report", "August 2026", FileText], ["Student Progress Summary", "All Classes", GraduationCap], ["Teacher Attendance Report", "August 2026", Users], ["Exam Results Report", "July Assessment", Award], ["Fee Collection Report", "August 2026", FileText], ["Annual Analytics Report", "2025–2026", BarChart2]].map(([name, desc, Icon]) => (
               <div key={name as string} className="bg-card rounded-2xl px-4 py-3.5 shadow-sm border border-border flex items-center gap-3 active:scale-[0.98] transition-transform">
                 <div className="w-9 h-9 bg-secondary rounded-xl flex items-center justify-center flex-shrink-0">
@@ -10312,8 +10838,7 @@ function AppContent() {
   const [selectedStudentId, setSelectedStudentId] = useState(1);
   const [selectedTeacherId, setSelectedTeacherId] = useState(1);
   const [studentListClass, setStudentListClass] = useState("All");
-  const [attendanceFilter, setAttendanceFilter] = useState<{ tab: AttendanceStatus; shift?: string; cls?: string; date?: string }>({ tab: "Absent" });
-  const recordFeePayment = (studentName: string, month: string, amount: number, _method: string) => {
+  const [attendanceFilter, setAttendanceFilter] = useState<{ tab: AttendanceStatus; shift?: string; cls?: string; date?: string }>({ tab: "Absent" });  const recordFeePayment = (studentName: string, month: string, amount: number, _method: string) => {
     const receiptNo = `REC-${9945 + feeRecords.filter(f => f.status === "Paid").length}`;
     const today = "05 Aug 2026";
     setFeeRecords(prev => {
@@ -10441,9 +10966,10 @@ function AppContent() {
               {screen === "teacher_list" && <TeacherListScreen onNav={go} onBack={back} onOpenTeacher={openTeacher} />}
               {screen === "add_teacher" && <AddTeacherScreen onBack={back} />}
               {screen === "teacher_profile" && <TeacherProfileScreen teacherId={selectedTeacherId} onBack={back} onAttendance={() => go("teacher_attendance_record")} />}
-              {screen === "class_management" && <ClassManagementScreen onBack={back} onViewStudents={viewClassStudents} />}
+              {screen === "class_management" && <ClassManagementScreen onBack={back} onViewStudents={viewClassStudents} studentProfiles={studentProfiles} />}
               {screen === "batch_management" && <BatchManagementScreen onBack={back} />}
               {screen === "attendance_dashboard" && <AttendanceDashboard onNav={go} onBack={back} onDrawer={() => setDrawer(true)} onOpenList={f => { setAttendanceFilter(f); go("attendance_list_filtered"); }} />}
+              {screen === "class_attendance_report" && <ClassAttendanceReportScreen onBack={back} onOpenStudent={openStudent} />}
               {screen === "student_attendance" && <TeacherAttendanceScreen onBack={back} classes={classesData.map(c => c.name)} />}
               {screen === "teacher_attendance_admin" && <TeacherAttendanceOverviewScreen onBack={back} onOpen={id => { setSelectedTeacherId(id); go("teacher_attendance_record"); }} />}
               {screen === "teacher_attendance_record" && <TeacherAttendanceRecordScreen onBack={back} teacherId={selectedTeacherId} />}
